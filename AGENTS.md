@@ -70,7 +70,7 @@ AD104-K's labs teach KLayout the way layout engineers use a layout editor: with 
 - **Name the tool action.** Every step that changes, checks or saves the layout names the menu path with its exact label (`Magic → Run Magic DRC...`), the key (`R`), the mouse action or the dialog and its fields. Every Run Magic DRC step names `Style` (`drc(full)`, or `drc(fast)` where the step compares the two) and `Mode` (`Flat`), because the dialog keeps the last choice; the first one in a lab also names `Area` (`Whole cell`).
 - **Show it once.** The first time the course uses an action, its step has a screenshot: the menu open, the dialog filled in, or the result on screen. Later uses get none, and a later lab says which earlier lab showed it.
 - **Type only what engineers type.** The student types these, each as a numbered step that says what it does, and nothing else:
-  - `klayout -e -n sky130A gds/<cell>.gds &`, from the lab's folder;
+  - `klayout -e -n sky130A gds/<cell>.gds &`, from the lab's folder; also `klayout -e -n sky130A &` with no file for a new layout (Lab 04 Part 7), and `klayout -n sky130A <library>.gds &`, KLayout as a viewer, to browse the foundry's library (Lab 01 Part 9);
   - in KLayout, sizes and values in its own fields: the Box tool's `w:` and `h:` after clicking the lower-left corner (a size, never a position), corners in Object Properties (`Q`) when fixing a shape, text in the Text tool, PCell parameters;
   - netgen's `lvs` in a terminal (Lab 04 Part 6, which shows the command in full and explains each argument);
   - `cat`, `grep`, `head`, `ls`, `diff` or a text editor, to read files;
