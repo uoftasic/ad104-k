@@ -1,39 +1,58 @@
 # SKY130 layer map
 
 This page lists the layers this course uses, from the bottom of the stack to the top. For each
-one it gives Magic's console name, the name on Magic's layer palette, the number the GDS file
-uses, and what the layer physically is.
+one it gives the name KLayout's Layers panel shows, the GDS layer and datatype, and what the
+layer physically is.
 
-The GDS numbers are written as `layer/datatype`. They come from the `calma` lines in
-`$PDK_ROOT/sky130A/libs.tech/magic/sky130A.tech`, and they're the numbers you see in KLayout's
-layer panel. The sheet resistances are the `resist` lines in the same file, converted from milliohms to
-ohms per square.
+A row in the Layers panel reads `diff.drawing - 65/20 - 65/20`: the layer's name (`diff`), its
+purpose (`drawing`), and its GDS numbers as `layer/datatype`. The numbers are what the GDS file
+actually stores; the names come from the sky130A technology that `klayout -n sky130A` applies.
+The sheet resistances are the `resist` lines in `$PDK_ROOT/sky130A/libs.tech/magic/sky130A.tech`,
+converted from milliohms to ohms per square.
 
-| Magic | Palette | GDS | Physically | Sheet R |
-|---|---|---|---|---|
-| `nwell` | nwell | 64/20 | an n-type tub in the p-substrate | 950 Ω/□ |
-| `pwell` | pwell | 64/44 (marker) | the p-substrate itself. SKY130 has no p-well mask, so Magic draws a p-well only as a marker that lets it reason about the body, and the marker doesn't become a real layer. | 4400 Ω/□ |
-| `ndiff` | ndiffusion | 65/20 + 93/44 | n+ silicon at the surface | 120 Ω/□ |
-| `pdiff` | pdiffusion | 65/20 + 94/20 | p+ silicon at the surface | 197 Ω/□ |
-| `ntap` | nsubstratendiff | 65/44 + 93/44 | n+ silicon **inside the n-well**: a handle on the well | 120 Ω/□ |
-| `ptap` | psubstratepdiff | 65/44 + 94/20 | p+ silicon in the substrate: a handle on the substrate | 197 Ω/□ |
-| `poly` | polysilicon | 66/20 | polysilicon on the thin gate oxide | 48.2 Ω/□ |
-| `pfethvt` | pfethvt | 78/44 | the HVTP implant, which makes a PMOS high-threshold | — |
-| `pc` (poly contact) | pcontact | 66/44 + 95/20 | a tungsten plug from poly to li, plus the NPC blocking mask | — |
-| `ndc` / `pdc` / `ntapc` / `ptapc` | ndcontact / pdcontact / nsubstratencontact / psubstratepcontact | 66/44 | the same plug, from silicon to li | — |
-| `li` | locali | 67/20 | local interconnect | **12.8 Ω/□** |
-| `mcon` | viali | 67/44 | plug from li to metal1 | — |
-| `m1` | metal1 | 68/20 | metal1 | **0.125 Ω/□** |
-| `via1` | m2contact | 68/44 | plug from metal1 to metal2 | — |
-| `m2` | metal2 | 69/20 | metal2 | 0.125 Ω/□ |
-| `via2` / `m3` | m3contact / metal3 | 69/44 / 70/20 | and upward, to metal5 | |
+| Layers panel | GDS | Physically | Sheet R |
+|---|---|---|---|
+| `nwell.drawing` | 64/20 | an n-type tub in the p-substrate | 950 Ω/□ |
+| `pwell.drawing` | 64/44 (marker) | the p-substrate itself. SKY130 has no p-well mask, so Magic draws a p-well only as a marker that lets it reason about the body, and the marker doesn't become a real layer. You don't draw it | 4400 Ω/□ |
+| `diff.drawing` under `nsdm.drawing` | 65/20 + 93/44 | n+ silicon at the surface: an NMOS source or drain | 120 Ω/□ |
+| `diff.drawing` under `psdm.drawing` | 65/20 + 94/20 | p+ silicon at the surface: a PMOS source or drain | 197 Ω/□ |
+| `tap.drawing` under `nsdm.drawing` | 65/44 + 93/44 | n+ silicon **inside the n-well**: a handle on the well | 120 Ω/□ |
+| `tap.drawing` under `psdm.drawing` | 65/44 + 94/20 | p+ silicon in the substrate: a handle on the substrate | 197 Ω/□ |
+| `poly.drawing` | 66/20 | polysilicon on the thin gate oxide | 48.2 Ω/□ |
+| `hvtp.drawing` | 78/44 | the HVTP implant, which makes a PMOS high-threshold | — |
+| `licon1.drawing` | 66/44 | a tungsten plug from silicon or poly up to li | — |
+| `npc.drawing` | 95/20 | the nitride cut that every plug on poly needs | — |
+| `li1.drawing` | 67/20 | local interconnect | **12.8 Ω/□** |
+| `mcon.drawing` | 67/44 | plug from li to metal1 | — |
+| `met1.drawing` | 68/20 | metal1 | **0.125 Ω/□** |
+| `via1` | 68/44 | plug from metal1 to metal2 | — |
+| `met2` | 69/20 | metal2 | 0.125 Ω/□ |
+| `via2` / `met3` | 69/44 / 70/20 | and upward, to metal5 | |
+
+The course's cells use no layer above metal1, so the last three rows give the PDK's names rather
+than the Layers panel's.
+
+Texts and pin boxes sit on layers of their own, with the same layer number and another purpose:
+
+| Layers panel | GDS | What a shape on it is |
+|---|---|---|
+| `li1.label` | 67/5 | a text naming a net on li |
+| `li1.pin` | 67/16 | a pin box on li, which makes the named net a port |
+| `met1.label` | 68/5 | a text naming a net on metal1 |
+| `met1.pin` | 68/16 | a pin box on metal1 |
+
+![KLayout's Layers panel for the foundry's inverter, widened.](../assets/img/ad104k-l01-02-layers.png){fig-alt="KLayout's Layers panel, widened so that each row shows a colour swatch and a full name: pwell.pin - 122/16, pwell.label - 64/59, nwell.drawing - 64/20, nwell.pin - 64/16, nwell.label - 64/5, diff.drawing - 65/20, psdm.drawing - 94/20, nsdm.drawing - 93/44, poly.drawing - 66/20, hvtp.drawing - 78/44, licon1.drawing - 66/44, npc.drawing - 95/20, li1.drawing - 67/20, li1.pin - 67/16, li1.label - 67/5, mcon.drawing - 67/44, met1.drawing - 68/20, met1.pin - 68/16, met1.label - 68/5, areaid.standardc - 81/4, text.drawing - 83/44 and boundary - 236/0."}
+
+*The Layers panel for `sky130_fd_sc_hd__inv_1`, from Lab 01. It lists only the layers that have
+shapes in the cell. The foundry's cell also has layers the course doesn't draw, such as
+`areaid.standardc` and `boundary`, which mark the cell's outline.*
 
 ## Reading the table
 
 **Diffusion and tap are the same GDS layer.** `diff` is 65/20 and `tap` is 65/44, so they
 share one mask and differ only in datatype. Whether a piece of either one is n-type or p-type
-depends on which implant mask (`nsdm` 93/44 or `psdm` 94/20) covers it. Physically, a `ptap` and
-a `pdiff` are identical, and they differ only in where they sit: the tap in the substrate, the
+depends on which implant (`nsdm` 93/44 or `psdm` 94/20) covers it. Physically, a p-tap and a
+p-diffusion are identical, and they differ only in where they sit: the tap in the substrate, the
 diffusion in an n-well. That's why the tap rules and the diffusion rules look so similar.
 
 **li is a hundred times more resistive than metal1.** Its sheet resistance is 12.8 Ω/□, against
@@ -47,8 +66,7 @@ it as a short wire inside a cell, but it is never used for routing.
 
 ## The contact ladder
 
-There is exactly one legal route from the silicon up to the metal. The ladder below uses the
-PDK's layer names (`licon1`, `li1`, `met1`) rather than Magic's, with the GDS numbers in
+There is exactly one legal route from the silicon up to the metal, with the GDS numbers in
 parentheses:
 
 ![The contact ladder, with each layer's GDS number in parentheses.](../assets/img/ad104-layer-map-contact-ladder.svg){width=254 fig-alt="A block diagram of the contact ladder, drawn upright with the silicon at the bottom. At the bottom, a box labelled poly and a box labelled diff join into one line labelled licon1 (66/44), which runs up to a box labelled li1 (67/20). Above that a line labelled mcon (67/44) runs up to a box labelled met1 (68/20), a line labelled via1 runs up to a box labelled met2, and a last line ends in three dots."}
@@ -56,35 +74,35 @@ parentheses:
 That means you can't connect poly straight to metal1, or diffusion straight to metal2; you go up
 one step at a time. Every step is a plug of a fixed size, with enclosure rules at both ends.
 
-## Implant masks
+## Implants and the other layers you draw
 
-`nsdm` (93/44) and `psdm` (94/20) decide whether a piece of active silicon is n+ or p+. In Magic
-you never paint them directly. You paint `ndiff` or `ptap`, and Magic generates the right
-implant when it writes the GDS. You'll still see them named in DRC messages, though:
+`nsdm` (93/44) and `psdm` (94/20) decide whether a piece of active silicon is n+ or p+. Magic
+generates them when it writes GDS, so in Magic you never draw them. In KLayout you draw them,
+each as a box 0.125 µm past the diffusion or tap it covers on every side (`n/psdm.5a`,
+`n/psdm.5b`). You'll still see them named in Magic's DRC messages as well:
 
 ```
 NSDM width < 0.40um (diff/tap.5)
 ```
 
-They also appear in the `MASKHINTS_NSDM` properties of the foundry's cells, which is where the
-library records hand-tuned implant shapes that Magic's automatic generation would not have
-produced.
+The same goes for `npc` (95/20), 0.10 µm past every poly contact's cut (`licon.15`), and for
+`hvtp` (78/44), 0.18 µm past a PMOS gate (`hvtp.3`), which is the only layer that says which
+threshold flavour you want for a PMOS. `Magic → Check generated layers` compares the ones you
+drew with what Magic would draw
+([Drawing in KLayout](../guide/drawing-in-klayout.md#the-layers-of-a-hand-drawn-cell)).
 
-The one implant you *do* paint is `hvtp` (78/44), as `pfethvt`, because nothing else in the
-layout says which threshold flavour you want for a PMOS.
+The foundry's cells record hand-tuned implant shapes, which Magic's automatic generation would
+not have produced, in the `MASKHINTS_NSDM` properties of their `.mag` files in the PDK.
 
-## Viewing layers in KLayout
+## Layers in KLayout
+
+Start KLayout from a terminal with the technology and the file:
 
 ```bash
-klayout -nn $PDK_ROOT/sky130A/libs.tech/klayout/tech/sky130A.lyt yourfile.gds
+klayout -e -n sky130A yourfile.gds
 ```
 
-The layer panel on the right lists every layer in the file with its numbers, and clicking a
-layer's eye icon hides it. The fastest way to see the standard-cell rows underneath a routed
-block is to hide everything above `met1`.
-
-![The capstone block as GDS](../assets/img/ad104-klayout-datapath.png)
-
-*The capstone's GDS in KLayout. The cell tree on the left has `datapath_ref` at the top, with
-`and2_0`, `buf_1`, `dfxtp_1` and the tap cell under it, and the layer list on the right shows the
-numbers from the table above.*
+The Layers panel on the right lists the layers that have shapes, with their names and numbers.
+Right-click a layer and choose `Show Only Selected` to see it on its own, and `Show All` to bring
+the others back. The fastest way to see the standard-cell rows underneath a routed block is to
+hide every layer above `met1`.

@@ -66,7 +66,8 @@ last nanometre even though "it is only a few femtofarads".
 
 ## Where the femtofarads come from
 
-Here is part of what `ext2spice cthresh 0` pulls out of each cell:
+Here is part of what `Magic → Extract with Magic...` pulls out of each cell when you choose
+`With parasitic capacitance`:
 
 ```
 Lab 03 cell, all of it        the foundry's, only the lines on Y

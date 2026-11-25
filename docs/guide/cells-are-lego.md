@@ -10,45 +10,46 @@ this way in [Lab 04](../labs/lab-04-buffer-and-and-overview.md).
 
 ## Placing an instance
 
-In Magic you place an instance with the box and a menu. Left-click where the new instance should
-go, which moves the box there, then choose `Cell → Place Instance` and pick the cell's `.mag` file
-in the `Open` window. For a cell from the foundry's library, open `Options → Library Manager`
-instead, select the cell and press `Place`. Either way the instance goes in at the box.
+In KLayout you place an instance with the Instance tool. Press `I` (or click `Instance` in the
+toolbar), and the Tool Options panel shows the `Instance` tab. `Library` says where the cell
+comes from, `Local (no library)` for a cell already in your file, and `Cell` names it. Click in
+the drawing, and the instance goes in with its origin at the click:
 
-Once the DRC Manager has been open in a Magic session, opening the Library Manager moves the box
-onto your whole cell, and `Cell → Place Instance` puts the instance in the wrong place as well. So
-open the Library Manager first and set the box after it, as the capstone's
-[Part 5](../labs/capstone-place-and-route-overview.md#part-5-add-the-tap-cells) does.
+![The Instance tool placing a tap cell in the capstone.](../assets/img/ad104k-cap-06-instance.png){fig-alt="KLayout with the Instance tool active. In the Tool Options panel, the Instance tab shows Library Local (no library) and Cell sky130_fd_sc_hd__tapvpwrvgnd_1. In the drawing, the outline of the tap cell follows the pointer at the left end of the capstone's row of cells."}
 
-Magic names each new instance after its cell: `my_inv_0`, `my_inv_1`, and so on. LVS ignores
-instance names, so you can leave them as they are. If you want a name of your own, select the
-instance with `i` and type `identify` and the new name in the console.
+*The Instance tool in the capstone, about to place a tap cell at the left end of the row.*
 
-An instance refers to `my_inv` rather than copying its geometry. Here is a new cell with two
-instances of `my_inv` placed that way, at x = 0 and x = 3 µm, saved in `mag/` next to
-`my_inv.mag`. The `.mag` file records each instance in four lines:
+To put an instance at an exact spot, select it and press `Q`: `Object Properties` shows the
+instance's cell and the position of its origin, which you can type. A cell that isn't in your
+file yet, such as the foundry's tap cell, comes in with
+`File → Import → Other Files Into Current` and the import mode
+`Extra cells - Import as extra cells`, which adds the cell to the file without placing it; the
+capstone's [Part 5](../labs/capstone-place-and-route-overview.md#part-5-add-the-tap-cells) does
+this.
 
-```
-use my_inv  my_inv_0
-timestamp 1787733743
-transform 1 0 0 0 1 0
-box 0 0 300 600
-use my_inv  my_inv_1
-timestamp 1787733743
-transform 1 0 300 0 1 0
-box 0 0 300 600
-```
+A file with instances opens with each instance drawn as a frame with its cell's name in it.
+Press `Shift+F` (`Display → Full Hierarchy`) to draw everything inside them. To look inside one
+instance on its own, select it and press `E` (`Display → Descend Into`); `Ctrl+E` goes back up.
+The `Cells` panel on the left shows the hierarchy as a tree, with your top cell at the root.
 
-The `use` line names the cell and the instance. The `timestamp` is a copy of the one at the top
-of `my_inv.mag`, `transform` puts the second cell's origin at x = 300, which is 3 µm in this
-file's 0.01 µm units, and `box` is the outline of `my_inv` in its own coordinates. When the cell
-is in another folder, the `use` line also names the folder to look in, and Magic writes it only on
-the first `use` of each cell in a file: in Lab 04's `solutions/buf_ref.mag` the line for `inv1`
-ends in `../mag` and the line for `inv2` doesn't. When the cell is in the same folder as the file
-that uses it, as here and in Lab 04's `mag/my_buf.mag`, none of the `use` lines has a path.
+An instance refers to its cell rather than copying the cell's shapes. Because every instance of
+`my_inv` in a file refers to the one `my_inv` in that file, editing that cell changes all of
+them. That's the reason to use instances, and it's also why Lab 04's blocks are only a few
+shapes of their own.
 
-Because every instance refers back to `my_inv.mag`, editing that one file changes all of them.
-That's the reason to use instances, and it's also why Lab 04's blocks are only a few lines long.
+KLayout doesn't show instance names, and LVS ignores them. In the netlist Magic extracts, each
+instance appears as `X` followed by a name Magic gives it, such as `Xinv1` and `Xinv2` in Lab 04's
+reference buffer.
+
+## PCells
+
+A **PCell** is an instance of a cell that a program draws from the parameters you give it. The
+klayout-magic-pcells plugin adds the `sky130_magic` library of them, and it has Magic's own
+device generators draw each one, so a transistor from `sky130_magic` is the transistor Magic's
+device dialog would make. You place one with the Instance tool like any other cell, with
+`sky130_magic` as the library and the device as the cell, and set its width, length and the
+rest on the `PCell` tab. [Drawing in KLayout](drawing-in-klayout.md#instances-and-pcells) has
+the details, and Lab 04 builds an inverter from two of them.
 
 ## Abutment
 
@@ -72,11 +73,11 @@ nothing more drawn.
 ## Hierarchy
 
 In outline, Lab 04's buffer is two instances of `my_inv`, `inv1` at x = 0 and `inv2` at x = 3 µm,
-one li wire from `inv1`'s output to `inv2`'s input, and four labels: A, X, VGND and VPWR. When you
-extract it, you get this netlist:
+one li wire from `inv1`'s output to `inv2`'s input, and four pins: A, X, VGND and VPWR, each a
+text over a pin box. When you extract the reference buffer, `buf_ref`, you get this netlist:
 
 ```spice
-.subckt my_buf A X VGND VPWR
+.subckt buf_ref A X VGND VPWR
 Xinv1 A inv2/A VPWR VGND my_inv
 Xinv2 inv2/A X VPWR VGND my_inv
 .ends
@@ -84,7 +85,7 @@ Xinv2 inv2/A X VPWR VGND my_inv
 
 At this level there are two instances and the net between them, and no devices at all. The
 devices are inside `my_inv`, which is written out separately in the same file. netgen compares
-hierarchically, so in one run it checks that `my_buf` is two `my_inv` in series *and* that
+hierarchically, so in one run it checks that the buffer is two `my_inv` in series *and* that
 `my_inv` is the inverter it's supposed to be.
 
 The AND gate uses the same idea with a different pair of cells, `my_nand2` feeding `my_inv`. An
@@ -92,22 +93,16 @@ AND gate has six transistors, and you don't draw any of them.
 
 ## Three common mistakes
 
-**1. A label over a subcell's geometry names nothing.**
+**1. A pin needs its text and its pin box in the top cell.**
 
-Say you have placed two inverters, and you want the block's input `A` on `inv1`'s input. You set
-the box on `inv1`'s A pin, open `Edit → Text ...`, type `A`, tick `Port:` and click `Okay`. A label
-always goes into the cell you're editing, so it lands in your cell, but the li under it is
-geometry inside `inv1`, and your cell has nothing of its own there. So Magic puts the label on
-empty space, without a word in the console, and a label on space isn't attached to any net. In
-Lab 04's `my_buf`, extracting after that mistake gives `.subckt my_buf VGND VPWR`, with no `A`.
-The same happens to a VGND or VPWR label put on a rail that belongs to the cells: your cell then comes out of extraction with no supply ports, and netgen
-reports a pin-matching failure on a block that is otherwise perfect.
-
-The fix is to give the top cell some geometry of its own to put the name on. Paint a small `li`
-patch over the pin, or a metal1 rectangle over a rail (it's the same net, so it changes nothing
-electrically), and put the label on that. Every composed block in this course does this, and the
-solutions READMEs for Lab 04 and the capstone explain it as a decision you can break on purpose to
-see what happens.
+Say you have placed two inverters, and you want the block's input `A` on `inv1`'s input. The
+inverter has a text `A` of its own, but that names a net inside `my_inv`, not a port of your
+block. Your block gets a port only from a text on `li1.label` with a box on `li1.pin` under it,
+both drawn in the block's top cell
+([Drawing in KLayout](drawing-in-klayout.md#texts-and-pin-boxes)). They may sit on top of the
+inverter's own li, which is the same net. The same holds for VGND and VPWR on the rails: without
+a text and a pin box of the block's own on each, the block comes out of extraction with no
+supply ports, and netgen reports a pin-matching failure on a block that is otherwise perfect.
 
 **2. The layers above a cell are not always empty.**
 
@@ -118,18 +113,14 @@ geometry you didn't draw.
 
 That's why real routers carry a blockage map for every cell, and it's also why the capstone's `D`
 pin takes its via at an unexpected place. Before you route over a cell, look at the metal1 it
-already has, on screen or in the `<< metal1 >>` section of its `.mag` file; the capstone has you
-do this.
+already has: show only `met1.drawing` and press `Shift+F`. The capstone has you do this.
 
-**3. The path recorded in the `.mag` file is relative to where you saved it.**
+**3. A GDS file holds its own copy of every cell it uses.**
 
-`use my_inv  inv1 ../mag` means "look in `../mag`, starting from the folder this `.mag` file is
-in", rather than from the folder you started Magic in. That's why Lab 04's
-`solutions/buf_ref.mag` still finds `my_inv` in the lab's `mag/`. If you move the file to a folder
-with no `../mag` next to it, though, Magic can't find the cell: it prints a `couldn't be read`
-error for `my_inv.mag`, and the instance shows up as an empty box with a name in it. The lab
-scripts in `tcl/` have a related trap with `addpath`, which the
-[Magic cheat sheet](../reference/magic-cheatsheet.md#batch-scripts) explains.
+An instance refers to a cell *in the same file*. Lab 04's `gds/my_buf.gds` and
+`gds/my_and2.gds` each hold a `my_inv` of their own, and Lab 03's `gds/my_inv.gds` holds a third.
+Changing one of them changes nothing in the others, so fix a cell in the file you are going to
+check.
 
 ## What a place-and-route tool does
 

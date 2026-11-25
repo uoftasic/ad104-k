@@ -9,54 +9,80 @@ for a physical reason and every violation names the rule it broke, so the rule n
 what to fix.
 
 The skill this course teaches is a loop: **read the rule name, understand the constraint, change
-one thing, and run the check again.** In Lab 02 one pass of that loop takes about four seconds,
-and you'll spend a lot of your layout time going round it.
+one thing, and run the check again.** In Lab 02 one pass of that loop takes a few seconds, and
+you'll spend a lot of your layout time going round it.
 
 ## What a violation looks like
 
-Magic checks the shapes you change as you draw. It covers each violation with white hatching and
-keeps a count on the `DRC` button at the top of the window, and to find out what a particular
-violation is, you put the box on it and choose `Drc → DRC report`:
+In KLayout you run the check from the `Magic` menu: `Magic → Run Magic DRC...`, then `OK`. Magic
+checks the layout in the background, a message box gives the result, and the Marker Database
+Browser lists what it found. Select a marker in the browser and the view zooms to it, with the
+marker drawn as a box on the layout:
 
-![Lab 02's `drc_03` after `Drc → DRC update`, the `=` key and `Drc → DRC report`](../assets/img/ad104-g-drc-report.png){fig-alt="Magic's layout window, zoomed in on a poly contact with white hatching around it, and the console under it. The DRC button at the top reads DRC=14 on a red background. The console's last lines are No errors found, Error area #2, and the licon.8a message twice."}
+![Lab 02's drc_03 after Run Magic DRC, with one licon.8a marker selected.](../assets/img/ad104k-g-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left. In the browser, By Category is open with Export (1 - all waived) and Magic DRC 18 (17), under it licon.8a 8 (7) with its message selected and licon.8 10 (10). The Markers list has the first of eight markers selected, 1 / 8. The Info pane reads poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03], then Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a), In the styles: drc(fast), drc(full), drc(routing). To the right, the layout is zoomed on a poly contact: a red poly stripe, the square poly landing pad around the cut, and a small yellow marker box on the pad's right edge."}
 
-*The `DRC` button says `DRC=14`, and the white hatching sits around the poly contact. `DRC update`
-printed `No errors found.` because the box was still on empty space; `=` moved the box onto an
-error, and `DRC report` named the rule broken inside it.*
+*`drc_03` with the browser dragged to the left. The selected marker is the small box on the right
+edge of the poly landing pad, and the Info pane names the rule broken there.*
+
+The message for this cell reads:
 
 ```
-No errors found.
-Error area #2:
-poly overlap of poly contact < 0.08um in one direction (licon.8a)
-poly overlap of poly contact < 0.08um in one direction (licon.8a)
+18 DRC error markers in drc_03, 2 rules: licon.8 10, licon.8a 8.
+
+Magic DRC (drc(full), flat) of drc_03 on sky130A: 18 error boxes, 2 rules, in 1 cell.
+drc_03: 18 error boxes; Magic's drc list count total 14 in the top cell. The export has 1
+finding (category Export).
 ```
 
-The box that `=` sets covers one small error tile, so the report names the one rule broken there.
-With the box over the whole landing pad, `DRC report` names the rule twice: once as the plain
-enclosure rule, `poly overlap of poly contact < 0.05um (licon.8)`, and once as the directional
-version above.
+Two numbers describe the same check. The first line counts **markers**, the boxes the browser
+shows, 18 of them. Magic can cut one violation into several boxes, so its own count of errors,
+`Magic's drc list count total 14`, is the smaller number, and it is the one `make` prints.
 
 That's cell `drc_03` from [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md). Its poly
 landing pad has been shrunk to 0.25 × 0.25 µm around a 0.17 µm cut, which leaves 0.04 µm of poly
-on each side, and the rule asks for 0.05.
+on each side, and the rule asks for 0.05. That is why it breaks two rules: the plain enclosure
+rule, `poly overlap of poly contact < 0.05um (licon.8)`, and the directional version,
+`poly overlap of poly contact < 0.08um in one direction (licon.8a)`.
 
-## Reading DRC in Magic
+## Reading DRC in KLayout
 
-Everything you need is on the `Drc` menu, the `DRC` button and one key:
+`Run Magic DRC...` opens a dialog with three fields:
 
-| Where | What it does |
+| Field | The course's setting |
 |---|---|
-| the `DRC` button | Shows the count, as `DRC=14`, once the cell has been checked. A cell you have just opened shows a green `DRC` and no count, even if it has errors, because Magic checks only what you change. |
-| `Drc → DRC update` | Checks the whole cell and sets the count on the button. It then reports the rules broken inside the box, so if the box is on empty space the console says `No errors found.` while the button shows a count. |
-| the `=` key | Puts the box on the next error and zooms out far enough that you can see where it is. The pointer has to be over the drawing. (`Drc → DRC Find next error` does the same but zooms in to a view about 0.1 µm wide, too close to see where you are.) |
-| `Drc → DRC report` | Prints, in the console, the rule broken by every error inside the box. |
-| `Options → DRC Manager` | Lists every rule the cell breaks, one row per rule, with the cell's errors under each. Select an error and press `Zoom` to go to it. Using the manager selects the whole cell, which writes the cell's name across the drawing; press `,` over the drawing to clear it. |
-| `Drc → DRC Fast`, `Drc → DRC Complete` | Switch between the default and the full rule set. The count changes only at the next `DRC update`. See [The full DRC rule set](the-rule-set-you-are-not-running.md). |
+| `Style` | `drc(full)`, the full rule set, unless a step says `drc(fast)`; [The full DRC rule set](the-rule-set-you-are-not-running.md) explains the two |
+| `Mode` | `Flat: Magic's verdict on the flattened mask`, which checks the layout with every cell's shapes merged into one |
+| `Area` | `Whole cell` |
 
-`DRC report` is the one you'll use most, because the count only tells you how many violations
-there are, while the report tells you what they are. The
-[Magic cheat sheet](../reference/magic-cheatsheet.md) has the console form of each of these,
-which the lab scripts use.
+The workspace sets the dialog up with `drc(full)`, `Flat` and `Whole cell`, and it keeps your
+last choice. `OK` runs the check.
+
+In the Marker Database Browser, open `By Category`, then `Magic DRC`. Under it is one row per
+rule, named as Magic names it (`licon.8a`), then the rule's message, then the markers in the
+`Markers` list. The numbers beside each row count markers: `8 (7)` means 8 markers, 7 of them
+not yet looked at.
+
+Two other categories carry information rather than errors. `Export` lists shapes on layers Magic
+doesn't read, such as the `npc` box every poly contact needs, which Magic draws for itself.
+`Magic said` holds Magic's own warnings. The browser marks these items as waived and shows their
+category in green, `1 - all waived`, so a total such as `19 (18) - 1` means 19 items, 18 not yet
+looked at, and 1 waived.
+
+The Info pane is narrow at first. Maximise the browser by double-clicking its title bar, and drag
+the divider between `Directory` and `Markers` to the left, and it shows the whole entry:
+
+![The Info pane of the same marker, widened.](../assets/img/ad104k-g-drc-info.png){fig-alt="The Info pane of the Marker Database Browser, widened. Its lines read: poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03]; Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a); In the styles: drc(fast), drc(full), drc(routing); Tech file sky130A.tech:4549: surround pc/a *poly,mrp1,xhrpoly,uhrpoly 0.08 um; Magic types: pc, poly, mrp1, xhrpoly, uhrpoly; GDS layers: 66/20 (poly.drawing), 66/44 (licon1.drawing), 67/20 (li1.drawing), 95/20 (npc.drawing), 66/13 (poly.res), 86/20 (rpm.drawing), 94/20 (psdm.drawing), 79/20 (urpm); Gap table: Magic only; KLayout: sky130A.lydrc: licon.8a (0.08); then the marker's box, (1.55,2.53;1.59,2.61), and the same message again."}
+
+*The rule's message, the rule sets that have the rule, the line of Magic's technology file that
+checks it, and the GDS layers involved.*
+
+The `Tech file` line is the rule itself as Magic checks it, `surround` with a distance, and the
+`In the styles` line tells you whether the rule is in both rule sets or only in `drc(full)`.
+
+To check again after a fix, run `Magic → Run Magic DRC...` again, or click the green arrow at the
+top left of the browser, which reruns the same check and replaces the report. Close the browser
+with its `Close` button before you use the `Magic` menu again: it stays in front of the main
+window, over the menu.
 
 ## "In one direction"
 
@@ -114,12 +140,13 @@ where being wrong costs you nothing, before you meet them on your own.
 
 ## Fixing by rule
 
-The worst habit in layout is nudging shapes a little at a time until the white hatching goes
-away. It does work eventually, but it takes ten times as long and teaches you nothing, and the
-layout it produces is usually right only by accident, so a single edit can make it wrong again.
+The worst habit in layout is nudging shapes a little at a time until the markers go away. It
+does work eventually, but it takes ten times as long and teaches you nothing, and the layout it
+produces is usually right only by accident, so a single edit can make it wrong again.
 
-Instead, take the rule name and number from `DRC report`, look the number up, change the geometry
-so that it satisfies the rule with a comfortable margin, and run the check again.
+Instead, take the rule name and number from the Marker Database Browser, look the number up,
+change the geometry so that it satisfies the rule with a comfortable margin, and run the check
+again.
 
 The [DRC error decoder](../reference/drc-error-decoder.md) lists every rule this course can make you
 hit, with its number and the fix.
