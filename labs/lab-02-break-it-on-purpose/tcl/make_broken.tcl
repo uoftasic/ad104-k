@@ -1,8 +1,9 @@
 # Lab 02 — build the five broken cells.
 #
-# `make reset` runs this and overwrites mag/drc_0*.mag, throwing away your
-# fixes. Each cell is the Lab 03 reference inverter with exactly one number
-# changed, and the change is marked BREAK below.
+# `make reset` runs this, writing the cells into results/mag/, and then
+# tcl/to_gds.tcl writes them over gds/drc_0*.gds, throwing away your fixes.
+# Each cell is the Lab 03 reference inverter with exactly one number changed,
+# and the change is marked BREAK below.
 #
 # Read this file after you have found all five yourself. It is the answer key.
 
@@ -53,7 +54,11 @@ set NW   {0.00 3.00 3.00 6.00}
 set PAD  {1.20 2.30 1.65 2.75}
 set LIA  {1.24 2.34 1.61 2.71}
 
-cd mag
+# The folder the .mag files go in: mag/, unless make names another in AD104_MAG
+# (AD104-K's make uses results/mag and then writes the GDS files from there).
+set dir mag
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
 
 # 1 -- BREAK: the nwell bottom edge raised to 3.40, so it clears the PMOS
 #     diffusion by only 0.10 um.  Correct is 3.00.

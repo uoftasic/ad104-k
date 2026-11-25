@@ -1,7 +1,8 @@
 # Lab 01 — inspect a cell you did not draw.
 #
-# Run by `make`. Everything here is a command you can also type by hand into
-# Magic's tkcon console, in this order.
+# Run by `make`, with Magic in batch on the PDK's own copy of the cell. In
+# KLayout, the Magic menu runs the same DRC and extraction on the GDS file the
+# lab ships, which Magic wrote from this cell (tcl/inv1_gds.tcl).
 
 set cellpath $env(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/mag/sky130_fd_sc_hd__inv_1.mag
 set out      results

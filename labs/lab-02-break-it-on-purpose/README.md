@@ -12,20 +12,19 @@ cd labs/lab-02-break-it-on-purpose
 make
 ```
 
-A run takes about 4 seconds (3.51 s and 3.58 s on two timed clean runs). On the cells as shipped
-it ends in `FAIL` and lists all five as still to fix.
+A run takes about 4 seconds (3.8 s on a timed clean run). On the cells as shipped it ends in
+`FAIL` and lists all five as still to fix.
 
-To fix a cell, open it in Magic from the `mag/` folder:
+To fix a cell, open it in KLayout from this folder:
 
 ```bash
-cd mag
-magic -d X11 drc_03 &
+klayout -e -n sky130A gds/drc_02.gds &
 ```
 
-In Magic, choose `Drc → DRC update`, then read the rule with `Drc → DRC report` (with the box on
-an error; the `=` key puts it there) or `Options → DRC Manager`. Look the rule up in the
+In KLayout, choose `Magic → Run Magic DRC...` (Style `drc(full)`, Mode Flat) and read the rule
+in the Marker Database Browser. Look it up in the
 [DRC error decoder](https://uoftasic.com/ad104-k/reference/drc-error-decoder.html), change the
-geometry, save with `File → Save...` and `write`, and run `make` again from the package folder.
+shapes, save with `File → Save`, and run `make` again.
 
 ## Targets
 
@@ -40,9 +39,13 @@ geometry, save with `File → Save...` and `write`, and run `make` again from th
 
 | Path | What it is |
 |---|---|
-| `mag/drc_0*.mag` | the five broken cells; these are what you edit |
+| `gds/drc_0*.gds` | the five broken cells; these are what you edit |
 | `tcl/make_broken.tcl` | how they were broken, with one `BREAK` comment per cell, so this is the answer key |
 | `tcl/make_fixed.tcl` | the same generator with the five numbers put back |
-| `tcl/verify.tcl` | DRC both ways and extract, for all five |
+| `tcl/to_gds.tcl` | writes Magic's cells as the GDS files, for `make reset` and `make solutions` |
+| `tcl/verify_gds.tcl` | what `make` runs in Magic: DRC both ways and extract, for all five |
 | `spice/inv_sch.spice` | what an inverter is supposed to be, for LVS |
-| `solutions/README.md` | how to get unstuck without reading the answer |
+| `solutions/` | the five fixed cells, and how to get unstuck without reading them |
+
+`make` reads the GDS files with Magic and compares them with `spice/inv_sch.spice` in netgen,
+the same programs the Magic menu runs in KLayout.

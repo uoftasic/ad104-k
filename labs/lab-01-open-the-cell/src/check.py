@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Lab 01 verdict: did Magic and netgen agree with the foundry about its own cell?
+"""Lab 01 verdict: did Magic and netgen agree with the foundry about its own cell,
+and does KLayout start with what the course needs?
 
-Reads results/report.txt (written by tcl/inspect.tcl) and results/lvs.report
-(written by netgen) and prints every number this lab teaches, next to the value
+Reads results/report.txt (written by tcl/inspect.tcl), results/lvs.report
+(written by netgen) and results/klayout_env.txt (written by src/klayout_env.py
+under klayout -zz) and prints every number this lab teaches, next to the value
 a clean run produces.
 """
 from __future__ import annotations
@@ -67,6 +69,24 @@ def read_devices() -> list[dict]:
     return devices
 
 
+# What KLayout must load for the course: the PDK's technology, so layers have
+# their sky130 names, and the klayout-magic-pcells plugin's library, which comes
+# with the Magic menu.
+KLAYOUT_NEEDS = [("KLayout technology", "TECH", "sky130A"), ("KLayout library", "LIB", "sky130_magic")]
+
+
+def read_klayout_env() -> dict:
+    path = RESULTS / "klayout_env.txt"
+    found: dict = {"TECH": [], "LIB": []}
+    if not path.exists():
+        return found
+    for line in path.read_text(errors="replace").splitlines():
+        key, _, name = line.partition(" ")
+        if key in found:
+            found[key].append(name.strip())
+    return found
+
+
 def lvs_verdict() -> str:
     path = RESULTS / "lvs.report"
     if not path.exists():
@@ -82,6 +102,7 @@ def main() -> int:
     rep = read_report()
     devices = read_devices()
     lvs = lvs_verdict()
+    env = read_klayout_env()
 
     print()
     print("  THE FOUNDRY'S INVERTER, MEASURED BY YOUR TOOLS")
@@ -114,6 +135,14 @@ def main() -> int:
     print(f"  LVS: {lvs}")
     print()
 
+    print("  KLAYOUT, AS THIS TERMINAL STARTS IT")
+    env_ok = True
+    for label, key, name in KLAYOUT_NEEDS:
+        good = name in env[key]
+        env_ok &= good
+        print(f"  {'ok ' if good else 'BAD'} {label} {name}")
+    print()
+
     if rep["why"]:
         print("  THE THREE THINGS THE FULL RULE SET COMPLAINS ABOUT")
         for w in rep["why"]:
@@ -128,14 +157,24 @@ def main() -> int:
         print("      the row it ends up in. You will fix exactly this in the capstone.")
         print()
 
-    if ok and lvs == "Circuits match uniquely":
+    if ok and lvs == "Circuits match uniquely" and env_ok:
         print("PASS  Magic read the foundry's own layout, found zero violations under the")
         print("      default rule set and the three expected context rules under the full")
         print("      one, pulled two transistors out of the geometry, and netgen agreed")
-        print("      they are the circuit the foundry says the cell is.")
+        print("      they are the circuit the foundry says the cell is. KLayout starts")
+        print("      with the sky130A technology and the plugin's sky130_magic library.")
         print("      Your toolchain is correct. Everything that goes wrong from here is")
         print("      your drawing, which is a much better problem to have.")
         return 0
+
+    if ok and lvs == "Circuits match uniquely":
+        print("FAIL  Magic and netgen are fine, but KLayout, started from this terminal,")
+        print("      is missing the line marked BAD above. That means the workspace's")
+        print("      .designinit did not run in this terminal. Run it, then make again:")
+        print("          . /foss/designs/common/.designinit")
+        print("      If that does not fix it, update the workspace (cd /foss/designs &&")
+        print("      git pull) and run the line again.")
+        return 1
 
     print("FAIL  Something above does not match. If the default-style DRC count is not")
     print("      zero on a cell you did not draw, the problem is almost certainly")
