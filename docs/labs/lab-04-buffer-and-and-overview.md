@@ -430,8 +430,9 @@ cell, `my_inv_gen`: Wn 0.65 µm, Wp 1.00 µm (high-Vt), L 0.15 µm.
 What does DRC say about the two devices, and how do you change a device after placing it?
 
 1. `Magic → Run Magic DRC...` (`drc(full)`, `Flat`). With your two devices placed apart, the
-   message starts `12 DRC error markers in my_inv_gen, rule met1.6.` In the Marker Database
-   Browser, open `By Category`, then `Magic DRC`, then the rule, and click a marker:
+   message starts `Magic counts 12 DRC errors in my_inv_gen. The report has 12 error markers, rule met1.6.`
+   In the Marker Database Browser, open `By Category`, then `Magic DRC`, then the rule, and click
+   a marker:
 
    ![The met1.6 markers.](../assets/img/ad104k-l04-10-met16.png){fig-alt="The Marker Database Browser on my_inv_gen: By Category open with Export (6 - all waived), Magic said (1 - all waived) and Magic DRC 12 (11) with its one rule selected, the first of 12 markers selected, and the Info pane reading Metal1 minimum area < 0.083um^2 (met1.6) [my_inv_gen], In the styles: drc(fast), drc(full), drc(routing)."}
 
@@ -458,34 +459,20 @@ What does DRC say about the two devices, and how do you change a device after pl
    reach it).
 
 5. `Magic → Run Magic DRC...` again. The message starts
-   `6 DRC error markers in my_inv_gen, rule met1.6.`: the two pads you kept are still loose until
-   you wire them in Part 9.
+   `Magic counts 6 DRC errors in my_inv_gen. The report has 6 error markers, rule met1.6.`: the
+   two pads you kept are still loose until you wire them in Part 9.
 
 When an option changes, the generator draws the device again and centres it on the same point,
 so its shapes move: the PMOS's gate pad is now below its gate, where the contact you kept is.
 Make these changes before you wire, and if you change a device later, check every wire that
 touched it.
 
-**You should see** `12 DRC error markers` before the changes, `6` after them, and only `met1.6`
-in the browser.
+**You should see** Magic counting 12 errors before the changes and 6 after them, and only
+`met1.6` in the browser.
 
 ## Part 9: Wire and check the generated inverter
 
-<!-- BLOCKED at klayout-magic-pcells v0.6.2 (AD104-K build, Nov 25): KLayout saves the PCells
-placed in this lab as cells named sky130_fd_pr__nfet_01v8 and sky130_fd_pr__pfet_01v8_hvt,
-without the __kmp_ hash. Step 4's LVS with netgen then fails ("netgen failed: ... Call to undefined
-subcircuit sky130_fd_pr__pfet_01v8_hvt ... Cannot find cell my_inv_gen"), and so does make gen
-(4 transistors, W=0 L=0). The make gen output below comes from a correctly named my_inv_gen built
-by src/build_inv_gen_ref.py. Step 3's messages were seen on the GUI-placed devices with the wiring
-added by a script, not by hand. Do not publish this part until the plugin fix is in and steps 1 to
-4 and make gen have been run on a layout built in the GUI. -->
-
 Can you finish the inverter around the generator's two devices?
-
-**Note:** with klayout-magic-pcells v0.6.2, step 4 and `make gen` fail on a layout whose PCells
-you placed in KLayout, because KLayout saves the devices under the device names themselves. Until
-a plugin release fixes this, do steps 1 to 3 and read the rest: the `make gen` output below is
-from the reference inverter, built from the same PCells in KLayout's batch mode.
 
 Each device has two metal1 strips, one on each side of its gate, over its source and drain
 contacts, and an li guard ring around it. Wire them like this:
@@ -501,18 +488,37 @@ contacts, and an li guard ring around it. Wire them like this:
 1. Draw the metal1 and li boxes with the Box tool, and each `mcon` with a typed size: click its
    lower-left corner on the guard ring's li strip, Tab, 0.17, Tab, 0.17, Return.
 
-2. Name the ports: a text on `met1.label - 68/5` for each of `A`, `Y`, `VGND` and `VPWR`, over
-   metal1 of that net, and a `met1.pin - 68/16` box under each text.
+2. Name the ports, as in Part 3 but on metal1. For each of `A`, `Y`, `VGND` and `VPWR`, first
+   draw a `met1.pin - 68/16` box on that net's metal1, as wide as the wire and about 0.5 µm
+   long, then click `met1.label - 68/5`, press `T` and place the text in the middle of the box.
+   Draw the box before the text, and keep both clicks away from other shapes' edges: a click
+   near a shape snaps to it. When we placed the texts first, pin box corners snapped onto the
+   texts, and Check ports found one text just outside its box and two pin boxes with no text.
 
-3. `Magic → Run Magic DRC...` until the message starts `No DRC errors in my_inv_gen.`, then once
+3. Check the ports: `Magic → Check ports`. The message reads
+   `No port findings in my_inv_gen. The 8 texts inside device cells are information: only KLayout's flat LVS joins nets by them.`
+   Those 8 texts are inside the generator's devices; Magic's LVS doesn't read them. If the
+   message names one of your texts or a pin box with no text, click the text, press Delete, and
+   place it again in the middle of its box, zoomed in with the mouse wheel.
+
+4. `Magic → Run Magic DRC...` until the message starts `No DRC errors in my_inv_gen.`, then once
    more with Style `drc(fast)`. Then `Magic → Check generated layers`: the message starts
-   `No generated-layer findings in my_inv_gen.` The PCells carry the implants Magic generates, so
-   you drew none.
+   `No generated-layer findings in my_inv_gen.` The PCells carry the implants Magic generates,
+   so you drew none. If it reports vertices off Magic's grid instead, a corner landed between
+   Magic's 5 nm grid points; in our runs these were pin box corners that had snapped onto texts.
+   Delete that box and draw it again with its corner on a wire's edge.
 
-4. `Magic → LVS with netgen...`, Schematic `spice/my_inv_gen_sch.spice`, Subcircuit
-   `my_inv_gen`, `OK`. netgen's report ends in `Final result: Circuits match uniquely.`
+5. `Magic → LVS with netgen...`, Schematic `spice/my_inv_gen_sch.spice`, Subcircuit
+   `my_inv_gen`, `OK`. The message starts `my_inv_gen matches my_inv_gen in my_inv_gen_sch.spice.`,
+   and netgen's report, behind the Marker Database Browser, ends in
+   `Final result: Circuits match uniquely.`
 
-5. `File → Save`, then check it in your terminal:
+   ![The wired generated inverter.](../assets/img/ad104k-l04-12-gen-wired.png){fig-alt="The generated inverter in KLayout after the wiring: the PMOS at the top and the NMOS at the bottom, each inside its guard ring; a metal1 rail across the top labelled VPWR and one across the bottom labelled VGND; a vertical metal1 wire labelled A joining the two gate pads in the middle; a metal1 wire labelled Y running down the left side from the PMOS's left strip to the NMOS's left strip; a short li strap from each device's right strip to its guard ring; and a hatched pin box under each of the four texts."}
+
+   *One way to wire it: `A` between the gate pads, `Y` round the left side, a rail over each
+   guard ring, and a pin box under each text.*
+
+6. `File → Save`, then check it in your terminal:
 
    ```bash
    make gen
@@ -522,8 +528,8 @@ contacts, and an li guard ring around it. Wire them like this:
      THE GENERATED INVERTER, my_inv_gen
 
          transistors            2   (1 n, 1 p)
-           sky130_fd_pr__nfet_01v8          W=0.65  L=0.15
            sky130_fd_pr__pfet_01v8_hvt      W=1  L=0.15
+           sky130_fd_pr__nfet_01v8          W=0.65  L=0.15
 
          ports                  A Y VGND VPWR
 
@@ -539,14 +545,17 @@ contacts, and an li guard ring around it. Wire them like this:
          the inverter.
    ```
 
-   The `layers check` line is the same check as `Magic → Check generated layers`.
-
-   Your `ports` line lists the four in the order Magic reads them from your file.
+   The `layers check` line is the same check as `Magic → Check generated layers`. Your
+   transistors and ports can come out in another order: `make` lists them in the order Magic
+   reads them from your file.
 
 How does the generator's drain area compare with your Lab 03 cell's? Run
-`Magic → Extract with Magic...` (`Netlist only`) on `my_inv_gen`, find `ad=` on the two
-transistor lines in `gds/my_inv_gen.magic.spice` and on the ones in Lab 03's netlist, and write
-both pairs down. [Lab 05](../labs/lab-05-what-it-costs-overview.md), Part 9, uses them.
+`Magic → Extract with Magic...` (`Netlist only`) on `my_inv_gen` and open
+`gds/my_inv_gen.magic.spice`. Each generated device is a subcircuit of its own, named after the
+device with `__kmp_` and a code added (`sky130_fd_pr__nfet_01v8__kmp_851af8de`), and its one
+transistor line is inside it. Find `ad=` on the two transistor lines, and on the ones in Lab 03's
+netlist, and write both pairs down. [Lab 05](../labs/lab-05-what-it-costs-overview.md), Part 9,
+uses them.
 
 <details>
 <summary>Answer</summary>
@@ -558,8 +567,9 @@ contact needs, 0.29 µm, where the Lab 03 reference runs it 1.10 µm.
 
 </details>
 
-**You should see** `No DRC errors` and `No generated-layer findings`. Once the plugin fix is in,
-netgen's report ends in `Circuits match uniquely.` and `make gen` ends in `PASS`.
+**You should see** `No port findings`, `No DRC errors` and `No generated-layer findings` in
+`my_inv_gen`, netgen's report ending in `Circuits match uniquely.`, and `make gen` ending in
+`PASS`.
 
 ## Part 10: Take away the block's rails (optional)
 
@@ -602,8 +612,7 @@ texts and pin boxes gone too, and `ok` again once they are back.
 
 You're done when `make` ends in `PASS` on the two blocks you wired and named (both clean under
 both rule sets, both `match` in LVS, and all four truth-table rows `ok`), and `make gen` ends in
-`PASS` on the inverter you built from the generator's PCells (once the plugin fix noted in Part 9
-is in).
+`PASS` on the inverter you built from the generator's PCells.
 
 Questions:
 

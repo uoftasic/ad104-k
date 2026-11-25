@@ -1,0 +1,359 @@
+# Lab 04 (AD104-K), Part 9: wire the generated inverter by hand, name its ports, check it
+# with the Magic menu (Run Magic DRC, Check ports, Check generated layers, LVS with netgen,
+# Extract with Magic), save it and run make gen. XFCE rig at 1280 x 800.
+#
+# Run it straight after l04b.steps, in the same container and KLayout session, as a student
+# goes on from Part 8 to Part 9:
+#
+#   RIG_DISPLAY=:73 RIG_CWD=/w/work/labs/lab-04-buffer-and-and \
+#     scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l04c.steps
+#
+# The clicks are for the view that F and one wheel click out give after l04b.steps, about
+# 80 px per um with the cell's origin near (822, 453); the corners land on the grid or snap
+# to the edges of the devices' shapes. The wiring is one student's choice, the topology of
+# src/build_inv_gen_ref.py: A in metal1 from gate pad to gate pad, Y in metal1 round the left
+# side from drain strip to drain strip, each source strip tied to its guard ring in li, and a
+# metal1 rail over an mcon on each guard ring's outer li strip. Each port's pin box is drawn
+# before its text, and the text goes in the middle of the box, away from its edges, because
+# a click near a shape snaps to it.
+# The info bar about writer options goes; fit the cell and zoom out one step.
+click 1102 154
+sleep 0.5
+move 800 450
+key f
+sleep 0.8
+wheel 822 453 1
+sleep 0.8
+# Layers panel: to the top, then 16 wheel clicks down, where li1.drawing is at y = 165,
+# mcon.drawing at 332, met1.drawing at 399, met1.pin at 449 and met1.label at 465.
+wheel 1200 400 -60
+sleep 0.5
+wheel 1200 400 16
+sleep 0.5
+# metal1, A: from the NMOS's top gate pad's lower-left corner up to the PMOS's bottom gate pad
+click 1200 399
+move 810 555
+key r
+click 810 555
+key Tab
+key ctrl+a
+type 0.29
+key Tab
+key ctrl+a
+type 2.365
+key Return
+sleep 0.4
+# metal1, Y: from the left of the NMOS into its left (drain) strip
+click 1200 399
+move 710 602
+key r
+click 710 602
+key Tab
+key ctrl+a
+type 1.25
+key Tab
+key ctrl+a
+type 0.2
+key Return
+sleep 0.4
+# metal1, Y: up the left side
+click 1200 399
+move 710 602
+key r
+click 710 602
+key Tab
+key ctrl+a
+type 0.3
+key Tab
+key ctrl+a
+type 3.75
+key Return
+sleep 0.4
+# metal1, Y: into the PMOS's left (drain) strip
+click 1200 399
+move 710 317
+key r
+click 710 317
+key Tab
+key ctrl+a
+type 1.25
+key Tab
+key ctrl+a
+type 0.2
+key Return
+sleep 0.4
+# li: the NMOS's right (source) strip to its guard ring
+click 1200 165
+move 833 602
+key r
+click 833 602
+key Tab
+key ctrl+a
+type 0.74
+key Tab
+key ctrl+a
+type 0.2
+key Return
+sleep 0.4
+# li: the PMOS's right (source) strip to its guard ring
+click 1200 165
+move 833 317
+key r
+click 833 317
+key Tab
+key ctrl+a
+type 0.74
+key Tab
+key ctrl+a
+type 0.2
+key Return
+sleep 0.4
+# mcon on the NMOS guard ring's bottom li strip
+click 1200 332
+move 870 665
+key r
+click 870 665
+key Tab
+key ctrl+a
+type 0.17
+key Tab
+key ctrl+a
+type 0.17
+key Return
+sleep 0.4
+# metal1: the VGND rail over it
+click 1200 399
+move 710 682
+key r
+click 710 682
+key Tab
+key ctrl+a
+type 2.8
+key Tab
+key ctrl+a
+type 0.45
+key Return
+sleep 0.4
+# mcon on the PMOS guard ring's top li strip
+click 1200 332
+move 870 238
+key r
+click 870 238
+key Tab
+key ctrl+a
+type 0.17
+key Tab
+key ctrl+a
+type 0.17
+key Return
+sleep 0.4
+# metal1: the VPWR rail over it
+click 1200 399
+move 710 242
+key r
+click 710 242
+key Tab
+key ctrl+a
+type 2.8
+key Tab
+key ctrl+a
+type 0.45
+key Return
+sleep 0.4
+key Escape
+click 156 70
+move 1050 700
+sleep 0.5
+shot l04-gen-wired-metal
+# Step 2: a met1.pin box on each port's metal1, then its text on met1.label in the box's middle
+# met1.pin for A, across the A wire
+click 1200 449
+move 810 473
+key r
+click 810 473
+key Tab
+key ctrl+a
+type 0.29
+key Tab
+key ctrl+a
+type 0.5
+key Return
+sleep 0.4
+# met1.pin for Y, across the Y wire on the left
+click 1200 449
+move 710 473
+key r
+click 710 473
+key Tab
+key ctrl+a
+type 0.3
+key Tab
+key ctrl+a
+type 0.5
+key Return
+sleep 0.4
+# met1.pin for VGND, the rail's height
+click 1200 449
+move 722 683
+key r
+click 722 683
+key Tab
+key ctrl+a
+type 0.5
+key Tab
+key ctrl+a
+type 0.45
+key Return
+sleep 0.4
+# met1.pin for VPWR, the rail's height
+click 1200 449
+move 722 241
+key r
+click 722 241
+key Tab
+key ctrl+a
+type 0.5
+key Tab
+key ctrl+a
+type 0.45
+key Return
+sleep 0.4
+key Escape
+click 156 70
+click 1200 465
+move 900 450
+key t
+sleep 0.8
+# the text A
+click 290 314
+key ctrl+a
+type A
+key Return
+move 822 453
+sleep 0.3
+click 822 453
+sleep 0.4
+# the text Y
+click 290 314
+key ctrl+a
+type Y
+key Return
+move 723 453
+sleep 0.3
+click 723 453
+sleep 0.4
+# the text VGND
+click 290 314
+key ctrl+a
+type VGND
+key Return
+move 742 665
+sleep 0.3
+click 742 665
+sleep 0.4
+# the text VPWR
+click 290 314
+key ctrl+a
+type VPWR
+key Return
+move 742 223
+sleep 0.3
+click 742 223
+sleep 0.4
+key Escape
+click 156 70
+move 1050 700
+sleep 0.5
+shot l04-gen-wired-full
+crop l04-gen-wired-full 300x515+680+190 l04-gen-wired
+# Check ports
+click 401 32
+click 401 174
+wait '^Magic: ' 60
+sleep 2
+shotwin '^Magic: ' l04-gen-ports-message
+key Return
+sleep 1
+# Step 3: Run Magic DRC..., drc(full) then drc(fast), with the browser left open
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+# The Style list has the focus when the dialog opens: Home, Down picks drc(full)
+key Home
+key Down
+sleep 0.4
+shotwin '^Run Magic DRC' l04-gen-drc-dialog
+key Return
+wait '^Magic: Magic DRC' 60
+sleep 2
+shotwin '^Magic: Magic DRC' l04-gen-drc-full-message
+key Return
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+key Home
+sleep 0.4
+shotwin '^Run Magic DRC' l04-gen-drc-dialog-fast
+key Return
+wait '^Magic: Magic DRC' 60
+sleep 2
+shotwin '^Magic: Magic DRC' l04-gen-drc-fast-message
+key Return
+sleep 1
+# Check generated layers
+click 401 32
+click 401 151
+wait '^Magic: ' 60
+sleep 2
+shotwin '^Magic: ' l04-gen-layers-message
+key Return
+sleep 1
+# Step 4: LVS with netgen..., Schematic spice/my_inv_gen_sch.spice typed in the field that has the focus
+click 401 32
+click 401 126
+wait '^LVS of' 30
+sleep 0.6
+key ctrl+a
+type spice/my_inv_gen_sch.spice
+key Tab
+sleep 0.6
+shotwin '^LVS of' l04-gen-lvs-dialog
+key Return
+wait '^Magic: LVS' 90
+sleep 1.5
+shot l04-gen-lvs-message-full
+shotwin '^Magic: LVS' l04-gen-lvs-message
+key Return
+sleep 1
+# the browser is in front of netgen's report: close it
+sh "wmctrl -c 'Marker Database Browser'"
+gone '^Marker Database' 10
+sleep 0.5
+shotwin "^netgen's report" l04-gen-netgen-report
+shot l04-gen-netgen-report-full
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
+# Step 5: File > Save, then make gen
+click 20 32
+sleep 0.5
+click 50 502
+sleep 2
+sh 'cp gds/my_inv_gen.gds /out/my_inv_gen-gui.gds; (time make gen) > /out/l04-make-gen.txt 2>&1; true'
+# The question after step 5: Extract with Magic..., Netlist only
+click 401 32
+click 401 103
+wait '^Extract with Magic' 30
+sleep 0.5
+shotwin '^Extract with Magic' l04-gen-extract-dialog
+key Return
+waitfile gds/my_inv_gen.magic.spice 60
+sleep 1
+wait '^Magic: Extraction' 60
+shotwin '^Magic: Extraction' l04-gen-extract-message
+key Return
+sleep 1
+sh 'cp gds/my_inv_gen.magic.spice /out/'

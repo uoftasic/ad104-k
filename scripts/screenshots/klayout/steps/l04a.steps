@@ -43,16 +43,24 @@ click 401 32
 click 401 103
 wait '^Extract with Magic' 30
 key Return
+# The first check in a session starts Magic, behind a progress window that has the same
+# title as the result message, and Return there would cancel it: wait for the netlist.
+waitfile gds/my_nand2.magic.spice 60
+sleep 1
 wait '^Magic: Extraction' 60
 shotwin '^Magic: Extraction' l04-nand-extract-message
-# OK in the message; the browser comes to the front: close it, then shoot the netlist window
+# OK in the message; the browser comes up in front of the netlist window: close it, then
+# shoot the netlist window
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 shotwin "^Magic's netlist" l04-nand-netlist
 crop l04-nand-netlist 938x150+0+0 l04-nand-netlist-top
-click 1043 642
+activate "^Magic's netlist"
+key Escape
+gone "^Magic's netlist" 10
 sleep 0.5
 # back: Show All, Ascend (Ctrl+E)
 click 1220 148 3
@@ -94,7 +102,8 @@ sleep 4
 shotwin '^Magic: Magic DRC' l04-buf-drc-message
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 click 156 70
 # texts A and X on li1.label (Text tool, T)
@@ -217,7 +226,8 @@ sleep 4
 shotwin '^Magic: Magic DRC' l04-and2-drc-message
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 click 156 70
 move 1050 650
@@ -242,10 +252,13 @@ sleep 5
 shotwin '^Magic: LVS' l04-and2-lvs-message
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 shotwin "^netgen's report" l04-and2-netgen-report
-click 1050 654
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
 sleep 0.5
 #
 # Part 6: Extract with Magic... on my_and2, then netgen typed in a terminal
@@ -253,12 +266,17 @@ click 401 32
 click 401 103
 wait '^Extract with Magic' 30
 key Return
+waitfile gds/my_and2.magic.spice 60
+sleep 1
 wait '^Magic: Extraction' 60
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
-click 1043 642
+activate "^Magic's netlist"
+key Escape
+gone "^Magic's netlist" 10
 sleep 0.5
 # one quoted argument: the steps parser evaluates each line as shell words
 sh 'setsid nohup xterm -T lvs-terminal -geometry 120x30+40+40 -fa "DejaVu Sans Mono" -fs 10 -bg white -fg black -e bash --norc -i > /dev/null 2>&1 < /dev/null &'

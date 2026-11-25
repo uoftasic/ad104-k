@@ -348,13 +348,15 @@ This part needs the `my_inv_gen` you built in Lab 04, Parts 7 to 9.
 2. Extract it the way you extracted `my_inv` in Part 2, with parasitic capacitance. The netlist
    goes beside the layout, to `../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice`.
 
-3. `cat` that file. Each generated device is its own subcircuit, and its one transistor line is
-   inside it. Find `ad=` and `pd=` on the two transistor lines, and compare them with the
-   table's two columns.
+3. `cat` that file. Each generated device is its own subcircuit, named after the device with
+   `__kmp_` and a code added, and its one transistor line is inside it. Find `ad=` and `pd=` on
+   the two transistor lines, and compare them with the table's two columns.
 
    ```spice
+   .subckt sky130_fd_pr__nfet_01v8__kmp_851af8de G D B S
    X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.1885 pd=1.88 as=0.1885 ps=1.88 w=0.65 l=0.15
    ...
+   .subckt sky130_fd_pr__pfet_01v8_hvt__kmp_3e3c10b8 G D B S VSUBS
    X0 S G D B sky130_fd_pr__pfet_01v8_hvt ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
    ```
 

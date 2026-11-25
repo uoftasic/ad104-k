@@ -1,0 +1,33 @@
+# Lab 05 (AD104-K), Part 9: the generator's inverter that Lab 04 Part 9 saved, opened from the
+# lab-05 folder and extracted with parasitic capacitance. No shot goes on the page; the
+# netlist and the message go to RIG_OUT.
+#
+# Run it after l04a, l04b and l04c.steps in the same copy of labs/, which leave
+# lab-04-buffer-and-and/gds/my_inv_gen.gds built in the GUI:
+#
+#   RIG_DISPLAY=:73 RIG_CWD=/w/work/labs/lab-05-what-it-costs \
+#     scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l05b.steps
+sh 'rm -f ../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice'
+sh /rig/kl.sh ../lab-04-buffer-and-and/gds/my_inv_gen.gds
+wait '^KLayout 0\.30.*my_inv_gen\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+# Magic > Extract with Magic..., With parasitic capacitance
+click 401 32
+click 401 103
+wait '^Extract with Magic' 30
+sleep 0.5
+shot l05-gen-extract-open
+click 476 362
+sleep 0.3
+shotwin '^Extract with Magic' l05-gen-extract-dialog
+key Return
+waitfile ../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice 60
+sleep 1
+wait '^Magic: Extraction' 60
+shotwin '^Magic: Extraction' l05-gen-extract-message
+key Return
+sleep 1
+sh 'cp ../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice /out/; cat ../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice'

@@ -138,16 +138,17 @@ shotwin '^Magic: Magic DRC' l04-gen-drc-message
 key Return
 sleep 1
 # the browser: By Category > Magic DRC > met1.6, first marker
-click 381 215
+click 381 235
 sleep 0.5
-click 402 258
+click 402 278
 sleep 0.5
-click 450 273
+click 450 293
 sleep 0.5
-click 700 200
+click 700 220
 sleep 1
 shotwin '^Marker Database Browser' l04-gen-drc-met16
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 click 156 70
 click 1100 720
@@ -189,7 +190,8 @@ sleep 5
 shotwin '^Magic: Magic DRC' l04-gen-drc2-message
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 click 156 70
 click 20 32
