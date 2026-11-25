@@ -41,7 +41,7 @@ what to fix next. Save in KLayout (`File → Save`) before every `make`, because
 |---|---|
 | `gds/my_inv.gds` | **your cell** |
 | `tcl/frame.tcl` | the frame: n-well, rails, taps, drawn by Magic and written as GDS. What `make scaffold` runs. |
-| `tcl/verify_gds.tcl` | Magic reads `gds/my_inv.gds` (or the reference), runs DRC both ways, and extracts it |
+| `tcl/verify_gds.tcl` | Magic reads `gds/my_inv.gds` (or the reference), runs DRC both ways, and extracts it, once for LVS and once with every parasitic capacitance for Lab 05 |
 | `src/check.py` | reads the Magic, netgen and layers-check reports and prints the verdict |
 | `src/build_inv_ref.py` | the reference cell, drawn shape by shape with the rule behind every number. Read it after yours passes. |
 | `spice/my_inv_sch.spice` | the schematic side of LVS |

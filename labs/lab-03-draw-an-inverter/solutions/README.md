@@ -41,7 +41,7 @@ The coordinates are those of AD104-M's reference cell, which was drawn in Magic.
 `npc` and `hvtp` boxes are the ones Magic writes for that cell, so the generated-layers check has
 nothing to report on it.
 
-That reference didn't come out right the first time either. Its first version had 62 violations
+AD104-M's reference didn't come out right the first time. Its first version had 62 violations
 across seven distinct rules:
 
 ```
