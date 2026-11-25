@@ -1,5 +1,5 @@
 # AD104-K Lab 01, Parts 2 to 7: the foundry's inverter in KLayout, measured, then checked
-# from the Magic menu. Shots ad104k-l01-01 to -11.
+# from the Magic menu. Shots ad104k-l01-01 to -14 (l01-library.steps takes -15 and -16).
 #
 # XFCE rig at 1280 x 800 (README.md), with labs/ copied into RIG_WS/work, from the root of
 # the repo:
