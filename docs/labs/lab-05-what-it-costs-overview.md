@@ -19,8 +19,8 @@ Package: [`labs/lab-05-what-it-costs/`](https://github.com/uoftasic/ad104-k/tree
 
 **Time:** about 1.25 hours, an estimate, not counting the optional Parts 8 and 9. A full `make`
 took 27 and 30 s on two timed clean runs. Nearly all of that time goes on the two ngspice runs,
-the fan-out deck and the two ring oscillators, which between them have 62 extracted subcircuits
-to simulate for 20 ns of transient. Each run starts by reading the whole SKY130 model library.
+the fan-out deck and the two ring oscillators, and each run starts by reading the whole SKY130
+model library.
 
 ## Part 1: Predict the price
 
@@ -45,10 +45,9 @@ table.
 
 Do your own measurements give the numbers Part 1 used?
 
-1. Start KLayout on both cells at once, from the lab folder:
+1. Start KLayout on both cells at once, from the terminal in the lab folder:
 
    ```bash
-   cd labs/lab-05-what-it-costs
    klayout -e -n sky130A gds/my_inv.gds gds/sky130_fd_sc_hd__inv_1.gds &
    ```
 
@@ -104,8 +103,9 @@ Do your own measurements give the numbers Part 1 used?
    .ends
    ```
 
-   The file starts with a comment line from the plugin, which names the layout it came from. The
-   `C` lines can come out in another order in your file; the values are the same.
+   Your file starts with one more comment line, from the plugin, which names the layout it came
+   from; the listing above leaves it out. The `C` lines can come out in another order in your
+   file; the values are the same.
 
 **You should see** `lx: 3.00000  ly: 6.00000` in the status bar, `ad=0.715` and `ad=1.1` on the
 two transistor lines, and five `C` lines.
@@ -158,7 +158,8 @@ Does the measurement agree with your arithmetic?
    `.mag` file, which gives the same values), then simulates them. By default
    it compares the **reference** Lab 03 inverter, in `gds/my_inv.gds`, with the foundry's, so the
    `yours` column is the reference cell's: the one you measured in Part 2. Part 8 (optional) swaps
-   in your own file instead. The run prints:
+   in your own file instead. The run prints the following; the `yours` in its last line means
+   the same column.
 
    ```
      THE SAME TWO TRANSISTORS, DRAWN TWICE
@@ -219,7 +220,8 @@ Why does the same drawing cost more delay in one test than in the other?
    wrote down in Part 1.
 
 2. Work out why the two ratios differ before you read the `WHAT TO TAKE FROM THIS` block at the
-   end of your `make` output, because that block gives the answer. Hint: a gate's delay is how
+   end of your `make` output (the listing in Part 4 leaves it out at `...`), because that block
+   gives the answer. Hint: a gate's delay is how
    long it takes to charge whatever hangs off its output, and that load has two parts: what you
    are driving, and what you brought with you.
 
@@ -228,7 +230,7 @@ Why does the same drawing cost more delay in one test than in the other?
 
    At fan-out 4 most of the load is the four downstream gates, and their input capacitance is the
    same whichever cell is driving them. In the ring each stage drives one gate and nothing else,
-   so your 4.23 × junction area makes up a large share of the total load.
+   so the drawn cell's 4.23 × junction area makes up a large share of the total load.
    [Area, parasitics and delay](../guide/what-your-drawing-costs.md#fo4-delay-and-ring-oscillator-delay)
    has the full explanation.
 
@@ -257,8 +259,7 @@ Where does the extra capacitance live?
    capacitance than the foundry's, but only 1.2 to 1.3 times as much, even though its drain
    junctions are 4.23 times the size. As
    [Area, parasitics and delay](../guide/what-your-drawing-costs.md#where-the-femtofarads-come-from)
-   explains, the extracted `C` elements are the capacitance of the wiring and the well, and the
-   drain junctions aren't among them.
+   explains, the extracted `C` elements are the capacitance of the wiring and the well.
 
 4. Where does the junction capacitance of the source and drain diffusions live, and why isn't it
    in the `C` lines?
@@ -321,8 +322,13 @@ How does the cell you drew in Lab 03 compare?
 
    Your cell may list its ports in another order than the reference's `A Y VPWR VGND`, so `make`
    reads the order out of your extracted netlist, wires both decks around it, and prints it on
-   its `wrote results/fo4.spice` line. If your cell is missing a port, `make` stops there instead
-   and names the ports it found.
+   its `wrote results/fo4.spice` line. With the cell our own run of Lab 03 drew, it read:
+
+   ```
+      wrote results/fo4.spice  (my_inv ports: VGND VPWR A Y)
+   ```
+
+   If your cell is missing a port, `make` stops there instead and names the ports it found.
 
 2. Check the W and L rows. If they don't read `1.00 x`, your transistors aren't the ones Lab 03
    asked for, so the comparison no longer isolates the effect of the drawing.
@@ -350,7 +356,9 @@ This part needs the `my_inv_gen` you built in Lab 04, Parts 7 to 9.
 
 3. `cat` that file. Each generated device is its own subcircuit, named after the device with
    `__kmp_` and a code added, and its one transistor line is inside it. Find `ad=` and `pd=` on
-   the two transistor lines, and compare them with the table's two columns.
+   the two transistor lines, and compare them with the table's two columns. The `ad=` values
+   are the ones you wrote down in Lab 04, Part 9: extracting with parasitic capacitance adds `C`
+   lines inside each subcircuit and leaves the transistor lines as they were.
 
    ```spice
    .subckt sky130_fd_pr__nfet_01v8__kmp_851af8de G D B S
