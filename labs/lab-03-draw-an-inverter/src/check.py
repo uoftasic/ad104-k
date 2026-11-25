@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """Lab 03 verdict: is the thing you drew a CMOS inverter?
 
-Reads what Magic and netgen produced and reports, in words, the things a first
+Reads what Magic, netgen and the plugin's generated-layers check produced from
+the GDS file you saved in KLayout, and reports, in words, the things a first
 hand-drawn cell actually gets wrong. Every message names the layer or the rule,
 because "it failed" is not a diagnosis.
 """
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
+sys.path.insert(0, str(pathlib.Path(os.environ.get("AD104_COMMON", ROOT.parent / "common")) / "src"))
+import kcheck  # noqa: E402
 
 WANT = {
     "nfet": ("sky130_fd_pr__nfet_01v8", 0.65, 0.15),
@@ -25,11 +30,11 @@ PORTS = ["A", "Y", "VPWR", "VGND"]
 def read_report(cell: str):
     path = RESULTS / ("report.txt" if cell == "my_inv" else "report_ref.txt")
     if not path.exists():
-        sys.exit(
-            "results/report.txt is missing, so Magic never got as far as a DRC count.\n"
-            "Read results/magic.log. The usual cause is that mag/my_inv.mag does not\n"
+        sys.exit(kcheck.gds_error(RESULTS) or (
+            f"results/{path.name} is missing, so Magic never got as far as a DRC count.\n"
+            "Read results/magic.log. The usual cause is that gds/my_inv.gds does not\n"
             "exist yet - run `make scaffold` to lay down the frame."
-        )
+        ))
     out = {"why": [], "drc_fast": None, "drc_full": None}
     for line in path.read_text().splitlines():
         key, _, rest = line.partition(" ")
@@ -83,6 +88,18 @@ def lvs_verdict(cell: str):
     return verdict, detail
 
 
+def layer_findings_first(cell: str) -> bool:
+    """True when the layers check found an implant, npc or hvtp that stops
+    short (F1), a gate Magic reads as another device (F2) or conductor Magic
+    adds (F4). Those also explain wrong devices, so their advice comes first."""
+    path = RESULTS / f"{cell}.layers.json"
+    if not path.exists():
+        return False
+    data = json.loads(path.read_text())
+    return any(f.get("check") in ("F1", "F2", "F4") and not f.get("information")
+               for f in data.get("findings", []))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cell", default="my_inv")
@@ -95,7 +112,8 @@ def main() -> int:
     problems: list[str] = []
 
     print()
-    print(f"  WHAT MAGIC FOUND IN {args.cell}.mag")
+    gds = "gds/my_inv.gds" if args.cell == "my_inv" else f"solutions/{args.cell}.gds"
+    print(f"  WHAT MAGIC FOUND IN {gds}")
     print()
 
     # ---- devices ---------------------------------------------------------
@@ -110,12 +128,19 @@ def main() -> int:
             "No transistors at all. A transistor is the place where a poly stripe\n"
             "      crosses a diffusion. If Magic sees no crossing, either the poly does\n"
             "      not overlap the diffusion, or one of them is not the layer you think\n"
-            "      it is - check the layer name in the title bar as you paint."
+            "      it is - check the layer name in the Layers panel before you draw:\n"
+            "      diff.drawing - 65/20 and poly.drawing - 66/20."
         )
     if len(nfets) == 0 and devices:
-        problems.append("No NMOS. Poly has to cross the ndiff, not stop at its edge.")
+        problems.append(
+            "No NMOS. Poly has to cross the n-diffusion, not stop at its edge, and\n"
+            "      the n-diffusion needs nsdm over it."
+        )
     if len(pfets) == 0 and devices:
-        problems.append("No PMOS. Poly has to cross the pdiff, and the pdiff has to sit inside the nwell.")
+        problems.append(
+            "No PMOS. Poly has to cross the p-diffusion, and the p-diffusion has to\n"
+            "      sit inside the nwell, with psdm over it."
+        )
     if len(devices) > 2:
         problems.append(
             f"{len(devices)} transistors, and an inverter has two. A poly stripe that\n"
@@ -141,8 +166,9 @@ def main() -> int:
                     problems.append(
                         f"{d['name']} came out as {d['model']}, not {model}.\n"
                         "      The foundry's PMOS is the high-Vt flavour. DRC will never mention\n"
-                        "      this, and LVS will fail with a device-class mismatch. Paint the\n"
-                        "      `pfethvt` layer over the gate region to fix it."
+                        "      this, and LVS will fail with a device-class mismatch. Draw a box\n"
+                        "      on hvtp.drawing - 78/44 over the PMOS gate, at least 0.18 um past\n"
+                        "      it on every side (hvtp.3), to fix it."
                     )
                 else:
                     problems.append(f"{d['name']} came out as {d['model']}, not {model}.")
@@ -153,10 +179,11 @@ def main() -> int:
     missing = [p for p in PORTS if p not in ports]
     if missing:
         problems.append(
-            f"No port called {', '.join(missing)}. Set the box on the wire you want to "
-            "name,\n      open Edit -> Text ..., type the name, untick `default` under Attach to\n"
-            "      layer and type the wire's layer (`locali` for li), tick Port `enable`,\n"
-            "      click Okay, save, and re-run - a cell with no ports cannot be compared\n"
+            f"No port called {', '.join(missing)}. A text names a net, and a pin box\n"
+            "      under it makes the net a port. Put a text on li1.label - 67/5 over the\n"
+            "      wire you want to name, and draw a box on li1.pin - 67/16 under it,\n"
+            "      inside the li (met1.label - 68/5 and met1.pin - 68/16 for a metal1\n"
+            "      wire). Save and re-run - a cell with no ports cannot be compared\n"
             "      against a schematic."
         )
 
@@ -176,7 +203,7 @@ def main() -> int:
         problems.append(
             f"{rep['drc_fast']} DRC violations under the default rule set. Every one names\n"
             "      the rule it broke - fix them by rule, not by nudging shapes until the\n"
-            "      white dots go away."
+            "      markers go away."
         )
     elif rep["drc_full"]:
         problems.append(
@@ -203,12 +230,13 @@ def main() -> int:
         elif "pin matching" in verdict and detail:
             problems.append(
                 "Netgen matched the circuit and disagreed about which pin is which\n"
-                f"      ({detail}). The topology is right; two labels are on the wrong shapes."
+                f"      ({detail}). The topology is right; two texts are on the wrong shapes."
             )
         elif "pin matching" in verdict:
             problems.append(
                 "Netgen matched the circuit and could not match the pin lists. Usually a\n"
-                "      missing label: a shape with no name has no pin to match."
+                "      missing text or pin box: a net with no text and pin box over it is\n"
+                "      not a port, so it has no pin to match."
             )
         else:
             problems.append(
@@ -217,10 +245,20 @@ def main() -> int:
                 "      partner."
             )
 
+    # ---- generated layers -------------------------------------------------
+    layer_lines, layer_problems = kcheck.layers(RESULTS, args.cell)
+    print("\n".join(layer_lines))
+    print()
+    if layer_findings_first(args.cell):
+        problems = layer_problems + problems
+    else:
+        problems += layer_problems
+
     if not problems:
         print("PASS  Two transistors, the right flavours, the right W and L, four ports,")
-        print("      zero DRC violations under both rule sets, and netgen agrees your")
-        print("      geometry is the schematic.")
+        print("      zero DRC violations under both rule sets, netgen agrees your")
+        print("      geometry is the schematic, and every implant you drew covers what")
+        print("      Magic would have drawn.")
         print()
         print("      You drew a manufacturable CMOS inverter. Lab 05 will tell you what")
         print("      it costs against the foundry's.")
