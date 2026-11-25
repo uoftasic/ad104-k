@@ -10,9 +10,15 @@
 # ad104::read_gds takes the place of AD104-M's `addpath ../mag; load my_inv`. It
 # reads the file as KLayout saved it with a plain `gds read`, which keeps the
 # hierarchy and the foundry cells' own geometry, then loads the cell and selects
-# it. Before the read it sets `gds flatglob *__kmp_*`, so the device cells of the
-# klayout-magic-pcells plugin (named <device>__kmp_<hash>) are flattened into the
-# cell that places them; in a file with no such cells it changes nothing.
+# it. Before the read it sets `gds flatglob` for the device cells of the
+# klayout-magic-pcells plugin, so they are flattened into the cell that places
+# them; in a file with no such cells it changes nothing. A file that a script
+# wrote in KLayout's batch mode names those cells <device>__kmp_<hash>
+# (sky130_fd_pr__nfet_01v8__kmp_851af8de); a file saved with File > Save in
+# KLayout's GUI names them after the device alone (sky130_fd_pr__nfet_01v8, then
+# sky130_fd_pr__nfet_01v8$1 for a second variant). Kept as cells, the GUI's names
+# give Magic a subcircuit named like its own transistor's model, and netgen
+# fails on it. No lab places a foundry cell whose name starts sky130_fd_pr__.
 #
 # It first deletes the cell's netlists and .ext file from an earlier run in the
 # current folder (results/), so a run that extracts nothing can't leave the old
@@ -40,6 +46,7 @@ proc ad104::read_gds {path cell} {
         ad104::gds_fail "There is no file $shown. Save your layout under that name in KLayout\n(File > Save), then run make again."
     }
     gds flatglob *__kmp_*
+    gds flatglob sky130_fd_pr__*
     gds read $path
     # For a name it did not read, load would make a new, empty cell.
     if {[lsearch -exact [cellname list allcells] $cell] < 0} {

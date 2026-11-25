@@ -5,7 +5,8 @@ Same shape as Lab 03's verdict: the transistors with their W, L and model, the
 ports, DRC under both rule sets, netgen's answer, and the plugin's check of the
 layers Magic generates. Each PCell device is a cell of its own in the GDS file;
 the course's GDS reader flattens those cells into my_inv_gen (`gds flatglob
-*__kmp_*`), so the netlist has the two transistors directly. Only lines whose
+*__kmp_*` for a file a script wrote, `gds flatglob sky130_fd_pr__*` for one saved
+from KLayout's GUI), so the netlist has the two transistors directly. Only lines whose
 model is one of the foundry's primitives count as transistors, which would also
 leave out a wrapper subcircuit's instance line if a device cell were kept.
 """

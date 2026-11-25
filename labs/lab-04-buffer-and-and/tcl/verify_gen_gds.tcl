@@ -1,10 +1,11 @@
 # Lab 04 - check the generated inverter, for `make gen`.
 #
 # Reads gds/my_inv_gen.gds as KLayout saved it. The transistors are PCells of
-# the klayout-magic-pcells plugin, each saved as a cell of its own whose name
-# ends in __kmp_ and a code made from its parameters. The course's GDS reader
-# sets `gds flatglob *__kmp_*`, so Magic flattens them into my_inv_gen and
-# never needs their names. DRC under both rule sets, then extraction. Nothing
+# the klayout-magic-pcells plugin, each saved as a cell of its own: named after
+# the device (sky130_fd_pr__nfet_01v8) when KLayout's GUI saved the file, or with
+# __kmp_ and a code made from its parameters added when a script did. The
+# course's GDS reader flattens both forms into my_inv_gen (labs/common/tcl/
+# read_gds.tcl), so Magic never needs their names. DRC under both rule sets, then extraction. Nothing
 # here modifies your layout.
 #
 #   AD104_CELL   the cell (default my_inv_gen; inv_gen_ref for refcheck)
