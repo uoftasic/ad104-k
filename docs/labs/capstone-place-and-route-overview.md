@@ -20,7 +20,7 @@ Package: [`labs/capstone-place-and-route/`](https://github.com/uoftasic/ad104-k/
 
 **Time:** about 3.5 hours, an estimate, and about half of that goes on routing. `make layout` runs
 only DRC and LVS and takes about 1.2 s, so it's the one to use while you route. The full `make`
-adds the timing simulation and takes about 13 seconds (12.5 to 13.2 s on four timed runs).
+adds the timing simulation and takes about 13 seconds (12.5 to 13.5 s on five timed runs).
 
 The circuit:
 
