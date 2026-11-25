@@ -27,6 +27,8 @@ website:
   page-navigation: true
   navbar:
     left:
+      - text: "← All courses"
+        href: https://edu.uoftasic.com/
       - text: "Guide"
         href: guide/getting-started.md
       - text: "Labs"
@@ -63,8 +65,8 @@ website:
             href: labs/lab-01-open-the-cell-overview.md
       - section: "Design rules"
         contents:
-          - text: "Drawing in Magic"
-            href: guide/drawing-in-magic.md
+          - text: "Drawing in KLayout"
+            href: guide/drawing-in-klayout.md
           - text: "Reading DRC errors"
             href: guide/drc-is-a-conversation.md
           - text: "The full DRC rule set"
@@ -103,8 +105,8 @@ website:
             href: labs/capstone-place-and-route-overview.md
       - section: "Reference"
         contents:
-          - text: "Magic cheat sheet"
-            href: reference/magic-cheatsheet.md
+          - text: "KLayout cheat sheet"
+            href: reference/klayout-cheatsheet.md
           - text: "DRC error decoder"
             href: reference/drc-error-decoder.md
           - text: "SKY130 layer map"
@@ -136,7 +138,8 @@ format:
       light: [cosmo, _light.scss]
       dark: [darkly, _dark.scss]
     css: _styles.css
-    # Keeps old Docsify links (.../ad104/#/labs/...) working.
+    # Sends Docsify-style links (.../#/labs/...), as the old AD104 site used,
+    # to the Quarto page.
     include-in-header: _docsify-redirect.html
     toc: true
     toc-depth: 3
