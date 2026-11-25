@@ -4,8 +4,7 @@ KLayout is a polygon editor. You pick a layer in the Layers panel, pick a tool, 
 shape. What you draw is exactly what goes into the GDS file: KLayout adds nothing, so every mask
 layer of a transistor, implants and cuts included, is a box you draw yourself.
 
-This page explains the parts of KLayout the labs use: layers, the Box tool, editing shapes,
-texts and pin boxes, saving, and instances. You fix your first shapes in
+This page explains the parts of KLayout the labs use. You fix your first shapes in
 [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md) and draw your first cell in
 [Lab 03](../labs/lab-03-draw-an-inverter-overview.md). The
 [KLayout cheat sheet](../reference/klayout-cheatsheet.md) lists every key and menu item the course
@@ -34,9 +33,6 @@ fit.
 - **Hide Empty Layers** is ticked in that menu, so the panel lists only layers that have shapes.
   In a new layout the panel is empty, and a layer you haven't drawn on yet isn't listed. Untick
   `Hide Empty Layers` to see every layer, as Lab 03 has you do before its first new layer.
-
-The keys `1`, `2`, `8` and `9` are set up in this image to focus the view on li1, met1, poly and
-diffusion. The labs don't use them.
 
 ## Moving round
 
@@ -70,7 +66,7 @@ Every shape in this course is a box. To draw one:
 
 The typed form is how you draw an exact size, such as a 0.17 × 0.17 µm contact cut:
 
-![The Box tool with a width and height typed, before Return.](../assets/img/ad104k-l02-09-box-typed.png){fig-alt="The top-left part of KLayout's drawing with the Box tool active: two fields reading w: 0.17 and h: 0.17 above the layout, and the outline of the new box at the pointer."}
+![The Box tool with a width and height typed, before Return.](../assets/img/ad104k-l02-09-box-typed.png){fig-alt="The top-left part of KLayout's drawing with the Box tool active: two fields reading w: 0.17 and h: 0.17 above the layout, and the crosshair at the corner where the box starts."}
 
 *The `w:` and `h:` fields of the Box tool, from Lab 02. Return draws the box.*
 
@@ -102,9 +98,9 @@ an undo may take back the visibility change rather than your edit.
 
 ## Texts and pin boxes
 
-**A text names a net; a pin box makes it a port.** To netgen, a cell's ports are the nets that
-Magic makes ports of, and Magic makes a port from a text only when the text sits on a pin box
-of the matching layer. A text alone names the net, so LVS can find it, but the cell's port list
+**A text names a net; a pin box makes it a port.** netgen takes a cell's ports from Magic's
+extraction, and Magic makes a port from a text only when the text sits on a pin box of the
+matching layer. A text alone names the net, so LVS can find it, but the cell's port list
 stays empty and netgen reports `Top level cell failed pin matching`.
 
 For a pin on li1, such as an inverter's `A`:
@@ -131,11 +127,12 @@ no port, so netgen fails pin matching. The form both accept is a text on 67/5 ov
 items that LVS doesn't care about: a pin box with no text in the foundry's `and2_0` (the
 capstone), and texts inside the plugin's devices (Lab 04's generated inverter).
 
-## The layers Magic drew for you
+## The layers of a hand-drawn cell {#the-layers-of-a-hand-drawn-cell}
 
-In Magic, painting a diffusion or a contact gave you the implant, the cut and the li around it,
-because Magic generates those layers when it writes GDS. In KLayout you draw each of them as a
-box on its own layer. These are the layers of Lab 03's inverter:
+Magic generates the implants, and the cut and the li of a contact, when it writes GDS, so in
+Magic you paint a diffusion or a contact and get the rest with it. KLayout draws only what you
+draw, so you draw each of those layers as a box of its own. These are the layers of Lab 03's
+inverter:
 
 | Layer in the Layers panel | What it is | What it must do |
 |---|---|---|
@@ -158,8 +155,9 @@ Magic makes a contact from a `licon1` cut only where li is drawn over it, and on
 where the diffusion has an implant. A cut that misses either is dropped: it isn't a contact at
 all, and the wire it was meant to join stays unconnected.
 
-Magic's DRC has no rule for how far an implant, `npc` or `hvtp` reaches, because when Magic
-reads a GDS file it works those layers out again for itself. A short implant passes
+Magic's DRC has no rule for how far an implant, `npc` or `hvtp` reaches. When Magic reads a GDS
+file it works the implants and `npc` out again for itself, and it uses `hvtp` only to decide
+which kind of PMOS a gate is. A short implant passes
 `Run Magic DRC...`, and a missing `nsdm` shows up there only indirectly: Magic reads the NMOS as
 a PMOS and reports well errors round it. `Magic → Check generated layers` is the check for these
 layers: it compares what you drew with what Magic would draw for the same transistors, and sorts
@@ -199,7 +197,7 @@ disk, so save before every `make`.
 
 ## Instances and PCells
 
-An instance is a placed copy of another cell; [Instances and hierarchy](cells-are-lego.md)
+An instance is a placement of another cell; [Instances and hierarchy](cells-are-lego.md)
 explains why you use them. A layout with instances opens with its subcells drawn as named frames.
 Press `Shift+F` to draw them in full.
 

@@ -77,7 +77,7 @@ one step at a time. Every step is a plug of a fixed size, with enclosure rules a
 ## Implants and the other layers you draw
 
 `nsdm` (93/44) and `psdm` (94/20) decide whether a piece of active silicon is n+ or p+. Magic
-generates them when it writes GDS, so a Magic user never draws them. In KLayout you draw them,
+generates them when it writes GDS, so in Magic you never draw them. In KLayout you draw them,
 each as a box 0.125 µm past the diffusion or tap it covers on every side (`n/psdm.5a`,
 `n/psdm.5b`). You'll still see them named in Magic's DRC messages as well:
 
@@ -89,7 +89,7 @@ The same goes for `npc` (95/20), 0.10 µm past every poly contact's cut (`licon.
 `hvtp` (78/44), 0.18 µm past a PMOS gate (`hvtp.3`), which is the only layer that says which
 threshold flavour you want for a PMOS. `Magic → Check generated layers` compares the ones you
 drew with what Magic would draw
-([Drawing in KLayout](../guide/drawing-in-klayout.md#the-layers-magic-drew-for-you)).
+([Drawing in KLayout](../guide/drawing-in-klayout.md#the-layers-of-a-hand-drawn-cell)).
 
 The foundry's cells record hand-tuned implant shapes, which Magic's automatic generation would
 not have produced, in the `MASKHINTS_NSDM` properties of their `.mag` files in the PDK.

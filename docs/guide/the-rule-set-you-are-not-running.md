@@ -89,10 +89,11 @@ on `drc(full)` and keeps your last choice, so after a step that asks for `drc(fa
 ## What Magic's DRC doesn't check
 
 Neither rule set checks how far your implants (`nsdm`, `psdm`), `npc` or `hvtp` reach past what
-they cover. Magic works those layers out for itself when it reads your file, so a short implant
-gives no DRC error under either style. In KLayout, where you draw those layers yourself,
+they cover. Magic works the implants and `npc` out for itself when it reads your file, and uses
+`hvtp` only to decide which kind of PMOS a gate is, so a short one gives no DRC error under
+either style. In KLayout, where you draw those layers yourself,
 `Magic → Check generated layers` checks them, and LVS catches a PMOS without `hvtp`
-([Drawing in KLayout](drawing-in-klayout.md#the-layers-magic-drew-for-you)).
+([Drawing in KLayout](drawing-in-klayout.md#the-layers-of-a-hand-drawn-cell)).
 
 KLayout has design rule decks of its own, in the `Efabless sky130` menu after `Help`
 (`Run DRC (Full)` and the others). They are a different implementation of the foundry's rules,

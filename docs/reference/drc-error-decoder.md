@@ -90,8 +90,9 @@ That's on purpose, because in a real row the taps come from a separate cell.
 
 ## Layers Magic's DRC doesn't check
 
-Magic works out the implants and `npc` for itself when it reads your GDS file, so its DRC has no
-rule for how far the ones you drew reach. `Magic → Check generated layers` checks them instead,
+Magic works out the implants and `npc` for itself when it reads your GDS file, and uses `hvtp`
+only to decide which kind of PMOS a gate is, so its DRC has no rule for how far the ones you drew
+reach. `Magic → Check generated layers` checks them instead,
 and its F1 items name the rule at the end, such as `The rule is n/psdm.5a`. The item also gives
 the box Magic would draw, so you can see exactly what to cover.
 

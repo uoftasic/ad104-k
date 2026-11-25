@@ -52,8 +52,9 @@ it is in KLayout, runs Magic or netgen on that copy in the background, and shows
 found.
 
 The plugin lives in your workspace, in `/foss/designs/klayout/salt/klayout-magic-pcells`, and
-`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.2`. `.designinit` adds that folder to
-the list of places where KLayout looks for packages, so KLayout loads the plugin when it starts.
+`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.2`. `.designinit` adds
+`/foss/designs/klayout` to `KLAYOUT_PATH`, the list of folders where KLayout looks for
+technologies and packages, so KLayout loads the plugin when it starts.
 The plugin also adds the `sky130_magic` library of transistors, which Lab 04 uses.
 
 ### Starting KLayout {#starting-klayout}
@@ -126,8 +127,8 @@ extraction adds a window with Magic's netlist, LVS one with netgen's report.
 The browser stays in front of the main window, over the `Magic` menu. Click its `Close` button
 when you're done with it, or drag it aside by its title bar.
 
-`make` runs the same Magic and netgen on the file you saved, so a check in KLayout and `make`
-give the same verdict.
+`make` runs the same Magic and netgen on the file you saved, so on a saved layout a check in
+KLayout and `make` give the same verdict.
 
 ## What the labs give you
 
