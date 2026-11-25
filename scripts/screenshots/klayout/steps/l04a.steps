@@ -51,6 +51,7 @@ sleep 1
 click 846 610
 sleep 0.5
 shotwin "^Magic's netlist" l04-nand-netlist
+crop l04-nand-netlist 938x150+0+0 l04-nand-netlist-top
 click 1043 642
 sleep 0.5
 # back: Show All, Ascend (Ctrl+E)

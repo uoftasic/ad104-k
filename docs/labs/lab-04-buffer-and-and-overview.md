@@ -476,8 +476,9 @@ placed in this lab as cells named sky130_fd_pr__nfet_01v8 and sky130_fd_pr__pfet
 without the __kmp_ hash. Step 4's LVS with netgen then fails ("netgen failed: ... Call to undefined
 subcircuit sky130_fd_pr__pfet_01v8_hvt ... Cannot find cell my_inv_gen"), and so does make gen
 (4 transistors, W=0 L=0). The make gen output below comes from a correctly named my_inv_gen built
-by src/build_inv_gen_ref.py. Do not publish this part until the plugin fix is in and step 4 and
-make gen have been run on a layout built in the GUI. -->
+by src/build_inv_gen_ref.py. Step 3's messages were seen on the GUI-placed devices with the wiring
+added by a script, not by hand. Do not publish this part until the plugin fix is in and steps 1 to
+4 and make gen have been run on a layout built in the GUI. -->
 
 Can you finish the inverter around the generator's two devices?
 
