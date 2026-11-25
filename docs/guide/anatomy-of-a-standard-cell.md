@@ -19,9 +19,9 @@ can place thousands of them without having to think about how they fit together:
 | Rails span the full width, so abutting cells connect them | yes |
 | Pins are on li1, so they can be reached from above | yes |
 
-`inv_1` is 1.38 µm × 2.72 µm = 3.7536 µm², which Lab 01 prints. The `FIXED_BBOX` property in the
-`.mag` file says `0 0 276 544`, in units of 0.005 µm, so multiplying by 0.005 gives you those two
-dimensions.
+`inv_1` is 1.38 µm × 2.72 µm = 3.7536 µm², which Lab 01 prints. The cell's `.mag` file in the PDK,
+the form Magic keeps it in, records the same outline in its `FIXED_BBOX` property as
+`0 0 276 544`, in units of 0.005 µm, so multiplying by 0.005 gives you those two dimensions.
 
 Because the rails straddle the cell boundary, two cells placed side by side each contribute half
 of a shared rail, and the supply runs continuously along the row without anyone drawing a wire.
@@ -31,7 +31,7 @@ rails this way is the reason chips built from standard cells are laid out in row
 ## What is inside `inv_1`
 
 When you open it in
-[Lab 01, Part 2](../labs/lab-01-open-the-cell-overview.md#part-2-open-the-cell-in-magic), you
+[Lab 01, Part 2](../labs/lab-01-open-the-cell-overview.md#part-2-open-the-cell-in-klayout), you
 will find:
 
 - **an n-well** across the top half, with p-diffusion inside it, which forms the PMOS
@@ -108,36 +108,41 @@ Instead of geometry, those lines hold a byte range in the foundry's GDS file. Th
 produced by `open_pdks`, which read SkyWater's released GDSII back into Magic so that the cells
 could be used in an open flow, and the file keeps a pointer to the GDS it came from. When you write
 GDS from a design that uses these cells, Magic doesn't regenerate their geometry; it copies those
-bytes straight through. When it writes the capstone's reference block, for example, Magic logs:
+bytes straight through. When `make scaffold` writes the capstone's starting block, for example,
+Magic logs:
 
 ```
-   Copying output for cell sky130_fd_sc_hd__and2_0 from $PDKPATH/.../sky130_fd_sc_hd.gds
-   Generating output for cell datapath_ref
+   Copying output for cell sky130_fd_sc_hd__and2_0 from $PDKPATH/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
+   Generating output for cell datapath
 ```
 
 So the foundry drew these cells in a commercial tool and shipped them as GDSII, and Magic reads
 them without having created them.
 
-## Why this course uses Magic
+## Why this course draws in KLayout and grades with Magic
 
-That raises a practical question: is Magic the right tool for you to draw a minimum-size cell in?
-Magic is a rough editor. It thinks in tiles, in a "corner-stitched" plane model that makes some
-edits behave in ways that surprise people used to a polygon editor, and packing a cell down to the
-last 0.005 µm in it is a fight. KLayout is a nicer polygon editor.
+That raises a practical question: which tool should you draw a cell in? This course uses two
+tools for two jobs.
 
-This course uses Magic anyway, for reasons that have to do with the flow rather than the editor:
+You draw in KLayout. It is a polygon editor: you pick a layer, draw a box, and the box goes into
+the GDS file exactly as you drew it, which is the form the foundry takes. Nothing is added
+behind your back, so every implant and every cut in your cell is one you placed and can point
+to. KLayout also renders GDS well and has a proper layer browser.
 
-- Magic has a live design-rule checker. Errors appear as white hatching while you draw, with a
-  count in the toolbar. KLayout has no such checker, and seeing your errors as you make them is
-  what teaches you the rules.
-- Magic extracts: it turns geometry back into a SPICE netlist, with parasitics, in one command.
-  Every lab from Lab 01 to the capstone relies on that.
+You check with Magic, for reasons that have to do with the flow rather than the editor:
+
+- Magic's design-rule checker is the one every lab's `make` grades with, and its rule names are
+  the ones in this course's decoder.
+- Magic extracts: it turns geometry back into a SPICE netlist, with parasitics. Every lab from
+  Lab 01 to the capstone relies on that.
 - The open SKY130 ecosystem (netgen's setup file, `open_pdks`, LibreLane's sign-off) is wired to
   Magic's output formats.
 
-The course also never asks you to draw a minimum-size cell, which is where Magic is hardest to
-use. Your inverter in Lab 03 is deliberately roomy, and Lab 05 measures what the extra room cost,
-which teaches you more than an afternoon of fighting the editor would.
+The klayout-magic-pcells plugin joins the two. Its `Magic` menu runs Magic's DRC, Magic's
+extraction and netgen's LVS on the layout you have open in KLayout, and `make` runs the same
+programs on the file you saved, so the check you run while you draw and the check that grades
+you agree.
 
-KLayout is the tool for looking at layouts. It renders GDS well and has a proper layer browser,
-and you'll open your finished capstone block in it.
+The course also never asks you to draw a minimum-size cell, which is where any editor is hardest
+to use. Your inverter in Lab 03 is deliberately roomy, and Lab 05 measures what the extra room
+cost, which teaches you more than an afternoon of packing shapes would.

@@ -33,7 +33,7 @@ SiliWiz is a teaching model, and it helps to know where it simplifies things:
 
 - **The process is invented.** The layer names line up with SKY130's (`n well`, `p diffusion`,
   `polysilicon`, `metal1`, `metal2`, `p tap`, `n tap`), but the dimensions, the design rules and
-  the device models don't, so don't carry any number from SiliWiz over into Magic.
+  the device models don't, so don't carry any number from SiliWiz over into KLayout.
 - **It has no LVS.** Nothing in SiliWiz checks that what you drew is the circuit you meant, and
   that turns out to be the harder half of checking a layout;
   [Layout versus schematic (LVS)](../guide/lvs-asks-a-different-question.md) covers it.
@@ -41,7 +41,7 @@ SiliWiz is a teaching model, and it helps to know where it simplifies things:
   doping profiles are gradients.
 
 None of these simplifications gets in the way of what you'll use SiliWiz for, which is looking at
-the inside of the wafer. Magic never shows you that view, and SiliWiz is the only tool in this
+the inside of the wafer. KLayout never shows you that view, and SiliWiz is the only tool in this
 course that does.
 
 ## Why it is in this course

@@ -4,12 +4,13 @@ The capstone asks you to route only three nets, but three are enough to run into
 idea in interconnect. This page explains those ideas, and you route the nets yourself in the
 [capstone](../labs/capstone-place-and-route-overview.md).
 
-![Four cells and three wires](../assets/img/ad104-magic-datapath.png)
+![Four cells and three wires](../assets/img/ad104k-g-datapath.png){fig-alt="The capstone's reference block in KLayout on a black background: a long row between two blue metal1 rails labelled VPWR and VGND. Thin orange frames divide the row into cells, each with its long name in orange, overlapping. Between the rails are a few blue metal1 shapes with hatched squares at their ends, and small purple squares labelled CLK, D, A, B and Y."}
 
-*The capstone block with its subcells collapsed, so the cells are outlines and your routing is the
-only real geometry on screen. Left to right: a tap cell, the flip-flop, two AND gates, the
-buffer, and another tap. The pink metal1 shapes and the boxed contacts are all of the routing
-you do by hand.*
+*The capstone's reference block as KLayout opens it, with the subcells drawn only as orange
+frames with their names, so the block's own shapes are the only real geometry on screen. Left to
+right: a tap cell, the flip-flop, two AND gates, the buffer, and another tap. The blue metal1
+shapes with hatched `mcon` squares at their ends are the three routed nets, and the small purple
+boxes are the block's pins; this reference also has two metal1 rails of its own.*
 
 ## The layer stack as a routing problem
 
@@ -77,15 +78,19 @@ that somewhere around ten nets you no longer could.
 
 ## Metal already inside a cell
 
-Before you run metal1 across a cell, check what metal1 the cell already has. On screen, expand
-the cells and press `!` with the pointer over the drawing. In the workbench image that key hides
-every layer except mcon, metal1 and via1, so the metal1 inside each cell stands out; left-click a
-layer's swatch in the palette to show that layer again. The other way is to read the
-`<< metal1 >>` section of the cell's `.mag` file. On the workbench image, `and2_0` has 16 metal1
-rectangles and `buf_1` has 12, all of them in the rails. The flip-flop, `dfxtp_1`, has 74,
-including two long horizontal straps across the middle of the cell. Those straps are why the
-capstone's `D` connection can't put its via at the D label: a pad there would sit 0.07 µm from a
-strap, which breaks `met1.2`.
+Before you run metal1 across a cell, check what metal1 the cell already has. In KLayout,
+right-click `met1.drawing - 68/20` in the Layers panel, choose `Show Only Selected`, and press
+`Shift+F` so the cells are drawn in full. Only metal1 is left on screen, so the metal1 inside each
+cell stands out:
+
+![The left end of the capstone's row with only metal1 shown.](../assets/img/ad104k-cap-02-met1-only.png){fig-alt="KLayout with only met1.drawing shown, zoomed on the left of the capstone's row: the two rails at the top and bottom, the flip-flop's two horizontal metal1 straps between them, and a ruler across the upper strap's left end."}
+
+*From the capstone's Part 2: the rails, and the flip-flop's two internal straps between them.*
+
+`and2_0` and `buf_1` have metal1 only in their rails. The flip-flop, `dfxtp_1`, also has two long
+horizontal straps across the middle of the cell. Those straps are why the capstone's `D`
+connection can't put its via at the D label: a pad there would sit 0.07 µm from a strap, which
+breaks `met1.2`.
 
 The D pin's li shape extends down to y = 0.715, clear of the straps, so the via goes down there
 instead. **Finding another place on the same pin to land** is the routing move you'll use most
@@ -98,21 +103,17 @@ A cell's pin is a rectangle of li, and often it's several rectangles in differen
 the same net. `buf_1`, for example, publishes its output `X` at three different heights. Any of
 them is a legal place to land, so pick the one your wire can reach.
 
-To find a pin on screen, expand the cell so its shapes and labels are drawn, find the pin's label,
-zoom in on it, and set the box on the pin's rectangle with the click recipe from
-[Drawing in Magic](drawing-in-magic.md#exact-small-shapes); `b` then prints its corners. The
-cell's `.mag` file has the same rectangle on its `flabel` lines, which is a good way to check what
-you read. Here is the line for `and2_0`'s output `X`:
+In the foundry's cells each pin rectangle has a box on `li1.pin - 67/16` over it, with the pin's
+name on `li1.label - 67/5`. To find a pin on screen, show only those two layers and the ones you
+route with, press `Shift+F` so the cells' shapes are drawn, and zoom in on the name. To read the
+pin box's corner, press `R` for the Box tool and point at the corner: object snap pulls the
+pointer onto it, and the status bar's `xy` gives its position. That same snap is what puts your
+`mcon` exactly on the pin.
 
-```
-flabel locali s 397 425 431 459 0 FreeSans 340 0 0 0 X
-port 7 nsew signal output
-```
-
-The units are 0.005 µm, as in every foundry cell's `.mag` file
-([Drawing in Magic](drawing-in-magic.md#the-mag-file) shows how your own cells differ), so that
-pin covers x = 1.985–2.155 and y = 2.125–2.295, measured from the cell's origin. Add the x
-position the cell was placed at, and you can compare it with the corners `b` printed.
+The positions are the cell's own plus the x the cell was placed at. `and2_0`'s output `X`, for
+example, covers x = 1.985–2.155 and y = 2.125–2.295 in the cell's own coordinates, so in the
+capstone's first AND gate, placed at x = 7.36, it covers x = 9.345–9.515. The foundry draws on a
+0.005 µm grid, finer than KLayout's 0.01 µm, which is why those numbers end in 5.
 
 ## The routing loop
 

@@ -1,0 +1,163 @@
+# The guide pages' screenshots (docs/assets/img/ad104k-g-*.png), XFCE rig at 1280 x 800.
+#
+# With the rig's container up and the course's labs/ copied into RIG_WS/work/
+# (README.md), and the plugin 0.6.1 re-spike's test inverters copied into
+# RIG_WS/work/var/ (v_no_hvtp.gds is ad104-split/spike/k061/in/var/v_no_hvtp.gds,
+# the K reference inverter without its hvtp box), from the root of the repo:
+#
+#   RIG_CWD=/w/work/labs scripts/screenshots/klayout/g.sh steps \
+#       scripts/screenshots/klayout/steps/g.steps
+#
+# Paths below are relative to RIG_CWD, /w/work/labs, which is also KLayout's
+# working folder. Each part restarts KLayout on one file, as the pages tell
+# students to (one layout per KLayout). Coordinates are for KLayout maximised at
+# 1280 x 800 with its docks at their default widths.
+
+# --- 1. The window, the inverter, the Magic menu (getting-started, what-a-layout)
+sh /rig/kl.sh lab-03-draw-an-inverter/solutions/inv_ref.gds
+wait '^KLayout 0\.30.*inv_ref\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+# Widen the Layers panel so that its names show whole.
+drag 1123 400 960 400
+move 700 450
+key f
+sleep 1
+move 640 790
+sleep 0.5
+shot g-window
+crop g-window 1280x769+0+0 ad104k-g-klayout-window
+crop g-window 400x609+378+136 ad104k-g-my-inv
+click 401 32
+sleep 1
+shot g-menu
+crop g-menu 680x220+0+20 ad104k-g-magic-menu
+key Escape
+
+# --- 2. Extract with Magic... on the same cell (extraction page)
+click 401 32
+click 401 103
+wait '^Extract' 10
+sleep 0.5
+key Return
+wait '^Magic: ' 60
+sleep 0.5
+key Return
+sleep 1
+# The browser opens in front of the netlist window; close it.
+click 846 610
+sleep 0.5
+shotwin "^Magic's netlist" ad104k-g-netlist
+sh "wmctrl -c \"Magic's netlist\""
+
+# --- 3. LVS with netgen... on the inverter without hvtp (LVS page)
+sh /rig/kl.sh ../var/v_no_hvtp.gds
+wait '^KLayout 0\.30.*v_no_hvtp\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 126
+wait '^LVS of' 10
+sleep 0.6
+# Type the schematic's path into the Schematic field; Tab fills Subcircuit.
+click 620 308
+type lab-03-draw-an-inverter/spice/my_inv_sch.spice
+key Tab
+sleep 0.6
+shot g-lvs-dialog
+click 805 368
+wait '^Magic: ' 60
+sleep 0.5
+shotwin '^Magic: ' g-lvs-message
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+shotwin "^netgen's report" ad104k-g-netgen-report
+sh "wmctrl -c \"netgen's report\""
+
+# --- 4. Run Magic DRC... on Lab 02's drc_03 and its marker (DRC page)
+sh /rig/kl.sh lab-02-break-it-on-purpose/gds/drc_03.gds
+wait '^KLayout 0\.30.*drc_03\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 10
+sleep 0.5
+# OK in the dialog (drc(full), Flat and Whole cell are preselected)
+click 665 442
+wait '^Magic: ' 60
+sleep 0.5
+shotwin '^Magic: ' g-drc-message
+key Return
+sleep 1
+# Drag the browser to the left, so the marker shows on the layout beside it.
+drag 600 41 250 41
+sleep 0.5
+# By Category, then a wider column, then Magic DRC, licon.8a, its message, the first marker.
+click 25 215
+sleep 0.4
+drag 117 183 190 183
+click 46 244
+sleep 0.4
+click 67 259
+sleep 0.4
+click 140 274
+sleep 0.5
+click 395 203
+sleep 1
+move 640 790
+sleep 0.5
+shot g-drc
+crop g-drc 1280x769+0+0 ad104k-g-drc-browser
+# Maximise the browser and widen the Info pane, to read the whole marker.
+dclick 250 41
+sleep 1
+drag 999 400 300 400
+sleep 0.4
+wheel 700 500 -10
+sleep 0.5
+shot g-drc-max
+crop g-drc-max 980x245+300+445 ad104k-g-drc-info
+sh "wmctrl -c 'Marker Database Browser'"
+
+# --- 5. Lab 04's NAND, from the AND scaffold (stick-diagrams page)
+sh /rig/kl.sh lab-04-buffer-and-and/gds/my_and2.gds
+wait '^KLayout 0\.30.*my_and2\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+move 600 450
+key shift+f
+sleep 0.8
+# Select the NAND instance and descend into it (E), then fit (F).
+click 500 440
+sleep 0.4
+key e
+sleep 0.8
+key f
+sleep 0.8
+move 640 790
+sleep 0.5
+shot g-nand
+crop g-nand 440x610+440+136 ad104k-g-nand2
+
+# --- 6. The capstone reference, top level only (routing page)
+sh /rig/kl.sh capstone-place-and-route/solutions/datapath_ref.gds
+wait '^KLayout 0\.30.*datapath_ref\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+move 640 790
+sleep 0.5
+shot g-datapath
+crop g-datapath 920x230+200+325 ad104k-g-datapath

@@ -15,11 +15,37 @@ through the two circuits and asks whether there is a one-to-one correspondence b
 devices and between their nets. The names of the cell's pins are the exception, and the first
 failure below is what you get when they disagree.
 
-In the labs you type it in a terminal, in the folder that holds your layout and its extracted
-netlist. For Lab 03's inverter, from its `mag/` folder:
+In KLayout you run it from the menu: `Magic → LVS with netgen...`. Its dialog has two fields:
+
+| Field | What goes in it |
+|---|---|
+| `Schematic` | the schematic netlist, a `.spice` file in the lab's `spice/` folder. Type its path, relative to the folder you started KLayout in, or click `Browse...` and pick it |
+| `Subcircuit` | the subcircuit in that file to compare with. The list fills from the file, and picks the one named like your cell if there is one |
+
+With `OK`, Magic extracts your layout, netgen compares the netlist with the schematic, and the
+message gives the verdict in its first line: `inv_ref matches my_inv in my_inv_sch.spice.`, or
+`my_inv does not match my_inv in my_inv_sch.spice.` followed by what the report marks. Because
+you pick the subcircuit, your top cell doesn't have to be named like it: here the cell `inv_ref`
+matched the schematic's `my_inv`.
+
+Behind the message are two windows. One is netgen's report, which opens at its end, where the
+verdict is. The other is the Marker Database Browser, whose `netgen` category sorts what
+differs: `result`, `nets that differ`, `net only in the layout`, `device mismatch` and `pins`.
+
+The plugin runs netgen with the PDK's setup file,
+`$PDK_ROOT/sky130A/libs.tech/netgen/sky130A_setup.tcl`. The setup file is easy to treat as a
+formality, but netgen depends on it. It tells netgen that `sky130_fd_pr__nfet_01v8` has
+interchangeable source and drain, which W and L to compare and with what tolerance, and which
+properties to ignore. Without it, netgen reports every symmetric device as a mismatch.
+
+### netgen in a terminal
+
+In [Lab 04, Part 6](../labs/lab-04-buffer-and-and-overview.md#part-6-meet-the-pin-swap-message)
+you type netgen yourself in a terminal, from the lab folder, on the netlist that
+`Extract with Magic...` wrote beside the layout:
 
 ```bash
-netgen -batch lvs "my_inv.spice my_inv" "../spice/my_inv_sch.spice my_inv" \
+netgen -batch lvs "gds/my_and2.magic.spice my_nand2" "spice/swapped_sch.spice my_nand2" \
   $PDK_ROOT/sky130A/libs.tech/netgen/sky130A_setup.tcl
 ```
 
@@ -28,11 +54,6 @@ and the cell in it, and the PDK's setup file. netgen prints the comparison and w
 report to `comp.out` in the folder you ran it from. When `make` runs netgen, it adds a fourth
 argument, the file to write the report to (`results/lvs.report` in Lab 03), and reads the result
 from there.
-
-The setup file is easy to treat as a formality, but netgen depends on it. It tells netgen that
-`sky130_fd_pr__nfet_01v8` has interchangeable source and drain, which W and L to compare and with
-what tolerance, and which properties to ignore. Without it, netgen reports every symmetric device
-as a mismatch.
 
 ## A match
 
@@ -55,13 +76,13 @@ NAND's two inputs exchanged:
 Netlists match uniquely.
 
 Subcircuit pins:
-Circuit 1: my_nand2         |Circuit 2: my_nand2
-----------------------------|----------------------------
-VPWR                        |VPWR
-Y                           |Y
-VGND                        |VGND
-B                           |A **Mismatch**
-A                           |B **Mismatch**
+Circuit 1: my_nand2                        |Circuit 2: my_nand2
+-------------------------------------------|-------------------------------------------
+VPWR                                       |VPWR
+Y                                          |Y
+VGND                                       |VGND
+B                                          |A **Mismatch**
+A                                          |B **Mismatch**
 
 Final result: Top level cell failed pin matching.
 ```
@@ -76,24 +97,31 @@ ever notice the swap: simulation passes and DRC passes. The timing model is wron
 because in a series NMOS stack the input nearest the output is measurably faster than the one
 nearest ground.
 
-To fix it, swap the two labels in the layout, not in the schematic.
+To fix it, swap the two texts in the layout, not in the schematic.
+
+The same final line, `Top level cell failed pin matching`, is what you get when a text has no
+pin box under it: the net has its name, but the cell has no port for netgen to match
+([Drawing in KLayout](drawing-in-klayout.md#texts-and-pin-boxes)).
 
 ### Different device or net counts
 
-```
-Circuit 1 contains 4 devices, Circuit 2 contains 5 devices.
-```
-
-When the counts differ, something is missing from one of the circuits. In these labs the cause
-is almost always one of these:
+When the counts differ, something is missing from one of the circuits, or is in it as the
+wrong thing. In these labs the cause is almost always one of these:
 
 - **A wire that doesn't land.** Your li (local interconnect) or metal wire stops 0.02 µm short of the pin it was
   meant to touch, so the layout has one more net than the schematic, and one input floats.
-- **A missing label.** Without a label there is no port, and so nothing for netgen to compare.
+- **A missing text or pin box.** Without both there is no port, and so nothing for netgen to compare.
 - **A missing tap**, which turns the bulk terminals into invented nodes.
   [The full DRC rule set](../guide/the-rule-set-you-are-not-running.md) explains this.
 - **The wrong device flavour**, such as `pfet_01v8` in the layout where the schematic says
   `pfet_01v8_hvt`. Netgen reports this as a device class with no partner.
+
+Here is that last case, the Lab 03 inverter without its `hvtp` box, in netgen's report window:
+
+![netgen's report on an inverter whose PMOS has no hvtp.](../assets/img/ad104k-g-netgen-report.png){fig-alt="netgen's report window scrolled to its end. Net VPWR, A and Y each list sky130_fd_pr__pfet_01v8 on the left, the layout, and sky130_fd_pr__pfet_01v8_hvt on the right, the schematic. Under DEVICE mismatches, the layout's instance sky130_fd_pr__pfet_01v8:1 faces the schematic's sky130_fd_pr__pfet_01v8_hvt:M2. Then Netlists do not match, the subcircuit pins VPWR, A, Y and VGND on both sides, and Final result: Netlists do not match."}
+
+*The left column is your layout, the right one the schematic. Each net that touches the PMOS
+names `pfet_01v8` on the left and `pfet_01v8_hvt` on the right.*
 
 Whatever the cause, read the report from the bottom up. The last table before `Final result:`
 names the device or net that couldn't be matched, and that name points you at the problem.
@@ -122,8 +150,9 @@ so that it doesn't cost you an afternoon later:
 
 ## Why the labs run LVS {#why-every-lab-runs-lvs}
 
-DRC failures are loud and local: Magic hatches the spot and `Drc → DRC report` names the rule,
-so they're cheap to fix. LVS failures are quiet, and the cause can be anywhere in the cell.
+DRC failures are loud and local: the Marker Database Browser puts a marker on the spot and names
+the rule, so they're cheap to fix. LVS failures are quiet, and the cause can be anywhere in the
+cell.
 
 Take a wire that stops 0.02 µm short of its pin. At any zoom you would normally use, it looks
 perfect. It passes DRC, because a gap doesn't violate any rule, and it extracts without
