@@ -122,7 +122,7 @@ shotwin 'Magic: ' l03-msg-layers-part3
 key Return
 sleep 0.8
 shot l03-browser-first
-click 846 610
+click 846 630
 sleep 0.5
 # File > Save
 click 20 32
@@ -160,7 +160,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-drc-part4
 key Return
 sleep 0.8
-click 846 610
+click 846 630
 sleep 0.5
 # File > Save
 click 20 32
@@ -259,7 +259,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-drc-part5
 key Return
 sleep 0.8
-click 846 610
+click 846 630
 sleep 0.5
 click 401 32
 sleep 0.5
@@ -269,18 +269,15 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-layers-part5
 key Return
 sleep 0.8
-# Maximise the browser (a student double-clicks its title bar), widen its panes, open F3
+# Maximise the browser (a student double-clicks its title bar), widen the Cell / Category
+# column, open By Category > F3 > licon1.drawing and click the first marker
 sh '/rig/maximize.sh '\''^Marker Database Browser'\'''
 sleep 1
+drag 114 152 268 152
+sleep 0.5
 click 20 184
 sleep 0.5
-drag 114 152 430 152
 click 41 198
-sleep 0.4
-click 150 198
-sleep 0.4
-drag 1000 500 440 500
-click 41 213
 sleep 0.4
 click 150 213
 sleep 0.4
@@ -368,7 +365,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-drc-full-part6
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 click 401 32
 sleep 0.5
@@ -387,7 +384,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-drc-fast-part6
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 click 401 32
 sleep 0.5
@@ -397,7 +394,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-layers-part6
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 # File > Save
 click 20 32
@@ -446,6 +443,10 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-ports-texts
 key Return
 sleep 0.8
+# The browser comes back at its normal size after each check: maximise it again, then
+# P2 and its first marker
+sh '/rig/maximize.sh '\''^Marker Database Browser'\'''
+sleep 1
 click 41 198
 sleep 0.4
 click 200 198
@@ -492,7 +493,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-ports-pins
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 # File > Save
 click 20 32
@@ -510,12 +511,15 @@ type spice/my_inv_sch.spice
 key Tab
 sleep 0.6
 shotwin '^LVS of' l03-lvs-dialog
-wclick '^LVS of' 497 53
+# OK is the dialog's default button
+key Return
 wait 'Magic: ' 60
 sleep 0.6
 shotwin 'Magic: ' l03-msg-lvs-mismatch
 key Return
 sleep 0.8
+sh '/rig/maximize.sh '\''^Marker Database Browser'\'''
+sleep 1
 click 41 213
 sleep 0.4
 click 150 258
@@ -527,7 +531,9 @@ crop l03-lvs-device-mismatch 1280x590+0+0 ad104k-l03-08-lvs-device-mismatch
 click 1228 747
 sleep 0.6
 shot l03-netgen-report-mismatch
-click 1044 642
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
 sleep 0.5
 # hvtp over the PMOS gate, zoomed in
 wheel 534 484 -3
@@ -554,7 +560,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-layers-hvtp
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 click 401 32
 sleep 0.5
@@ -562,16 +568,18 @@ click 401 126
 wait '^LVS of' 30
 sleep 0.6
 shotwin '^LVS of' l03-lvs-dialog-2
-wclick '^LVS of' 497 53
+key Return
 wait 'Magic: ' 60
 sleep 0.6
 shotwin 'Magic: ' ad104k-l03-09-lvs-match
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.6
 shot l03-netgen-report-match
-click 1044 642
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
 sleep 0.5
 # Run Magic DRC with drc(full) again: the dialog remembers drc(fast)
 click 401 32
@@ -590,7 +598,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-drc-part8
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 click 401 32
 sleep 0.5
@@ -600,7 +608,7 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-layers-part8
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.5
 move 100 650
 shot l03-finished
@@ -624,10 +632,12 @@ sleep 0.5
 shotwin 'Magic: ' l03-msg-extract
 key Return
 sleep 0.8
-click 1228 747
+click 880 675
 sleep 0.6
 shot l03-netlist-window
-click 1044 642
+activate "^Magic's netlist"
+key Escape
+gone "^Magic's netlist" 10
 sleep 0.5
 sh 'ls -a gds > /out/l03-gds-files.txt; cp gds/my_inv.magic.spice /out/l03-my_inv.magic.spice'
 # The ruler on the NMOS channel

@@ -133,26 +133,27 @@ shot k01-drc-message
 crop k01-drc-message 532x196+364+244 l01-09-drc-message
 key Return
 sleep 1
-# The browser stays in front, over the middle of the layout. Drag it left by its title bar,
-# open By Category > Magic DRC > nwell.4 and click its marker: the view zooms to it.
-drag 560 41 210 41
+# The browser opens in front, below the menu bar, over the middle of the layout. Drag it
+# left by its title bar, open By Category > Magic DRC > nwell.4 and click its marker: the
+# view zooms to it.
+drag 560 61 210 61
 sleep 0.5
-click 25 215
+click 25 235
 sleep 0.4
-click 46 244
+click 46 264
 sleep 0.4
-click 67 258
+click 67 278
 sleep 0.4
-click 150 273
+click 150 293
 sleep 0.5
-click 400 200
+click 400 220
 sleep 1
-drag 119 183 200 183
+drag 119 203 200 203
 sleep 0.5
 move 900 650
 shot k01-drc-browser
 crop k01-drc-browser 1280x769+0+0 l01-10-drc-browser
-click 490 610
+click 490 630
 gone '^Marker Database' 10
 # Again with Style drc(fast) (first in the list).
 click 401 32
@@ -170,7 +171,8 @@ sleep 1
 shot k01-drc-fast-message
 key Return
 sleep 1
-click 490 610
+# The browser opens where it was dragged to.
+click 490 630
 gone '^Marker Database' 10
 
 # Part 6: Magic > Extract with Magic..., Netlist only.
@@ -186,21 +188,23 @@ sleep 1
 shot k01-extract-message
 key Return
 sleep 1
-click 490 610
+# The browser comes up in front of the netlist window; close it.
+click 490 630
 gone '^Marker Database' 10
 sleep 0.5
 shot k01-netlist
-crop k01-netlist 950x660+160+25 l01-12-netlist
+crop k01-netlist 950x660+160+46 l01-12-netlist
 sh 'ls -l gds'
-click 1050 654
+click 1050 675
 gone "^Magic's netlist" 10
 
 # Part 7: Magic > LVS with netgen..., Schematic from Browse... (spice/inv_1_sch.spice).
+# The dialog opens over the middle of the main window.
 click 401 32
 click 401 126
 wait '^LVS of' 20
 sleep 0.5
-click 898 308
+click 914 368
 wait '^Schematic for LVS' 20
 sleep 1
 shot k01-lvs-browse
@@ -209,18 +213,19 @@ key Return
 gone '^Schematic for LVS' 10
 sleep 0.7
 shot k01-lvs-dialog
-crop k01-lvs-dialog 656x170+301+257 l01-13-lvs-dialog
-click 808 368
+crop k01-lvs-dialog 656x169+317+317 l01-13-lvs-dialog
+# OK is the default button, so Return runs LVS, also right after Browse...
+key Return
 wait '^Magic: ' 30
 sleep 1
 shot k01-lvs-message
 crop k01-lvs-message 1280x769+0+0 l01-14-lvs-message
 key Return
 sleep 1
-click 490 610
+click 490 630
 gone '^Marker Database' 10
 sleep 0.5
 shot k01-netgen-report
 sh 'ls -l gds; ls'
-click 1050 654
+click 1050 675
 gone "^netgen's report" 10

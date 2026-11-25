@@ -216,8 +216,9 @@ an implant can't stop exactly 0.125 µm out; 0.13 µm meets the rule.
    No generated-layer findings in my_inv.
    ```
 
-   Press OK. The Marker Database Browser opens with the check's report, empty here, and stays in
-   front of the main window; close it with its Close button before you go back to the drawing.
+   Press OK. The Marker Database Browser opens over the drawing, just below the menu bar, with
+   the check's report, empty here. Close it with its Close button before you go back to the
+   drawing.
    An implant that stops short is reported as an `F1` item that gives the box Magic would draw;
    Part 8 shows one.
 
@@ -333,10 +334,11 @@ well to the right of the gate rather than at the 0.06 µm minimum. The reference
    In my_inv: 5 shapes or cuts that Magic drops (licon1.drawing).
    ```
 
-   Press OK. The browser is small at first and cuts its category names short: double-click its
-   title bar to maximise it, and drag the line between the Directory and Markers panes to the
-   left. Under By Category, open `F3 shape Magic drops`, click `licon1.drawing`, and click one of
-   the markers. The view zooms to that cut, and the Info pane gives the finding.
+   Press OK. The browser is small at first, too narrow for a finding's lines. Double-click its
+   title bar to maximise it, and drag the right-hand edge of the `Cell / Category` column
+   heading to the right until the category names show whole. Under By Category, open
+   `F3 shape Magic drops`, click `licon1.drawing`, and click one of the markers. The view zooms
+   to that cut, and the Info pane gives the finding.
 
    ![The maximised browser with F3 shape Magic drops open. The Info pane gives the finding for one cut: Magic drops it because there is no li at it.](../assets/img/ad104k-l03-05-layers-f3.png){fig-alt="KLayout's Marker Database Browser maximised: By Category open with F3 shape Magic drops and licon1.drawing selected, five markers listed, and the Info pane reading box, then Magic drops this licon1.drawing cut at, its corners, there is no li at it, A licon becomes a contact only where li (67/20) is drawn over it, and the tech-file lines."}
 
@@ -418,10 +420,12 @@ the li layer's label and pin purposes.
 3. Run Magic → `Check ports`. It checks each text and pin box the way Magic reads them:
 
    ```
-   In my_inv: 2 texts that name nets in Magic but make no pins (A, Y).
+   In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).
    ```
 
-   In the browser, open the `P2` category and click a marker. The finding says what to draw:
+   The browser comes back at its normal size after every check, so maximise it again by
+   double-clicking its title bar. Open the `P2` category and click a marker. The finding says
+   what to draw:
 
    ![The browser on the P2 finding for A: the text names a net in Magic but makes no port, and the form both accept is a text on 67/5 over a box on 67/16.](../assets/img/ad104k-l03-07-ports-p2.png){fig-alt="The maximised Marker Database Browser with P2 text names a net in Magic but makes no port selected, two markers, and the Info pane reading text A at its position on 67/5 (li1.label) names a net in Magic but makes no port, so netgen fails pin matching. The form both accept is a text on 67/5 over a box on 67/16."}
 
@@ -452,15 +456,16 @@ the li layer's label and pin purposes.
 Why does LVS still fail when DRC is clean and every pin has a name?
 
 1. Run Magic → `LVS with netgen...`. In the dialog, type `spice/my_inv_sch.spice` in Schematic
-   and press Tab (or pick the file with Browse...); Subcircuit fills in with `my_inv`. Click OK.
+   and press Tab (or pick the file with Browse...); Subcircuit fills in with `my_inv`. Click OK,
+   or press Return.
    The message reads:
 
    ```
    my_inv does not match my_inv in my_inv_sch.spice. The report marks nets that differ: 3, device mismatch: 3.
    ```
 
-2. Press OK and read the browser's `netgen` category. `device mismatch` has three items; click
-   each:
+2. Press OK, maximise the browser, and read its `netgen` category. `device mismatch` has three
+   items; click each:
 
    ```
    layout device sky130_fd_pr__pfet_01v8:1 (no devices) has no schematic partner

@@ -102,11 +102,12 @@ with these steps; Parts 4 and 5 repeat them for the other cells.
 
 2. Choose `Magic → Run Magic DRC...`, set `Style` to `drc(full)`, `Mode` to `Flat` and `Area` to
    `Whole cell`, and click `OK`. The message starts
-   `2 DRC error markers in drc_02, rule li.5.`, and its count total is 2, as in `make`'s table.
+   `Magic counts 2 DRC errors in drc_02. The report has 2 error markers, rule li.5.` Magic's
+   count, 2, is the number in `make`'s table.
 
-3. Click `OK`, drag the Marker Database Browser to the left by its title bar, and open
-   `By Category`, `Magic DRC` and `li.5`. Click the message under `li.5`, then the first marker
-   in the `Markers` list. The drawing zooms to the error, and `Info` gives Magic's message,
+3. Click `OK`. The Marker Database Browser opens below the menu bar, over the drawing. Drag it
+   to the left by its title bar, and open `By Category`, `Magic DRC` and `li.5`. Click the
+   message under `li.5`, then the first marker in the `Markers` list. The drawing zooms to the error, and `Info` gives Magic's message,
    `Local interconnect overlap of poly contact < 0.08um in one direction (li.5)`, and the rule
    sets that have the rule, `drc(fast), drc(full), drc(routing)`. The rule has a second marker
    below the first in the list; click it too.
@@ -125,7 +126,7 @@ finds two of this lab's five mistakes, `li.5` on `drc_02` and `li.3` on `drc_04`
 it on the cells as shipped. The course uses the `Magic` menu because it runs the rules `make`
 grades with.
 
-**You should see** `li.5` named in the browser, and a count total of 2.
+**You should see** `li.5` named in the browser, and Magic counting 2 errors.
 
 ## Part 3: Measure and fix drc_02
 
@@ -208,7 +209,7 @@ with `drc_04`.
 
    ![The browser on drc_03: Magic DRC with licon.8a 8 (8) and licon.8 10 (10).](../assets/img/ad104k-l02-04-drc03-rules.png){fig-alt="The Marker Database Browser for drc_03.gds. Directory: By Cell 19 (18), By Category open with Export in green (1 - all waived) and Magic DRC 18 (18) open, listing licon.8a 8 (8) and licon.8 10 (10). The Markers and Info panes are empty."}
 
-   On `drc_03` the message reports 18 markers, with a count total of 14: Magic marks some of its
+   On `drc_03` Magic counts 14 errors and the report has 18 markers: Magic marks some of its
    error tiles with more than one box.
 
 If you get stuck, open the hint for that cell only, and only after you have tried.
@@ -261,8 +262,8 @@ Which tools notice, and what are they telling you?
    ![The Run Magic DRC window with the Style list open: drc(fast), drc(full), drc(routing).](../assets/img/ad104k-l02-05-style-list.png){fig-alt="The Run Magic DRC (sky130A) window with its Style list dropped down, showing drc(fast), drc(full) highlighted, and drc(routing). Under the list, Mode with Flat: Magic's verdict on the flattened mask selected, Area Whole cell, the note on modes, and OK and Cancel."}
 
 2. Run it again with `Style` set to `drc(full)`. The message reads
-   `3 DRC error markers in drc_05, 2 rules: LU.3 2, nwell.4 1.`, with a count total of 1, and
-   the browser names `P-diff distance to N-tap must be < 15.0um (LU.3)` and
+   `Magic counts 1 DRC error in drc_05. The report has 3 error markers, 2 rules: LU.3 2, nwell.4 1.`,
+   and the browser names `P-diff distance to N-tap must be < 15.0um (LU.3)` and
    `All nwells must contain metal-connected N+ taps (nwell.4)`. Both are context rules, which a
    cell can satisfy only with help from what is placed around it
    ([Anatomy of a standard cell](../guide/anatomy-of-a-standard-cell.md#why-the-cell-has-no-well-tap)

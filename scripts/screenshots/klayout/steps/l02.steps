@@ -39,25 +39,26 @@ sleep 1
 shot k02-drc02-message
 key Return
 sleep 1
-# The browser, dragged left by its title bar; By Category > Magic DRC > li.5, its marker.
-drag 560 41 210 41
+# The browser, below the menu bar, dragged left by its title bar; By Category > Magic DRC >
+# li.5, its marker.
+drag 560 61 210 61
 sleep 0.5
-click 25 215
+click 25 235
 sleep 0.4
-click 46 244
+click 46 264
 sleep 0.4
-click 67 258
+click 67 278
 sleep 0.4
-click 150 273
+click 150 293
 sleep 0.5
-click 400 200
+click 400 220
 sleep 1
-drag 119 183 200 183
+drag 119 203 200 203
 sleep 0.5
 move 900 650
 shot k02-marker-li5
 crop k02-marker-li5 1280x769+0+0 l02-01-marker-li5
-click 490 610
+click 490 630
 gone '^Marker Database' 10
 # Show Only Selected li1.drawing, click the li over the poly contact, Q, move its left edge.
 click 1200 282
@@ -94,7 +95,7 @@ sleep 1
 shot k02-drc02-fixed-message
 key Return
 sleep 1
-click 490 610
+click 490 630
 gone '^Marker Database' 10
 click 20 32
 sleep 1
@@ -121,7 +122,7 @@ sleep 1
 shot k02-drc04-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 700 487
 sleep 0.4
@@ -145,7 +146,7 @@ sleep 1
 shot k02-drc04-fixed-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 20 32
 sleep 1
@@ -168,7 +169,7 @@ sleep 1
 shot k02-drc01-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 # The n-well: its lower edge comes down.
 click 525 266
@@ -193,7 +194,7 @@ sleep 1
 shot k02-drc01-fixed-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 20 32
 sleep 1
@@ -216,15 +217,15 @@ sleep 1
 shot k02-drc03-message
 key Return
 sleep 1
-click 381 215
+click 381 235
 sleep 0.4
-click 402 244
+click 402 264
 sleep 0.4
-drag 475 183 560 183
+drag 475 203 560 203
 sleep 0.5
 shot k02-drc03-browser
-crop k02-drc03-browser 546x610+357+27 l02-04-drc03-rules
-click 846 610
+crop k02-drc03-browser 546x610+357+47 l02-04-drc03-rules
+click 846 630
 gone '^Marker Database' 10
 # Show Only Selected poly.drawing, click the pad, Q, and set its four corners.
 click 1200 215
@@ -270,7 +271,7 @@ sleep 1
 shot k02-drc03-fixed-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 20 32
 sleep 1
@@ -301,7 +302,7 @@ sleep 1
 shot k02-drc05-fast-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 401 32
 click 401 56
@@ -319,7 +320,7 @@ sleep 1
 shot k02-drc05-full-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 401 32
 click 401 103
@@ -330,7 +331,7 @@ wait '^Magic: ' 30
 sleep 1
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 sleep 0.5
 shotwin "^Magic's netlist" l02-06-netlist
@@ -341,7 +342,7 @@ click 401 32
 click 401 126
 wait '^LVS of' 20
 sleep 0.7
-click 903 315
+click 914 368
 wait '^Schematic for LVS' 20
 sleep 1
 key ctrl+a
@@ -350,25 +351,25 @@ key Return
 gone '^Schematic for LVS' 10
 sleep 0.7
 shot k02-lvs-dialog
-click 806 375
+key Return
 wait '^Magic: ' 30
 sleep 1
 shot k02-lvs-message
 key Return
 sleep 1
-click 381 215
+click 381 235
 sleep 0.4
-click 402 244
+click 402 264
 sleep 0.4
-drag 475 183 580 183
+drag 475 203 580 203
 sleep 0.4
-click 498 288
+click 498 308
 sleep 0.4
-click 753 208
+click 753 228
 sleep 1
 shot k02-lvs-browser
-crop k02-lvs-browser 546x610+357+27 l02-07-lvs-browser
-click 846 610
+crop k02-lvs-browser 546x610+357+47 l02-07-lvs-browser
+click 846 630
 gone '^Marker Database' 10
 sleep 0.5
 shotwin "^netgen's report" l02-08-netgen-report
@@ -413,20 +414,20 @@ sleep 1
 shot k02-drc05-fixed-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 401 32
 click 401 126
 wait '^LVS of' 20
 sleep 0.7
 shot k02-lvs2-dialog
-click 806 375
+key Return
 wait '^Magic: ' 30
 sleep 1
 shot k02-lvs-match-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 activate "^netgen's report"
 key Escape
@@ -463,7 +464,7 @@ sleep 1
 shot k02-erase-drc-message
 key Return
 sleep 1
-click 846 610
+click 846 630
 gone '^Marker Database' 10
 click 20 32
 sleep 1

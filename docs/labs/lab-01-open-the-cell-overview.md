@@ -244,25 +244,25 @@ Does the foundry's cell pass DRC, and does the answer depend on the rule set?
    ![The Run Magic DRC window set to drc(full), Flat and Whole cell.](../assets/img/ad104k-l01-08-drc-dialog.png){fig-alt="A window titled Run Magic DRC (sky130A). Style: drc(full). Mode: two radio buttons, Hierarchical: every cell, then the top cell, and Flat: Magic's verdict on the flattened mask, which is selected. Area: Whole cell. A note under them explains the modes. OK and Cancel buttons."}
 
 3. A message box reports the result. Its first line is
-   `5 DRC error markers in sky130_fd_sc_hd__inv_1, 3 rules: LU.2 2, LU.3 2, nwell.4 1.` Under it,
-   `Magic's drc list count total 3 in the top cell` gives the count `make` prints. The two
-   numbers differ because Magic can mark one violation with several boxes.
+   `Magic counts 3 DRC errors in sky130_fd_sc_hd__inv_1. The report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1.`
+   The 3 is Magic's own count, the one `make` prints. The 5 counts the boxes the report marks
+   on the layout, and the two numbers differ because Magic can mark one violation with several
+   boxes.
 
-   ![The result message: 5 DRC error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1.](../assets/img/ad104k-l01-09-drc-message.png){fig-alt="A message box titled Magic: Magic DRC with a warning icon. First line: 5 DRC error markers in sky130_fd_sc_hd__inv_1, 3 rules: LU.2 2, LU.3 2, nwell.4 1. Below it: Magic DRC (drc(full), flat) of sky130_fd_sc_hd__inv_1 on sky130A: 5 error boxes, 3 rules, in 1 cell. sky130_fd_sc_hd__inv_1: 5 error boxes; Magic's drc list count total 3 in the top cell. The export has 2 findings (category Export). An OK button."}
+   ![The result message: Magic counts 3 DRC errors, and the report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1.](../assets/img/ad104k-l01-09-drc-message.png){fig-alt="A message box titled Magic: Magic DRC with a warning icon. First line: Magic counts 3 DRC errors in sky130_fd_sc_hd__inv_1. The report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1. Below it: Magic DRC (drc(full), flat) of sky130_fd_sc_hd__inv_1 on sky130A: 5 error boxes, 3 rules, in 1 cell. sky130_fd_sc_hd__inv_1: 5 error boxes; Magic's drc list count total 3 in the top cell. The report has 2 notes about the export (category Export, information). An OK button."}
 
-4. Click `OK`. The `Marker Database Browser` opens in front of the drawing; drag it to the left by
-   its title bar so you can see the cell. Under `Directory`, open `By Category`, then
+4. Click `OK`. The `Marker Database Browser` opens in front of the drawing, just below the menu
+   bar; drag it to the left by its title bar so you can see the cell. Under `Directory`, open `By Category`, then
    `Magic DRC`: it lists `nwell.4`, `LU.3` and `LU.2`. Open `nwell.4`, click its message, then
    click the marker in the `Markers` list. The drawing zooms to the error, and `Info` shows
    Magic's message, the styles that have the rule (`drc(full)` only), and the line of Magic's
    technology file that defines it. The `Export` category, in green, is information rather
    than an error: it lists layers in the file that Magic doesn't read.
 
-   ![The Marker Database Browser beside the drawing: Magic DRC with nwell.4, LU.3 and LU.2, and the nwell.4 marker selected.](../assets/img/ad104k-l01-10-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left. Its Directory shows By Cell, By Category open with Export in green (2 - all waived) and Magic DRC 5 (4) open, listing nwell.4 with its message selected, LU.3 2 (2) and LU.2 2 (2). The Markers list has one marker selected, and Info reads All nwells must contain metal-connected N+ taps (nwell.4) [sky130_fd_sc_hd__inv_1], Magic: All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only). To the right, the drawing has zoomed to the n-well, with a yellow marker box round it."}
+   ![The Marker Database Browser beside the drawing: Magic DRC with nwell.4, LU.3 and LU.2, and the nwell.4 marker selected.](../assets/img/ad104k-l01-10-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left, below the menu bar. Its Directory shows By Cell, By Category open with Export in green (2 - all waived) and Magic DRC 5 (4) open, listing nwell.4 with its message selected, LU.3 2 (2) and LU.2 2 (2). The Markers list has one marker selected, and Info reads All nwells must contain metal-connected N+ taps (nwell.4) [sky130_fd_sc_hd__inv_1], Magic: All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only). To the right, the drawing has zoomed to the n-well, with a yellow marker box round it."}
 
-5. Click `Close` in the browser. Run `Magic → Run Magic DRC...` again with `Style` set to
-   `drc(fast)`. The message now starts `No DRC errors in sky130_fd_sc_hd__inv_1.` Close the
-   browser that opens after it.
+5. Run `Magic → Run Magic DRC...` again with `Style` set to `drc(fast)`. The message now starts
+   `No DRC errors in sky130_fd_sc_hd__inv_1.` Click `OK`, and `Close` in the browser.
 
 6. The foundry's own cell fails the full rule set, and that's the answer we expect. Why does
    the full rule set find three violations in a cell that has been taped out hundreds of
@@ -345,14 +345,14 @@ Is the circuit Magic extracted the circuit the foundry says this cell is?
    [Layout versus schematic (LVS)](../guide/lvs-asks-a-different-question.md) explains how it
    compares two netlists.
 
-2. Click `OK`. (Return opens `Browse...` again, because that button still has the focus.)
+2. Click `OK`, or press Return.
 
 3. The message says `sky130_fd_sc_hd__inv_1 matches sky130_fd_sc_hd__inv_1 in inv_1_sch.spice.`,
    with netgen's own verdict under it: `netgen: Circuits match uniquely. The layout matches.`
    Behind it is a window with netgen's full report, open at its end, where the last line reads
    `Final result: Circuits match uniquely.`
 
-   ![The LVS message over netgen's report, which ends in Final result: Circuits match uniquely.](../assets/img/ad104k-l01-14-lvs-message.png){fig-alt="A window titled netgen's report, showing the end of netgen's comparison: the subcircuit pins VGND, VNB, VPWR, VPB, A and Y listed for both circuits, Cell pin lists are equivalent, and Final result: Circuits match uniquely. Over it, a message box titled Magic: LVS with netgen reads sky130_fd_sc_hd__inv_1 matches sky130_fd_sc_hd__inv_1 in inv_1_sch.spice, then lvs: sky130_fd_sc_hd__inv_1 against sky130_fd_sc_hd__inv_1 in the inv_1_sch.spice path (sky130A): netgen: Circuits match uniquely. The layout matches."}
+   ![The LVS message over netgen's report, which ends in Final result: Circuits match uniquely.](../assets/img/ad104k-l01-14-lvs-message.png){fig-alt="A window titled netgen's report: sky130_fd_sc_hd__inv_1 against sky130_fd_sc_hd__inv_1 in inv_1_sch.spice, showing the end of netgen's comparison: the subcircuit pins VGND, VNB, VPWR, VPB, A and Y listed for both circuits, Cell pin lists are equivalent, and Final result: Circuits match uniquely. Over it, a message box titled Magic: LVS with netgen reads sky130_fd_sc_hd__inv_1 matches sky130_fd_sc_hd__inv_1 in inv_1_sch.spice, then lvs: sky130_fd_sc_hd__inv_1 against sky130_fd_sc_hd__inv_1 in the inv_1_sch.spice path (sky130A): netgen: Circuits match uniquely. The layout matches."}
 
 4. Click `OK`, `Close` the browser, and close the report window.
 
