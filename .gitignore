@@ -8,16 +8,9 @@ __pycache__/
 *.sim
 *.spice.raw
 
-# What students write with Magic and netgen while they work through a lab
-labs/*/mag/*.spice
-labs/*/mag/comp.out
-labs/*/mag/*.gds
-labs/lab-01-open-the-cell/*.spice
-labs/lab-01-open-the-cell/comp.out
-
-# What students write with KLayout and the klayout-magic-pcells plugin (AD104-K):
-# the plugin's extractions beside the GDS, netgen's comp.out from a lab folder,
-# and the image's AutoBackupPlugin copies
+# What students write while they work through a lab: the klayout-magic-pcells
+# plugin's extractions beside the GDS, netgen's comp.out from a lab folder
+# (Lab 04), and the image's AutoBackupPlugin copies
 labs/*/gds/*.magic.spice
 labs/*/gds/*.magic.pex.spice
 labs/*/comp.out

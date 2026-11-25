@@ -1,10 +1,11 @@
 # AD104-K — Layout
 
-In this course you draw the CMOS inverter from AD103's capstone as a layout in Magic. A layout is
-the set of coloured rectangles that a foundry turns into masks. Yours has to pass a design rule
+In this course you draw the CMOS inverter from AD103's capstone as a layout in KLayout. A layout
+is the set of coloured rectangles that a foundry turns into masks. Yours has to pass a design rule
 check (DRC, can it be manufactured?) and a layout-versus-schematic check (LVS, is it the circuit
-you meant?). You do the work the way layout engineers do, with Magic's mouse, keys, menus and
-dialogs, and run both checks in the tool yourself before `make` checks the result. You run the
+you meant?). You do the work the way layout engineers do, with KLayout's mouse, keys, menus and
+dialogs. You run both checks in the tool yourself, from the `Magic` menu that the course's
+KLayout plugin adds, before `make` checks the result. You run the
 checks on the foundry's own inverter in Lab 01 before you draw yours in Lab 03. Lab 03 also comes
 with a reference version of the inverter you draw. In Lab 05 you compare that reference with the
 foundry's inverter in area and delay, and you can then run the same comparison on yours. In the
@@ -24,8 +25,8 @@ This course is part of the **UofT ASIC Team** education materials, and it's publ
 | **Who it's for** | Analog-track students who have finished AD103 |
 | **Track** | Analog |
 | **Prerequisites** | [IC101](https://uoftasic.com/ic101/) → [AD101](https://uoftasic.com/ad101/) → [AD102](https://uoftasic.com/ad102/) → [AD103](https://uoftasic.com/ad103/), in that order |
-| **Main tool** | **Magic** 8.3.681, the layout editor. We assume you haven't used it before. [Getting started](guide/getting-started.md) explains how to open it, and [Drawing in Magic](guide/drawing-in-magic.md) teaches the mouse, keys and menus. |
-| **Also** | netgen for LVS, KLayout 0.30.11 for looking at GDS, ngspice 47 for measuring delay |
+| **Main tool** | **KLayout** 0.30.11, the layout editor, with the klayout-magic-pcells plugin v0.6.2, whose `Magic` menu runs Magic's DRC and extraction and netgen's LVS on the layout you have open. We assume you haven't used KLayout before. [Getting started](guide/getting-started.md) explains how to open it, and [Drawing in KLayout](guide/drawing-in-klayout.md) teaches the mouse, keys and menus. |
+| **Also** | Magic 8.3.681 and netgen 1.5.323, which the `Magic` menu and `make` run to check your GDS; ngspice 47 for measuring delay |
 | **Math level** | Arithmetic. Every dimension in this course is a number of microns. |
 | **Time** | About 20 hours, self-paced |
 
@@ -38,13 +39,13 @@ yourself. Each lab lists the pages to read before you start it.
 | # | | What | Time |
 |---|---|---|---|
 | 1 | Read | [Getting started](guide/getting-started.md) · [What a layout is](guide/what-a-layout-actually-is.md) · [SiliWiz](guide/siliwiz.md) · [Anatomy of a standard cell](guide/anatomy-of-a-standard-cell.md) | 1 h |
-| 2 | Do | [Lab 01: Open a cell you did not draw](labs/lab-01-open-the-cell-overview.md). Open the foundry's inverter in Magic, measure it, and get DRC, extraction and LVS to agree about it. | 1.5 h |
-| 3 | Read | [Drawing in Magic](guide/drawing-in-magic.md) · [Reading DRC errors](guide/drc-is-a-conversation.md) · [The full DRC rule set](guide/the-rule-set-you-are-not-running.md) | 1 h |
-| 4 | Do | [Lab 02: Break it on purpose](labs/lab-02-break-it-on-purpose-overview.md). Fix five inverter layouts in Magic, each with one mistake that breaks a real SKY130 rule, until DRC and LVS both pass. | 2.5 h |
+| 2 | Do | [Lab 01: Open a cell you did not draw](labs/lab-01-open-the-cell-overview.md). Open the foundry's inverter in KLayout, measure it, and get DRC, extraction and LVS to agree about it. | 1.5 h |
+| 3 | Read | [Drawing in KLayout](guide/drawing-in-klayout.md) · [Reading DRC errors](guide/drc-is-a-conversation.md) · [The full DRC rule set](guide/the-rule-set-you-are-not-running.md) | 1 h |
+| 4 | Do | [Lab 02: Break it on purpose](labs/lab-02-break-it-on-purpose-overview.md). Fix five inverter layouts in KLayout, each with one mistake that breaks a real SKY130 rule, until DRC and LVS both pass. | 2.5 h |
 | 5 | Read | [Stick diagrams](guide/stick-diagrams.md) · [Extraction](guide/extraction-is-reverse-engineering.md) · [Layout versus schematic (LVS)](guide/lvs-asks-a-different-question.md) | 1 h |
-| 6 | Do | [Lab 03: Draw an inverter](labs/lab-03-draw-an-inverter-overview.md). Draw a CMOS inverter in Magic with the mouse and the palette, from a frame that has only the wells, taps and supply rails, until it is DRC clean and LVS clean. | 3.5 h |
+| 6 | Do | [Lab 03: Draw an inverter](labs/lab-03-draw-an-inverter-overview.md). Draw a CMOS inverter in KLayout, one box at a time on every mask layer, from a frame that has only the wells, taps and supply rails, until it is DRC clean and LVS clean. | 3.5 h |
 | 7 | Read | [Instances and hierarchy](guide/cells-are-lego.md) | 30 min |
-| 8 | Do | [Lab 04: A buffer and an AND gate](labs/lab-04-buffer-and-and-overview.md). Wire an inverter and a NAND into a buffer and an AND gate without drawing a new transistor, then build an inverter from Magic's device generator. | 3 h |
+| 8 | Do | [Lab 04: A buffer and an AND gate](labs/lab-04-buffer-and-and-overview.md). Wire an inverter and a NAND into a buffer and an AND gate without drawing a new transistor, then build an inverter from transistors that Magic's device generator draws for KLayout. | 3 h |
 | 9 | Read | [Area, parasitics and delay](guide/what-your-drawing-costs.md) | 30 min |
 | 10 | Do | [Lab 05: What it costs](labs/lab-05-what-it-costs-overview.md). Work out what the drawing of the reference Lab 03 inverter costs in area, then measure what it costs in delay. | 1.25 h |
 | 11 | Read | [Routing by hand](guide/routing-by-hand.md) · [What sets the clock frequency](guide/why-the-clock-cannot-go-faster.md) | 45 min |
@@ -54,7 +55,7 @@ The times are estimates, and they leave out the optional parts at the end of som
 and the capstone take longest, because Lab 03 is the first cell you draw yourself and the
 capstone is the first block you route.
 
-Keep these open while you work: [Magic cheat sheet](reference/magic-cheatsheet.md) ·
+Keep these open while you work: [KLayout cheat sheet](reference/klayout-cheatsheet.md) ·
 [DRC error decoder](reference/drc-error-decoder.md) ·
 [SKY130 layer map](reference/sky130-layer-map.md)
 
@@ -65,13 +66,15 @@ what to include in your question.
 ## The workbench
 
 This course is pinned to the workbench image **`hpretl/iic-osic-tools:2026.08`**, which ships
-**Magic 8.3.681**, **netgen 1.5.323**, **ngspice 47** and **KLayout 0.30.11**. You start it the
-way IC101 showed you, and Lab 01 has you load this course's environment in it and check the
-Magic, netgen and ngspice versions.
+**KLayout 0.30.11**, **Magic 8.3.681**, **netgen 1.5.323** and **ngspice 47**. The KLayout
+plugin, klayout-magic-pcells **v0.6.2**, comes with the workspace you set up in IC101. You start
+the workbench the way IC101 showed you, and Lab 01 has you load this course's environment in it
+and check the four tools' versions.
 
 If the environment setup in Lab 01 fails, you can still run `make` in any lab, because each lab's
-`Makefile` sets the SKY130 process for the tools it runs. `make` ends in `PASS` or `FAIL`, with a
-reason.
+`Makefile` sets the SKY130 process for the tools it runs and finds the plugin in your workspace.
+Lab 01's `make` also checks how KLayout starts in that terminal, and tells you if the setup didn't
+run. `make` ends in `PASS` or `FAIL`, with a reason.
 
 ## What this course is about
 
@@ -87,12 +90,14 @@ The team lead's summary of layout is that ninety per cent of it is messing thing
 built the course around that, which is why Lab 02 gives you real broken layouts to fix before
 you've drawn anything of your own.
 
-![The inverter you are going to draw](assets/img/ad104-magic-my-inv.png)
+![The inverter you are going to draw](assets/img/ad104k-g-my-inv.png){fig-alt="Lab 03's reference inverter in KLayout on a black background: blue hatched rails labelled VPWR at the top and VGND at the bottom, a dotted green upper half, two green boxes, one in each half, and a red vertical stripe crossing both, joined by pale dotted vertical strips with small checked squares on them."}
 
-*Your inverter at the end of Lab 03: nwell hatched at the top, PMOS in tan p-diffusion, NMOS
-in green n-diffusion, and one red poly stripe crossing both. That stripe is the gate, and its
-width is L. The contacts are the boxed X's, the local interconnect is pale blue, and the two
-supply rails are purple metal1.*
+*Lab 03's reference inverter in KLayout. Yours will look much like it at the end of Lab 03.
+The supply rails are the blue hatched metal1 bands at the top and bottom, and the dotted green
+upper half is the n-well. The NMOS's n-diffusion is the green box in the lower half and the PMOS's
+p-diffusion the green box in the n-well, and one red poly stripe crosses both. That stripe is the
+gate, and its width is L. The small checked squares are the contacts, and the pale dotted runs
+are the local interconnect.*
 
 ## What you'll do
 
@@ -105,7 +110,7 @@ supply rails are purple metal1.*
    until it is DRC clean and LVS clean.
 4. Wire copies of an inverter and a NAND gate into a buffer and an AND gate without drawing a
    single new transistor, then build an inverter again from transistors that Magic's device
-   generator draws.
+   generator draws, placed in KLayout from the plugin's `sky130_magic` library.
 5. Compare the reference Lab 03 inverter against the foundry's, with parasitics extracted. You'll
    find that the same transistors, drawn differently, take 4.8× the area and run 30 % slower in a
    ring oscillator, a loop of inverters that measures the delay of one.
