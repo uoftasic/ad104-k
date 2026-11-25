@@ -1,9 +1,7 @@
 # The guide pages' screenshots (docs/assets/img/ad104k-g-*.png), XFCE rig at 1280 x 800.
 #
 # With the rig's container up and the course's labs/ copied into RIG_WS/work/
-# (README.md), and the plugin 0.6.1 re-spike's test inverters copied into
-# RIG_WS/work/var/ (v_no_hvtp.gds is ad104-split/spike/k061/in/var/v_no_hvtp.gds,
-# the K reference inverter without its hvtp box), from the root of the repo:
+# (README.md), from the root of the repo:
 #
 #   RIG_CWD=/w/work/labs scripts/screenshots/klayout/g.sh steps \
 #       scripts/screenshots/klayout/steps/g.steps
@@ -52,24 +50,43 @@ sleep 0.5
 shotwin "^Magic's netlist" ad104k-g-netlist
 sh "wmctrl -c \"Magic's netlist\""
 
-# --- 3. LVS with netgen... on the inverter without hvtp (LVS page)
-sh /rig/kl.sh ../var/v_no_hvtp.gds
-wait '^KLayout 0\.30.*v_no_hvtp\.gds' 120
+# --- 3. LVS with netgen... on the reference inverter with its hvtp box deleted (LVS page)
+# The deletion is not saved: the Magic menu checks the layout as it is in KLayout.
+sh /rig/kl.sh lab-03-draw-an-inverter/solutions/inv_ref.gds
+wait '^KLayout 0\.30.*inv_ref\.gds' 120
 sleep 2
 ifwin '^Tip$' key Return
 sh /rig/maximize.sh '^KLayout 0\.30'
 sleep 1
+# Layers panel: hvtp.drawing (7th row), right-click, Show Only Selected; click the box, Del;
+# right-click again, Show All.
+click 1210 232
+click 1210 232 3
+sleep 0.6
+click 1150 198
+sleep 0.6
+click 652 300
+sleep 0.5
+key Delete
+sleep 0.5
+click 1210 232 3
+sleep 0.6
+click 1120 175
+sleep 0.6
 click 401 32
 click 401 126
 wait '^LVS of' 10
 sleep 0.6
-# Type the schematic's path into the Schematic field; Tab fills Subcircuit.
-click 620 308
+# The Schematic field has the focus. Replace what it holds with the schematic's path
+# (the dialog remembers the last one for each cell); Tab fills Subcircuit, Shift+Tab
+# goes back to the field, and Return presses OK.
+key ctrl+a
 type lab-03-draw-an-inverter/spice/my_inv_sch.spice
 key Tab
 sleep 0.6
 shot g-lvs-dialog
-click 805 368
+key shift+Tab
+key Return
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' g-lvs-message

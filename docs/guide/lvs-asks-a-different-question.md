@@ -24,7 +24,7 @@ In KLayout you run it from the menu: `Magic → LVS with netgen...`. Its dialog 
 
 With `OK`, Magic extracts your layout, netgen compares the netlist with the schematic, and the
 message gives the verdict in its first line: `inv_ref matches my_inv in my_inv_sch.spice.`, or
-`my_inv does not match my_inv in my_inv_sch.spice.` followed by what the report marks. Because
+`inv_ref does not match my_inv in my_inv_sch.spice.` followed by what the report marks. Because
 you pick the subcircuit, your top cell doesn't have to be named like it: here the cell `inv_ref`
 matched the schematic's `my_inv`.
 
@@ -116,7 +116,8 @@ wrong thing. In these labs the cause is almost always one of these:
 - **The wrong device flavour**, such as `pfet_01v8` in the layout where the schematic says
   `pfet_01v8_hvt`. Netgen reports this as a device class with no partner.
 
-Here is that last case, the Lab 03 inverter without its `hvtp` box, in netgen's report window:
+Here is that last case, Lab 03's reference inverter with its `hvtp` box deleted, in netgen's report
+window:
 
 ![netgen's report on an inverter whose PMOS has no hvtp.](../assets/img/ad104k-g-netgen-report.png){fig-alt="netgen's report window scrolled to its end. Net VPWR, A and Y each list sky130_fd_pr__pfet_01v8 on the left, the layout, and sky130_fd_pr__pfet_01v8_hvt on the right, the schematic. Under DEVICE mismatches, the layout's instance sky130_fd_pr__pfet_01v8:1 faces the schematic's sky130_fd_pr__pfet_01v8_hvt:M2. Then Netlists do not match, the subcircuit pins VPWR, A, Y and VGND on both sides, and Final result: Netlists do not match."}
 
