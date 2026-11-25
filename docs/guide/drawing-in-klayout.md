@@ -15,7 +15,8 @@ window.
 
 The Layers panel on the right lists the layers, one row each, as
 `diff.drawing - 65/20 - 65/20`: the layer's name (`diff`), its purpose (`drawing`), and its GDS
-layer and datatype (65/20). The course uses three purposes:
+layer and datatype (65/20), which the panel shows twice. The pages write each layer once, as
+`diff.drawing - 65/20`. The course uses three purposes:
 
 | Purpose | What a shape on it is | Example |
 |---|---|---|
@@ -106,8 +107,9 @@ stays empty and netgen reports `Top level cell failed pin matching`.
 For a pin on li1, such as an inverter's `A`:
 
 1. **The text.** Click `li1.label - 67/5` in the Layers panel and press `T` (or click `Text`).
-   In the Tool Options panel, the `Text` tab has a `Text` field: type the name there. Then click
-   on the li shape the name belongs to.
+   In the Tool Options panel, the `Text` tab has a `Text` field: type the name there and press
+   Return (until you do, the text under the pointer shows the previous name). Then click on the
+   li shape the name belongs to.
 2. **The pin box.** Click `li1.pin - 67/16` and draw a box with the Box tool under the text, the
    size of the li shape it labels. Object snap puts your first click on the shape's corner.
 
@@ -184,8 +186,9 @@ Save with `File → Save`. It has no shortcut. A file you opened from disk saves
 dialog, and the `[+]` in front of its name in the title bar, which marks unsaved changes, goes.
 
 - **Don't press `Ctrl+S`.** In this image it is bound to `Save Hierarchical Layout`, which fails
-  with `The library map file could not be read` and saves nothing. `Ctrl+O` is
-  `Open Hierarchical Layout...` for the same reason, so open files with `File → Open`.
+  with `The library map file could not be read` and saves nothing. `Ctrl+O` belongs to the
+  same plugin (`Open Hierarchical Layout...`), so don't use it either. To open another file,
+  start KLayout on it ([Getting started](getting-started.md#starting-klayout)).
 - **A new layout** (`File → New Layout`, Lab 04) has no file yet. The first time, use
   `File → Save As`, type the file name, and click `OK` in `Save Layout Options`. After that
   `File → Save` works as above.
@@ -226,8 +229,8 @@ how its generated inverter is checked.
 Each of these happens in the workbench image:
 
 1. **`Ctrl+S` doesn't save** (see [Saving](#saving)), and `Ctrl+O` opens the wrong dialog.
-2. **`File → Open` gives a file no technology** when KLayout was started from a terminal. The
-   file replaces the one you had open, and its layers show as bare numbers (`64/20`) instead of
+2. **`File → Open` gives a file no technology** in a KLayout started the way the labs start it,
+   with `klayout -e -n sky130A` and a file name. The file replaces the one you had open, and its layers show as bare numbers (`64/20`) instead of
    names. Start KLayout from the terminal with the file's name instead
    ([Getting started](getting-started.md#starting-klayout)).
 3. **Two layouts in one KLayout crash it.** With two files open as tabs, finishing a typed box

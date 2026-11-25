@@ -5,7 +5,7 @@ is the set of coloured rectangles that a foundry turns into masks. Yours has to 
 check (DRC, can it be manufactured?) and a layout-versus-schematic check (LVS, is it the circuit
 you meant?). You do the work the way layout engineers do, with KLayout's mouse, keys, menus and
 dialogs. You run both checks in the tool yourself, from the `Magic` menu that the course's
-KLayout plugin adds, before `make` checks the result. You run the
+KLayout plugin adds, before the lab's checker, `make`, grades the result. You run the
 checks on the foundry's own inverter in Lab 01 before you draw yours in Lab 03. Lab 03 also comes
 with a reference version of the inverter you draw. In Lab 05 you compare that reference with the
 foundry's inverter in area and delay, and you can then run the same comparison on yours. In the

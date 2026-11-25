@@ -2,7 +2,7 @@
 
 AD103's capstone was a CMOS inverter that you could simulate. In this lab you draw the same
 circuit as geometry in KLayout, box by box: two transistors sharing one gate, clean under both of
-Magic's DRC rule sets (the default one and the full one you met in Lab 02), with every implant
+Magic's DRC rule sets (the default one and the full one you met in Labs 01 and 02), with every implant
 where Magic would put it, and checked by netgen to be the circuit you meant.
 
 Package: [`labs/lab-03-draw-an-inverter/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-03-draw-an-inverter)
@@ -309,7 +309,7 @@ put the two **source** contacts on the left of the gate, in line with the stubs,
 | four diffusion contacts (`licon1.drawing - 66/44`) | 0.17 × 0.17 µm each (`licon.1`), one on each side of the gate in each diffusion | the diffusion past the contact by at least 0.06 µm on both sides along one axis (`licon.5c`), and by at least 0.04 µm all round (`licon.5a`); at least 0.055 µm from the gate (`licon.11`), which on the 0.01 µm grid means 0.06 |
 | a poly landing pad (`poly.drawing - 66/20`) | joined to the stripe, in the gap between the two diffusions | poly round the gate contact by at least 0.05 µm on every side (`licon.8`) and 0.08 µm on both sides along one axis (`licon.8a`), so at least 0.27 × 0.33 µm |
 | the gate contact (`licon1.drawing - 66/44`) | 0.17 × 0.17 µm, inside the pad | at least 0.19 µm from both diffusions (`licon.14`) |
-| the nitride cut (`npc.drawing - 95/20`) | one box over the gate contact | past the gate contact by at least 0.10 µm on every side (`licon.15`). A box the size of the pad does it when the contact sits at least 0.10 µm inside the pad's edges |
+| the nitride cut (`npc.drawing - 95/20`) | one box over the gate contact | past the gate contact by at least 0.10 µm on every side (`licon.15`). A box the size of the pad does it when the contact sits at least 0.10 µm inside the pad's edges; round a smaller pad, draw the `npc` box larger than the pad |
 
 The gate needs a contact too, but it can't sit on the 0.15 µm stripe. `licon.8` asks for
 0.05 µm of poly all round a 0.17 µm cut, and that takes a stripe 0.27 µm wide. That is why the
@@ -501,8 +501,8 @@ Why does LVS still fail when DRC is clean and every pin has a name?
    `The rule is hvtp.3 (sky130A.tech:917)`.
    LVS matches with a short `hvtp` as long as it covers the gate, and `make` still fails on the
    `F1`. To fix it, right-click `hvtp.drawing - 78/44` in the Layers panel, choose Show Only
-   Selected, select the box, press `Q`, type the corner's new value in Box Properties, click Ok,
-   and choose Show All again.
+   Selected, select the box, press `Q`, and in Box Properties replace the corner that stops short
+   with the same corner of the box the `F1` item gives. Click Ok, and choose Show All again.
 5. Run Magic → `LVS with netgen...` again, with the same schematic. The message reads:
 
    ```

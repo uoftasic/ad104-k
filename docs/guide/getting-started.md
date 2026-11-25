@@ -86,7 +86,7 @@ Two habits save you trouble later:
 
 ### The KLayout window {#the-klayout-window}
 
-![KLayout with Lab 03's reference inverter.](../assets/img/ad104k-g-klayout-window.png){fig-alt="KLayout filling the screen. The title bar reads KLayout 0.30.11 - inv_ref.gds [inv_ref]. The menu bar reads File, Edit, View, Bookmarks, Display, Tools, Macros, Magic, Help, Efabless sky130. Under it a toolbar with Back, Forward, Select (pressed), Move, Ruler+, Add, Polygon, Box, Text, Path, Instance, Partial, Align, Move Quickly, Pin and sky130A. On the left, the Cells panel with inv_ref, the Libraries panel and the Tool Options panel. In the middle, an inverter drawn in coloured boxes on a black background, with VPWR at the top and VGND at the bottom. On the right, the Layers panel widened to show nwell.drawing - 64/20 - 64/20 down to met1.label - 68/5 - 68/5. The status bar at the bottom reads sky130A at the left and xy with two numbers at the right."}
+![KLayout with Lab 03's reference inverter.](../assets/img/ad104k-g-klayout-window.png){fig-alt="KLayout filling the screen. The title bar reads KLayout 0.30.11 - inv_ref.gds [inv_ref]. The menu bar reads File, Edit, View, Bookmarks, Display, Tools, Macros, Magic, Help, Efabless sky130. Under it a toolbar with Back, Forward, Select (pressed), Move, Ruler+, Add, Polygon, Box, Text, Path, Instance, Partial, Align, Move Quickly, Pin and sky130A. On the left, the Cells panel with inv_ref, the Libraries panel and the Tool Options panel. In the middle, an inverter drawn in coloured boxes on a black background, with VPWR at the top and VGND at the bottom. On the right, the Layers panel widened to show nwell.drawing - 64/20 - 64/20 down to met1.label - 68/5 - 68/5. The status bar at the bottom reads T sky130A at the left and xy with two numbers at the right."}
 
 *KLayout with Lab 03's reference inverter, `solutions/inv_ref.gds`, and the Layers panel widened
 so its names show whole.*
@@ -115,14 +115,14 @@ so its names show whole.*
 | `Check the visible area with Magic DRC` | the same check on the part of the layout on screen, with the last rule set you chose | not used |
 | `Extract with Magic...` | Magic's extraction: the circuit your shapes make, as a netlist | Lab 01 |
 | `LVS with netgen...` | netgen's comparison of that netlist with a schematic | Lab 01 |
-| `Check generated layers` | the implants, `npc` and `hvtp` you drew, against what Magic would draw | Lab 03 |
+| `Check generated layers` | the implants, `npc` and `hvtp` you drew, against what Magic would draw, and contact cuts that Magic would drop | Lab 03 |
 | `Check ports` | texts that name a net but make no port | Lab 03 |
 | `Rule differences`, `Settings...` | the plugin's reference tables | not used |
 
 Each check ends with a message box titled `Magic: ` and the check's name. Its first line gives
 the result in plain words, such as `No DRC errors in inv_ref.`, and the lines after it give
 details. Behind the message, the Marker Database Browser opens with what the check found, and
-extraction adds a window with Magic's netlist, LVS one with netgen's report.
+extraction adds a window with Magic's netlist, and LVS adds one with netgen's report.
 
 The browser stays in front of the main window, over the `Magic` menu. Click its `Close` button
 when you're done with it, or drag it aside by its title bar.
