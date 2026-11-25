@@ -52,7 +52,7 @@ around it.
 
 You start Magic yourself, from a terminal on the desktop, in the folder that holds the cell, and
 give it the cell's name without the `.mag` extension. From the course folder,
-`/foss/designs/modules/ad104-m`, where `mod ad104-m` puts you:
+`/foss/designs/modules/ad104-k`, where `mod ad104-k` puts you:
 
 ```bash
 cd labs/lab-03-draw-an-inverter/mag

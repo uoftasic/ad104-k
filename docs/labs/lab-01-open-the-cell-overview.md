@@ -7,7 +7,7 @@ in Magic's console, and LVS with netgen. `make` runs the same checks at the end,
 numbers match yours you know your toolchain works, so any problem you run into after this lab
 is a problem in your drawing.
 
-Package: [`labs/lab-01-open-the-cell/`](https://github.com/uoftasic/ad104-m/tree/main/labs/lab-01-open-the-cell)
+Package: [`labs/lab-01-open-the-cell/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-01-open-the-cell)
 
 ## Before you start
 
@@ -47,8 +47,8 @@ If you haven't set up the workbench yet, do
 3. Get the course files with `mod`, a command that `.designinit` defines.
 
    ```bash
-   mod add ad104-m     # first time only
-   mod ad104-m         # puts you in the course folder
+   mod add ad104-k     # first time only
+   mod ad104-k         # puts you in the course folder
    ```
 
 4. Check the versions of the three tools whose output this course prints:
@@ -71,7 +71,7 @@ If you haven't set up the workbench yet, do
 |---|---|
 | `.designinit: No such file or directory` | The workspace isn't set up, so do IC101 Lab 03. Until then you can still run `make` in any lab, because every lab package pins its own PDK. |
 | `echo $PDK` still prints `ihp-sg13g2` and you can't fix `.designinit` now | Start Magic with the PDK set on the same line, `PDK=sky130A magic -d X11 <cell> &`, wherever a lab has you start Magic. |
-| `couldn't read Username for 'https://github.com'` on `mod add ad104-m` | The repo didn't answer an anonymous request. That's a problem on our side rather than anything you did, so please tell us in [Discord](https://discord.gg/hrJnP5UsGz). |
+| `couldn't read Username for 'https://github.com'` on `mod add ad104-k` | The repo didn't answer an anonymous request. That's a problem on our side rather than anything you did, so please tell us in [Discord](https://discord.gg/hrJnP5UsGz). |
 | You already have `modules/ad104` from before the course was renamed AD104-M | It's this course under its old name. Use `mod ad104` where this page says `mod ad104-m`, or run `mod add ad104-m` to get a second copy under the new name. |
 
 For anything else, see IC101's [Troubleshooting](https://uoftasic.com/ic101/reference/troubleshooting.html)

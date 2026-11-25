@@ -8,7 +8,7 @@ extract the last cell and run LVS on it yourself. We've put this lab before you 
 your own on purpose, because the best time to read your first DRC errors is on a layout you have
 no attachment to.
 
-Package: [`labs/lab-02-break-it-on-purpose/`](https://github.com/uoftasic/ad104-m/tree/main/labs/lab-02-break-it-on-purpose)
+Package: [`labs/lab-02-break-it-on-purpose/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-02-break-it-on-purpose)
 
 ## Before you start
 
@@ -273,7 +273,7 @@ together. Erase the part of the A pad that reaches toward the Y wire (shift + mi
 
 </details>
 
-[`solutions/README.md`](https://github.com/uoftasic/ad104-m/tree/main/labs/lab-02-break-it-on-purpose/solutions)
+[`solutions/README.md`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-02-break-it-on-purpose/solutions)
 in the package explains how to get unstuck without reading the answer.
 
 **You should see** `drc_01` to `drc_04` at `0` in both DRC columns, still `match` in LVS.

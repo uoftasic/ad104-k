@@ -5,7 +5,7 @@ then measure how fast you can clock what you built. This is the job a place-and-
 at a scale you can hold in your head, so that when you watch a tool do it for a hundred thousand
 cells you know what you are looking at.
 
-Package: [`labs/capstone-place-and-route/`](https://github.com/uoftasic/ad104-m/tree/main/labs/capstone-place-and-route)
+Package: [`labs/capstone-place-and-route/`](https://github.com/uoftasic/ad104-k/tree/main/labs/capstone-place-and-route)
 
 ## Before you start
 
@@ -635,7 +635,7 @@ Submit: nothing for this lab.
 
 `make ref` and `make refcheck` build and check the reference block. `tcl/route_ref.tcl` routes it
 with a comment on every coordinate; the package's
-[`solutions/README.md`](https://github.com/uoftasic/ad104-m/tree/main/labs/capstone-place-and-route/solutions)
+[`solutions/README.md`](https://github.com/uoftasic/ad104-k/tree/main/labs/capstone-place-and-route/solutions)
 discusses five of the decisions in it. They're worth reading once your own block passes.
 
 You have now done by hand, for four cells, what [DD103](https://uoftasic.com/dd103/) does with

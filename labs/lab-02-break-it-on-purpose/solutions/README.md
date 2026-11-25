@@ -12,7 +12,7 @@ If you are stuck on one cell, do this before you look:
    shows no count, choose `Drc → DRC Complete` and `Drc → DRC update` again. The rule name is the
    answer, so read it as a sentence.
 2. Look up that rule in
-   [the DRC decoder](https://uoftasic.com/ad104-m/reference/drc-error-decoder.html).
+   [the DRC decoder](https://uoftasic.com/ad104-k/reference/drc-error-decoder.html).
 3. With the pointer over the drawing, press `=` to put the box on an error, then choose
    `Drc → DRC report`. Magic names the rule broken at that spot.
 

@@ -1,4 +1,4 @@
-# AD104-M — Layout
+# AD104-K — Layout
 
 In this course you draw the CMOS inverter from AD103's capstone as a layout in Magic. A layout is
 the set of coloured rectangles that a foundry turns into masks. Yours has to pass a design rule
@@ -10,10 +10,11 @@ with a reference version of the inverter you draw. In Lab 05 you compare that re
 foundry's inverter in area and delay, and you can then run the same comparison on yours. In the
 capstone you place four standard cells and route them by hand.
 
-This is AD104-M, the Magic version of AD104. A KLayout version, AD104-K, is being written.
+This is AD104-K, the KLayout version of AD104 and the version going forward. The Magic version,
+AD104-M, is at [uoftasic.com/ad104-m](https://uoftasic.com/ad104-m/).
 
 This course is part of the **UofT ASIC Team** education materials, and it's published at
-**https://uoftasic.com/ad104-m/**. The labs run inside the shared **workspace** you set up in
+**https://uoftasic.com/ad104-k/**. The labs run inside the shared **workspace** you set up in
 [IC101](https://uoftasic.com/ic101/).
 
 ## At a glance

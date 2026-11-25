@@ -5,7 +5,7 @@ circuit as geometry in Magic, with the mouse and the layer palette: two transist
 gate, clean under both of Magic's DRC rule sets (the default one and the full one you met in
 Lab 02), and checked by netgen to be the circuit you meant.
 
-Package: [`labs/lab-03-draw-an-inverter/`](https://github.com/uoftasic/ad104-m/tree/main/labs/lab-03-draw-an-inverter)
+Package: [`labs/lab-03-draw-an-inverter/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-03-draw-an-inverter)
 
 ## Before you start
 
@@ -57,7 +57,7 @@ gate.
 What does the frame already give you, and what is missing?
 
 1. Go into the lab package and lay down the frame. The commands start from the course folder,
-   `/foss/designs/modules/ad104-m`, where `mod ad104-m` puts you in a new terminal:
+   `/foss/designs/modules/ad104-k`, where `mod ad104-k` puts you in a new terminal:
 
    ```bash
    cd labs/lab-03-draw-an-inverter
@@ -547,7 +547,7 @@ After yours passes, compare it with the reference:
 - `make refcheck` runs every check on the reference cell instead of yours.
 - `tcl/inverter.tcl` draws the reference cell command by command, with a comment on every line
   saying which rule the number comes from. It didn't come out right the first time either: the
-  package's [`solutions/README.md`](https://github.com/uoftasic/ad104-m/tree/main/labs/lab-03-draw-an-inverter/solutions)
+  package's [`solutions/README.md`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-03-draw-an-inverter/solutions)
   shows the 62 violations its first version had.
 
 Next on the Course path: read [Instances and hierarchy](../guide/cells-are-lego.md), then do

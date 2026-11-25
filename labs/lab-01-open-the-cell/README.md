@@ -1,6 +1,6 @@
 # Lab 01: Open a cell you did not draw
 
-Writeup: [uoftasic.com/ad104-m → Lab 01](https://uoftasic.com/ad104-m/labs/lab-01-open-the-cell-overview.html)
+Writeup: [uoftasic.com/ad104-k → Lab 01](https://uoftasic.com/ad104-k/labs/lab-01-open-the-cell-overview.html)
 
 In this lab you open the foundry's own inverter, `sky130_fd_sc_hd__inv_1`, in Magic, measure it,
 run DRC under both rule sets, extract it and run LVS against the foundry's netlist. This package

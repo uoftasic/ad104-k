@@ -1,6 +1,6 @@
 # Lab 02: Break it on purpose
 
-Writeup: [uoftasic.com/ad104-m → Lab 02](https://uoftasic.com/ad104-m/labs/lab-02-break-it-on-purpose-overview.html)
+Writeup: [uoftasic.com/ad104-k → Lab 02](https://uoftasic.com/ad104-k/labs/lab-02-break-it-on-purpose-overview.html)
 
 This package holds five copies of the same inverter. Each one has a single mistake in it that
 breaks a real SKY130 rule, and your job is to fix all five.
@@ -24,7 +24,7 @@ magic -d X11 drc_03 &
 
 In Magic, choose `Drc → DRC update`, then read the rule with `Drc → DRC report` (with the box on
 an error; the `=` key puts it there) or `Options → DRC Manager`. Look the rule up in the
-[DRC error decoder](https://uoftasic.com/ad104-m/reference/drc-error-decoder.html), change the
+[DRC error decoder](https://uoftasic.com/ad104-k/reference/drc-error-decoder.html), change the
 geometry, save with `File → Save...` and `write`, and run `make` again from the package folder.
 
 ## Targets

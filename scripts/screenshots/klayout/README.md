@@ -1,48 +1,139 @@
-# KLayout screenshot rig
+# KLayout screenshot rigs
 
-Drives KLayout's Qt GUI in a throwaway container: Xvfb, fluxbox, KLayout, a
-file of xdotool steps, and PNGs out. It was built for the AD104-K spike in
-November 2026 and takes the course's KLayout screenshots.
+Two rigs drive KLayout's Qt GUI in a throwaway container with xdotool and write
+PNGs. Both run the same step language (`rig.sh`, below) and use the same
+workspace folder.
+
+- **The XFCE rig** takes AD104-K's screenshots. It runs the workbench's own
+  desktop, XFCE with the image's settings, at the students' 1280 × 800, and keeps
+  one container up while you drive it one step at a time or with a steps file.
+  It comes from the plugin 0.6.1 re-spike (`ad104-split/spike/k061/exp/`), which
+  recorded the plugin's window positions and the Magic menu's coordinates with it.
+- **The fluxbox rig** (`run_rig.sh`) runs one steps file in a fresh container
+  under fluxbox at 1680 × 1050 and tears it down. It was built for the AD104-K
+  spike in November 2026, and AD104-M's Lab 01 shot of the library GDS was taken
+  with it.
 
 | File | What it is |
 |---|---|
-| `run_rig.sh` | Host side. Starts one container, runs a steps file, tears everything down. |
-| `rig.sh` | Container side. Starts Xvfb and fluxbox, launches KLayout, runs steps. |
-| `env.sh` | Goes into the workspace folder (below). Switches the PDK to sky130A, puts the plugin on `KLAYOUT_PATH` and sets `KMP_PDKS=sky130A`. |
-| `steps/` | The course's steps files, one per lab (`l01.steps`, …). Every KLayout screenshot on a page comes from one of them. |
-| `examples/klayout_demo.steps` | End-to-end example: open a GDS with sky130A, Run DRC (Full), place a `sky130_magic` nfet. |
-| `examples/start_with_tech.steps` | Start-up check for `klayout -e -n sky130A file.gds`. |
+| `make_ws.sh` | Host side. Makes a workspace folder: `env.sh`, the plugin at a tag, and `PLUGIN_VERSION`. |
+| `env.sh` | Goes into the workspace folder. Switches the PDK to sky130A, puts the plugin on `KLAYOUT_PATH`, and sets `KMP_PDKS`, `KMP_CACHE_DIR`, `KMP_DRC_MODE=flat` and `KMP_PY`, as the workspace's `common/.designinit` does for students. |
+| `gui_container.sh` | XFCE rig, host side. Starts the container with the desktop and keeps it up. |
+| `gui_desktop.sh` | XFCE rig, container side. Xvfb and XFCE; stops everything at the end. |
+| `g.sh` | XFCE rig, host side. One step, a shell command or a steps file in the running container. |
+| `kl.sh` | XFCE rig, container side. (Re)starts `klayout -e -n sky130A FILE` from the current folder. |
+| `maximize.sh` | XFCE rig, container side. Maximises a window and waits until it fills the screen. |
+| `run_rig.sh` | Fluxbox rig, host side. Starts one container, runs a steps file, tears everything down. |
+| `rig.sh` | Container side, both rigs. The step language; for the fluxbox rig it also starts Xvfb, fluxbox and KLayout. |
+| `steps/` | The course's steps files, one or more per lab. Every KLayout screenshot on a page comes from one of them. |
+| `examples/magic_menu.steps` | XFCE rig: KLayout maximised with the Magic menu open, in one shot. |
+| `examples/klayout_demo.steps` | Fluxbox rig: open a GDS with sky130A, Run DRC (Full), place a `sky130_magic` nfet. |
+| `examples/start_with_tech.steps` | Fluxbox rig: start-up check for `klayout -e -n sky130A file.gds`. |
 
 ## The workspace folder
 
 The container mounts a host folder at `/w`, standing in for the workspace's
-`/foss/designs`, and sources its `env.sh` before starting KLayout.
-`run_rig.sh` takes it from `RIG_WS` and stops if that is not set. From the
-root of the repo, make one outside it:
+`/foss/designs`, and sources its `env.sh` before anything runs. Both rigs take
+it from `RIG_WS` and stop if that is not set. It holds `env.sh`, a `git archive`
+of the klayout-magic-pcells plugin at one tag, so the plugin's own checkout is
+only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.2,
+the version the workspace pins. From the root of the repo, make one outside it:
 
 ```bash
-WS=/tmp/kws                       # any scratch folder
-mkdir -p "$WS/work"
-cp scripts/screenshots/klayout/env.sh "$WS/"
+scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.2
 ```
 
-Shots that use the klayout-magic-pcells plugin also need a copy of it. Take
-a `git archive` of one commit, so the plugin's own checkout is only read, and
-write the commit down:
+```
+/tmp/kws/env.sh
+/tmp/kws/workspace-klayout/PLUGIN_VERSION
+/tmp/kws/workspace-klayout/salt/klayout-magic-pcells/
+/tmp/kws/work/
+```
+
+`PLUGIN_VERSION` has four lines: `tag`, `commit`, `tag-object` and `source`.
+The plugin's cache goes to `/tmp/kws/.cache/`. A copy of a workspace folder
+works as well as a new one.
+
+Inside the container KLayout sees only `/w` and the image, so copy the course
+files into `work/` first. Copy the whole `labs/` folder, because each lab's
+`make` uses `labs/common/`:
 
 ```bash
-c=$(git -C /path/to/klayout-magic-pcells rev-parse HEAD)
-mkdir -p "$WS/klayout/salt/klayout-magic-pcells"
-git -C /path/to/klayout-magic-pcells archive "$c" | tar -x -C "$WS/klayout/salt/klayout-magic-pcells"
-echo "$c" > "$WS/klayout/PLUGIN_COMMIT"
+cp -r labs /tmp/kws/work/
 ```
 
-Inside the container KLayout sees only `/w` and the image, so copy the
-course files a steps file opens into `$WS/work/` first. Files in the image,
-such as the PDK's GDS libraries, open by their path. The two examples open
-`/w/work/rig/my_inv.gds`.
+Files in the image, such as the PDK's GDS libraries, open by their path.
 
-## Running it
+## The XFCE rig
+
+Start the container in the background and wait for the desktop. Give each
+person or job its own display number, which also names the container
+(`kgui-71` for `:71`):
+
+```bash
+export RIG_WS=/tmp/kws RIG_OUT=/tmp/kshots RIG_DISPLAY=:71
+scripts/screenshots/klayout/gui_container.sh &     # under a slot wrapper, if the machine has one
+scripts/screenshots/klayout/g.sh ready             # prints the desktop's settings when it is up
+```
+
+Then drive it from the host. `RIG_CWD` is the folder in the container where
+KLayout starts and `g.sh sh` runs (default `/w/work`); a lab's own folder is the
+usual choice, because students start KLayout from there:
+
+```bash
+export RIG_CWD=/w/work/labs/lab-03-draw-an-inverter
+G=scripts/screenshots/klayout/g.sh
+$G kl gds/my_inv.gds                     # klayout -e -n sky130A gds/my_inv.gds
+$G wait '^KLayout 0\.30.*my_inv\.gds' 120
+$G ifwin '^Tip$' key Return
+$G sh "/rig/maximize.sh '^KLayout 0\.30'"
+$G click 401 32                          # the Magic menu
+$G shot magic-menu                       # /tmp/kshots/magic-menu.png
+$G sh 'make'                             # the lab's check, as the student runs it
+$G steps scripts/screenshots/klayout/steps/l03.steps
+$G stop                                  # the container then removes itself
+```
+
+A steps file can start KLayout itself with `sh /rig/kl.sh FILE` and maximise it
+with `sh /rig/maximize.sh REGEX`; `examples/magic_menu.steps` does both. `g.sh
+steps` takes only files in this folder, which the container sees as `/rig`.
+
+The container stops on `g.sh stop`, after `GUI_SECS` (default 3500 s), or when
+`RIG_TIMEOUT` (default 3700 s) kills it, and the rig stops KLayout, Magic and the
+desktop first. Every container gets `--cpus 2 --memory 3g`. Check `docker ps`
+when you are done. PNGs go to `RIG_OUT`, and the logs (Xvfb, XFCE, KLayout,
+the rig's own, and `desktop.txt` with xfwm4's settings) to its `logs/`.
+
+What the rig showed at 1280 × 800 with plugin v0.6.2, in the run that checked it
+(`examples/magic_menu.steps` and single steps on `labs/common/test/v_base.gds`):
+
+- xfwm4 reports `placement_mode=center`, `double_click_action=maximize`, click to
+  focus, and a work area of 1280 × 769 above a 31-pixel panel.
+- KLayout opened in the top-left corner at its own size. It showed the layout
+  9.8 s after it started on the first run and 5.3 s on the second. A fresh
+  container asks the Tip question; Return answers Yes.
+- `xdotool` reports KLayout's client area 29 px lower than xfwm4 draws it, so a
+  click aimed at the title bar from the reported geometry misses.
+  `maximize.sh` asks xfwm4 to maximise the window instead, which gives the same
+  window as a student's double-click on the title bar (1280 × 745).
+- Maximised, the Magic menu is at (401, 32), with its eight entries at y = 56,
+  78, 103, 126, 151, 174, 199 and 221, as the re-spike measured.
+- Run Magic DRC... opened with Style `drc(full)` and Mode Flat selected
+  (`KMP_DRC_MODE=flat`). Return pressed OK in that dialog and in the result
+  message boxes.
+- After the result message closes, the Marker Database Browser stays in front
+  of the main window. Its title bar runs from about x = 358 to 900 at y = 28 to
+  55, over the Magic menu's position, so a click at (401, 32) lands on the
+  browser. Close the browser (its Close button) or move it before the next
+  menu click. The re-spike's notes about bringing the browser back from the
+  taskbar were written for plugin 0.6.1, under which the browser went behind
+  the main window.
+- Check generated layers and Run Magic DRC... wrote no file next to the layout;
+  their reports stay in the plugin's cache.
+- Restarting KLayout with `kl.sh` left one KLayout and one Magic process
+  (the plugin's) running.
+
+## The fluxbox rig
 
 From the root of the repo:
 
@@ -56,10 +147,11 @@ Arguments after the output folder go to `klayout`. The demo was run with
 `-nn /foss/pdks/sky130A/libs.tech/klayout/tech/sky130A.lyt`, which registers a
 second copy of the technology (the toolbar shows `sky130A[1]`) because
 `KLAYOUT_PATH` already has it; `-e -n sky130A file.gds` picks the registered
-one and is what `examples/start_with_tech.steps` checks. The PNGs go to the
-output folder and the logs (Xvfb, fluxbox, KLayout, the rig's own) to its
-`logs/` subfolder. Keep the output folder outside the repo, and copy only the
-PNGs a page uses into `docs/assets/img/`.
+one and is what `examples/start_with_tech.steps` checks. The two examples open
+`/w/work/rig/my_inv.gds`. The PNGs go to the output folder and the logs (Xvfb,
+fluxbox, KLayout, the rig's own) to its `logs/` subfolder. Keep the output
+folder outside the repo, and copy only the PNGs a page uses into
+`docs/assets/img/`.
 
 The demo run took 45 s in the spike. Each container is started with
 `--cpus 2 --memory 3g` and wrapped in `timeout 900`, and the rig kills
@@ -84,7 +176,7 @@ command line, so quote anything with spaces or glob characters
 | `gone REGEX [S]` | Wait for it to close. |
 | `activate REGEX` | Raise and focus it. |
 | `ifwin REGEX STEP...` | Run STEP only if that window is up now (first-start dialogs). |
-| `maximize REGEX` | Move to (0, 22) and size to the screen minus fluxbox's title bar and toolbar. |
+| `maximize REGEX` | Fluxbox rig: move to (0, 22) and size to the screen minus fluxbox's title bar and toolbar. Under XFCE use `sh /rig/maximize.sh REGEX`. |
 | `click X Y [BUTTON]`, `dclick X Y`, `move X Y` | Pointer, absolute screen coordinates. |
 | `wheel X Y N` | N wheel clicks down (negative N scrolls up). |
 | `drag X1 Y1 X2 Y2` | Press, move in two steps, release. |
@@ -98,7 +190,7 @@ command line, so quote anything with spaces or glob characters
 | `since LABEL` | Log the seconds since KLayout was started. |
 | `sleep S`, `sh CMD`, `log TEXT`, `windows` | `windows` lists visible windows with geometry. |
 
-## Coordinates used by the demo
+## Coordinates used by the fluxbox demo
 
 With the main window maximised at 1680x1050: the menu bar is at y = 30, the
 toolbar at y = 70 (Select x = 150, Box 436, Text 477, Path 520, Instance 576,

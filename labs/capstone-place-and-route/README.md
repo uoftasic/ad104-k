@@ -1,6 +1,6 @@
 # Capstone: Place and route
 
-Writeup: [uoftasic.com/ad104-m → Capstone](https://uoftasic.com/ad104-m/labs/capstone-place-and-route-overview.html).
+Writeup: [uoftasic.com/ad104-k → Capstone](https://uoftasic.com/ad104-k/labs/capstone-place-and-route-overview.html).
 The writeup has the steps, the expected output and the explanations; this file is a quick
 reference.
 

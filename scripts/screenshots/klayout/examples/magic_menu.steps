@@ -1,0 +1,24 @@
+# Check that the XFCE rig runs: KLayout on the student desktop at 1280 x 800,
+# maximised, with the plugin's Magic menu open, in one shot (magic-menu.png).
+# Its first lines are how every K steps file can start.
+#
+# With the rig's container up and the course's labs/ copied into RIG_WS/work/
+# (README.md), from the root of the repo:
+#
+#   RIG_DISPLAY=:70 scripts/screenshots/klayout/g.sh steps \
+#       scripts/screenshots/klayout/examples/magic_menu.steps
+#
+# Paths are relative to RIG_CWD (default /w/work).
+sh /rig/kl.sh labs/common/test/v_base.gds
+wait '^KLayout 0\.30.*v_base\.gds' 120
+since layout-shown
+sleep 2
+# A fresh container asks the Tip question about the cell hierarchy; Return is Yes.
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+# Maximised at 1280 x 800, the Magic menu is at (401, 32), between Macros and Help.
+click 401 32
+sleep 1
+shot magic-menu
+key Escape
