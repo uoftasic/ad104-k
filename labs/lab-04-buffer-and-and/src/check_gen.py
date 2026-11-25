@@ -113,15 +113,15 @@ def main() -> int:
     if len(devices) > 2:
         problems.append(
             f"{len(devices)} transistors, and an inverter has two. Look for a device you\n"
-            "      placed twice, or Fingers set above 1 in the device's PCell parameters."
+            "      placed twice, or Fingers set above 1 on its PCell parameters tab."
         )
     for kind, group in (("nfet", nfets), ("pfet", pfets)):
         model, w, l = WANT[kind]
         for d in group:
             if abs(d.get("l", 0) - l) > 1e-9:
-                problems.append(f"A {kind} has L = {d.get('l', 0):g} um, not {l:g}. Select it, press Q and set Length (um).")
+                problems.append(f"A {kind} has L = {d.get('l', 0):g} um, not {l:g}. Select it, press Q and set Length on the PCell parameters tab.")
             if abs(d.get("w", 0) - w) > 1e-9:
-                problems.append(f"A {kind} has W = {d.get('w', 0):g} um, not {w:g}. Select it, press Q and set Width (um).")
+                problems.append(f"A {kind} has W = {d.get('w', 0):g} um, not {w:g}. Select it, press Q and set Finger width on the PCell parameters tab.")
             if d["model"] != model:
                 problems.append(
                     f"The PMOS came out as {d['model']}, not {model}.\n"
@@ -152,8 +152,8 @@ def main() -> int:
         problems.append(
             "met1.6: a piece of metal1 below the minimum area. A gate contact the\n"
             "      wiring does not use is a lone 0.29 x 0.23 um pad. Untick it: select\n"
-            "      the device, press Q, and on the PCell tab untick Add bottom gate\n"
-            "      contact (nfet) or Add top gate contact (pfet), then OK. Re-check the\n"
+            "      the device, press Q, and on the PCell parameters tab untick Add bottom\n"
+            "      gate contact (nfet) or Add top gate contact (pfet), then Ok. Re-check the\n"
             "      wiring that touched that device, because it moves."
         )
     elif rep["fast"] or rep["full"]:
