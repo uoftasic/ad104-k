@@ -2,9 +2,9 @@
 
 In this lab you compare two layouts of the same two transistors, the Lab 03 reference inverter and
 the foundry's `inv_1`, to see what the drawing costs in area and in delay. You start by working
-out the area price from numbers you already have. Then you measure both cells and extract them in
-Magic with every parasitic capacitance kept, and `make` simulates them, so you can check your
-arithmetic against the measurement.
+out the area price from numbers you already have. Then you measure both cells in KLayout and
+extract them with every parasitic capacitance kept, and `make` simulates them, so you can check
+your arithmetic against the measurement.
 
 Package: [`labs/lab-05-what-it-costs/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-05-what-it-costs)
 
@@ -14,15 +14,13 @@ Package: [`labs/lab-05-what-it-costs/`](https://github.com/uoftasic/ad104-k/tree
 - Read [Area, parasitics and delay](../guide/what-your-drawing-costs.md). This lab also uses
   [Extraction](../guide/extraction-is-reverse-engineering.md).
 - Have paper or a text file ready for the numbers you work out in Parts 1 and 7.
-- Open two terminals. You run `make` in one, in `labs/lab-05-what-it-costs`. You start Magic and
-  read files in the other, in its `mag/` folder.
+- Open a terminal in `labs/lab-05-what-it-costs`. You start KLayout from it, and run `make` and
+  read files in it.
 
-**Time:** about 1.25 hours, an estimate, not counting the optional Parts 8 and 9. Each full `make`
-takes about half a minute (27 to 39 s on seven timed clean runs, depending on what else the
-machine is doing). Nearly all of that time goes on the two ngspice runs, about 13 s for the
-fan-out deck and 15 s for the two ring oscillators, which between them have 62 extracted
-subcircuits to simulate for 20 ns of transient. Each run starts by reading the whole SKY130 model
-library.
+**Time:** about 1.25 hours, an estimate, not counting the optional Parts 8 and 9. A full `make`
+took 27 and 30 s on two timed clean runs. Nearly all of that time goes on the two ngspice runs,
+the fan-out deck and the two ring oscillators, which between them have 62 extracted subcircuits
+to simulate for 20 ns of transient. Each run starts by reading the whole SKY130 model library.
 
 ## Part 1: Predict the price
 
@@ -47,44 +45,47 @@ table.
 
 Do your own measurements give the numbers Part 1 used?
 
-1. In your `mag/` terminal, open the cell the table calls `yours`, which is the Lab 03 reference
-   inverter:
+1. Start KLayout on both cells at once, from the lab folder:
 
    ```bash
-   cd labs/lab-05-what-it-costs/mag
-   magic -d X11 my_inv &
+   cd labs/lab-05-what-it-costs
+   klayout -e -n sky130A gds/my_inv.gds gds/sky130_fd_sc_hd__inv_1.gds &
    ```
 
-2. Measure the cell. Its metal1 rails run along its bottom and top edges, so their outer corners
-   are the cell's corners: left-click the bottom rail's lower-left corner, right-click the top
-   rail's upper-right corner, and press `b` with the pointer over the drawing. The `microns:` line
-   in the console gives the width and height:
+   Each file opens in a tab of its own, with the last one named in front. Wait until the file
+   name shows in the title bar, maximise the window, and click the `my_inv.gds` tab.
+   `gds/my_inv.gds` is the cell the table calls `yours`: the Lab 03 reference inverter.
+
+2. Measure the cell with one ruler. Its metal1 rails run along its bottom and top edges, so their
+   outer corners are the cell's corners: press `K`, click the bottom rail's lower-left corner,
+   then the top rail's upper-right corner. The ruler snaps to the corners and draws its width and
+   height beside the cell, `W=3` and `H=6`, and the status bar reads:
 
    ```
-   microns:   3.000 x 6.000   ( 0.000,  0.000), ( 3.000,  6.000)  18.000
+   lx: 3.00000  ly: 6.00000  l: 6.70820
    ```
 
-3. Extract it with every capacitance kept. In the console, type:
+   `l` is the diagonal. Press Escape to leave the ruler.
 
-   ```tcl
-   extract all
-   ext2spice lvs
-   ext2spice cthresh 0
-   ext2spice -o my_inv_pex.spice
-   ```
+3. Extract it with every capacitance kept: `Magic → Extract with Magic...`, choose
+   `With parasitic capacitance`, and click `OK`.
 
-   `ext2spice cthresh 0` sets the smallest capacitance `ext2spice` writes out to zero, so it
-   keeps them all; without it Magic leaves out the small coupling capacitances. `-o` names the
-   output file, so this netlist doesn't overwrite a plain `my_inv.spice`.
+   ![The Extract dialog with parasitic capacitance.](../assets/img/ad104k-l05-02-extract-caps.png){fig-alt="The Extract with Magic dialog: Cell sky130_fd_sc_hd__inv_1, Netlist with Netlist only unselected and With parasitic capacitance selected, and OK and Cancel."}
 
-   ![Extraction with every capacitance](../assets/img/ad104-l05-01-pex-console.png){fig-alt="Magic's console after the four commands extract all, ext2spice lvs, ext2spice cthresh 0 and ext2spice -o my_inv_pex.spice, with Extracting my_inv into my_inv.ext and exttospice finished."}
+   *`With parasitic capacitance` keeps every capacitance Magic extracts. The shot is of the
+   foundry's cell, in Part 3; for this step the `Cell` line reads `my_inv`.*
 
-   *The four commands in tkcon, and Magic's answers.*
+   With this option the plugin runs Magic's extraction with `ext2spice cthresh 0`, which sets the
+   smallest capacitance written out to zero, so it keeps them all; a plain extraction leaves out
+   the small coupling capacitances. The message starts
+   `Magic extracted my_inv (with parasitic capacitance).` Click `OK`, close the Marker Database
+   Browser, and read the window with Magic's netlist. The plugin also writes it beside the
+   layout, as `gds/my_inv.magic.pex.spice`.
 
-4. Print the netlist in your `mag/` terminal:
+4. Print the netlist in your terminal:
 
    ```bash
-   cat my_inv_pex.spice
+   cat gds/my_inv.magic.pex.spice
    ```
 
    ```spice
@@ -93,83 +94,67 @@ Do your own measurements give the numbers Part 1 used?
    .subckt my_inv A Y VPWR VGND
    X0 Y A VGND VGND sky130_fd_pr__nfet_01v8 ad=0.715 pd=3.5 as=0.6175 ps=3.2 w=0.65 l=0.15
    X1 Y A VPWR VPWR sky130_fd_pr__pfet_01v8_hvt ad=1.1 pd=4.2 as=0.95 ps=3.9 w=1 l=0.15
-   C0 VPWR Y 0.06413f
+   C0 Y A 0.02272f
    C1 VPWR A 0.10808f
-   C2 Y A 0.02272f
+   C2 Y VPWR 0.06413f
    C3 Y VGND 0.33997f
    C4 VPWR VGND 1.32518f
    .ends
    ```
 
-   The `C` lines can come out in another order in your file; the values are the same.
+   The file starts with a comment line from the plugin, which names the layout it came from. The
+   `C` lines can come out in another order in your file; the values are the same.
 
-**You should see** `3.000 x 6.000` on the `microns:` line, `ad=0.715` and `ad=1.1` on the two
-transistor lines, and five `C` lines.
+**You should see** `lx: 3.00000  ly: 6.00000` in the status bar, `ad=0.715` and `ad=1.1` on the
+two transistor lines, and five `C` lines.
 
 ## Part 3: Measure and extract the foundry's cell
 
 What does Magic extract from the foundry's `inv_1`?
 
-1. Open `inv_1` in the same Magic: `File → Open...`, type the full path of the cell's file in
-   `File name:` and press Return:
+1. Click the `sky130_fd_sc_hd__inv_1.gds` tab. `gds/sky130_fd_sc_hd__inv_1.gds` is the PDK's
+   `inv_1`, written as GDS by Magic for this lab.
 
-   ```
-   /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/mag/sky130_fd_sc_hd__inv_1.mag
-   ```
+2. Measure it. The magenta outline around the cell marks its area. Its bottom and top edges run
+   along the middle of the two rails, which is why Lab 01's rail-to-rail measurement gave 2.72.
+   Draw a ruler from the outline's lower-left corner to its upper-right corner.
 
-   As in Lab 01, the cell's file is in the PDK and read-only, so Magic shows the cell without
-   letting you edit it. The full caption includes `[NOT BEING EDITED]`, but with a name this long
-   the window cuts that part off, even at the full width of the 1280-pixel desktop. You can still
-   measure and extract the cell.
+   ![The ruler across inv_1's outline.](../assets/img/ad104k-l05-01-ruler-inv1.png){fig-alt="KLayout with the sky130_fd_sc_hd__inv_1 tab in front, a ruler drawn corner to corner across the magenta outline, labelled H=2.72 on the right and W=1.38 along the bottom, and the status bar reading lx: 1.38000 ly: 2.72000 l: 3.05005."}
 
-2. Measure it. As you found in Lab 01, `inv_1`'s rails straddle its bottom and top edges: point at
-   the middle of each rail and read the y in the title bar. Then set the box from the left end of
-   the bottom rail's centre line to the right end of the top rail's centre line, and press `b`.
+   *The ruler from corner to corner of the outline: `lx: 1.38000  ly: 2.72000`.*
 
-   ![Measuring inv_1](../assets/img/ad104-l05-02-inv1-width.png){fig-alt="Magic showing sky130_fd_sc_hd__inv_1 with the box running from the left end of the bottom rail's centre line to the right end of the top rail's centre line. The console below shows the b output, whose microns line reads 1.380 x 2.720."}
+3. Extract it the same way: `Magic → Extract with Magic...`, `With parasitic capacitance`, `OK`.
+   The netlist goes to `gds/sky130_fd_sc_hd__inv_1.magic.pex.spice`.
 
-   *The box from rail centre to rail centre, and the `microns:` line: 1.380 × 2.720.*
-
-3. Extract it the same way, with `inv_1_pex.spice` as the output name. Magic can't write into the
-   PDK's read-only folder, so, as in Lab 01, Part 6, `extract all` writes
-   `sky130_fd_sc_hd__inv_1.ext` into the folder you started Magic in, here `mag/`:
-
-   ```tcl
-   extract all
-   ext2spice lvs
-   ext2spice cthresh 0
-   ext2spice -o inv_1_pex.spice
-   ```
-
-4. Print it with `cat inv_1_pex.spice`, count its `C` lines, and find `ad=` on the two transistor
-   lines.
+4. Print it with `cat gds/sky130_fd_sc_hd__inv_1.magic.pex.spice`, count its `C` lines, and find
+   `ad=` on the two transistor lines.
 
    ```spice
-   .subckt sky130_fd_sc_hd__inv_1 A VGND VNB VPB VPWR Y
+   .subckt sky130_fd_sc_hd__inv_1 VPB VNB VGND VPWR A Y
    X0 Y A VGND VNB sky130_fd_pr__nfet_01v8 ad=0.169 pd=1.82 as=0.169 ps=1.82 w=0.65 l=0.15
    X1 Y A VPWR VPB sky130_fd_pr__pfet_01v8_hvt ad=0.26 pd=2.52 as=0.26 ps=2.52 w=1 l=0.15
-   C0 VPWR Y 0.07413f
+   C0 VGND A 0.03709f
    ...
    C13 VPB VNB 0.33898f
    .ends
    ```
 
-**You should see** `1.380 x 2.720`, then `ad=0.169` and `ad=0.26` on the transistor lines and 14
-`C` lines, against the Lab 03 cell's five.
+**You should see** `lx: 1.38000  ly: 2.72000`, then `ad=0.169` and `ad=0.26` on the transistor
+lines and 14 `C` lines, against the Lab 03 cell's five.
 
 ## Part 4: Run the comparison
 
 Does the measurement agree with your arithmetic?
 
-1. In your other terminal, go into the lab package and run it:
+1. In your terminal, in `labs/lab-05-what-it-costs`, run:
 
    ```bash
-   cd labs/lab-05-what-it-costs
    make
    ```
 
-   `make` runs the same extraction you just typed, on both cells, then simulates them. By default
-   it compares the **reference** Lab 03 inverter, in `mag/my_inv.mag`, with the foundry's, so the
+   `make` runs the same extraction you just did on both cells (the foundry's from the PDK's own
+   `.mag` file, which gives the same values), then simulates them. By default
+   it compares the **reference** Lab 03 inverter, in `gds/my_inv.gds`, with the foundry's, so the
    `yours` column is the reference cell's: the one you measured in Part 2. Part 8 (optional) swaps
    in your own file instead. The run prints:
 
@@ -260,9 +245,11 @@ Where does the extra capacitance live?
           ... of it on the output        0.4268        0.3519 fF       1.21 x
    ```
 
-2. Add up the values of the five `C` lines in `my_inv_pex.spice` from Part 2: they come to the
-   1.86 fF in the `total` row. The three that have `Y` as one end add up to the 0.4268 fF on the
-   output. The 14 lines of `inv_1_pex.spice` make the foundry's column the same way.
+2. Add up the values of the five `C` lines in `gds/my_inv.magic.pex.spice` from Part 2: they
+   come to the 1.86 fF in the `total` row. The three that have `Y` as one end add up to the
+   0.4268 fF on the output. The 14 lines of `gds/sky130_fd_sc_hd__inv_1.magic.pex.spice` make
+   the foundry's column the same way. `make` writes its own netlists in `results/`, and their
+   `C` lines have the same values as yours.
 
 3. Compare the two rows with the drain junction areas from Part 1. Your cell has more extracted
    capacitance than the foundry's, but only 1.2 to 1.3 times as much, even though its drain
@@ -326,20 +313,19 @@ How does the cell you drew in Lab 03 compare?
 1. Copy your Lab 03 cell in and run the comparison again:
 
    ```bash
-   make mine MAG=../lab-03-draw-an-inverter/mag/my_inv.mag
+   make mine GDS=../lab-03-draw-an-inverter/gds/my_inv.gds
    make
    ```
 
-   A cell drawn by following Lab 03 lists its ports as `VGND VPWR A Y`, because the frame you
-   started from already had `VGND` and `VPWR` labelled, while the reference lists them as
-   `A Y VPWR VGND`. So `make` reads the order out of your extracted netlist, wires both decks
-   around it, and prints it on its `wrote results/fo4.spice` line. If your cell is missing a
-   port, `make` stops there instead and names the ports it found.
+   Your cell may list its ports in another order than the reference's `A Y VPWR VGND`, so `make`
+   reads the order out of your extracted netlist, wires both decks around it, and prints it on
+   its `wrote results/fo4.spice` line. If your cell is missing a port, `make` stops there instead
+   and names the ports it found.
 
 2. Check the W and L rows. If they don't read `1.00 x`, your transistors aren't the ones Lab 03
    asked for, so the comparison no longer isolates the effect of the drawing.
 
-To go back to the reference cell afterwards, run `git checkout mag/my_inv.mag` and then `make`.
+To go back to the reference cell afterwards, run `git checkout gds/my_inv.gds` and then `make`.
 
 **You should see** `1.00 x` on the W and L rows. The junction and capacitance rows are your
 cell's own, because you chose your own coordinates in Lab 03, so they differ from the reference's.
@@ -351,28 +337,24 @@ How much drain area does Magic's device generator draw?
 
 This part needs the `my_inv_gen` you built in Lab 04, Parts 7 to 9.
 
-1. In your `mag/` terminal, go to Lab 04's `mag/` folder and open it:
+1. Close KLayout and start it on Lab 04's file:
 
    ```bash
-   cd ../../lab-04-buffer-and-and/mag
-   magic -d X11 my_inv_gen &
+   klayout -e -n sky130A ../lab-04-buffer-and-and/gds/my_inv_gen.gds &
    ```
 
-2. Extract it the way you extracted `my_inv` in Part 2, and name the output `my_inv_gen_pex.spice`.
+2. Extract it the way you extracted `my_inv` in Part 2, with parasitic capacitance. The netlist
+   goes beside the layout, to `../lab-04-buffer-and-and/gds/my_inv_gen.magic.pex.spice`.
 
-3. `cat my_inv_gen_pex.spice`. Each generated device is its own subcircuit, and its one
-   transistor line is inside it. Find `ad=` and `pd=` on the two transistor lines, and compare
-   them with the table's two columns.
+3. `cat` that file. Each generated device is its own subcircuit, and its one transistor line is
+   inside it. Find `ad=` and `pd=` on the two transistor lines, and compare them with the
+   table's two columns.
 
    ```spice
-   .subckt sky130_fd_pr__nfet_01v8_HFW449 B D S G
    X0 S G D B sky130_fd_pr__nfet_01v8 ad=0.1885 pd=1.88 as=0.1885 ps=1.88 w=0.65 l=0.15
    ...
-   .subckt sky130_fd_pr__pfet_01v8_hvt_55X2WM B D S G VSUBS
    X0 S G D B sky130_fd_pr__pfet_01v8_hvt ad=0.29 pd=2.58 as=0.29 ps=2.58 w=1 l=0.15
    ```
-
-   The code at the end of each device cell's name may differ in yours.
 
 Why is the generator's drain area so much closer to the foundry's than to the Lab 03 reference
 cell's?
@@ -388,7 +370,7 @@ Lab 03 reference cell's are 1.10 µm long (0.715 µm²).
 </details>
 
 This lab doesn't simulate the generator's inverter: `make` compares only the cell in
-`mag/my_inv.mag` with the foundry's.
+`gds/my_inv.gds` with the foundry's.
 
 **You should see** `ad=0.1885 pd=1.88` on the NMOS line and `ad=0.29 pd=2.58` on the PMOS line,
 wherever you placed the devices, because the generator draws the same devices for the same width,

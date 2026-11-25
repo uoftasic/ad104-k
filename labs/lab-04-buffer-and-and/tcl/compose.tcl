@@ -1,6 +1,7 @@
 # Lab 04 — the reference buffer and AND, for `make ref`.
 #
-# Writes solutions/buf_ref.mag and solutions/and_ref.mag. Both are two cells
+# Writes buf_ref.mag and and_ref.mag into results/mag/, beside the two cells,
+# and `make ref` then writes solutions/buf_ref.gds and solutions/and_ref.gds. Both are two cells
 # placed side by side and one li wire between them. That is the whole job.
 #
 # Abutment works because both my_inv and my_nand2 are 6.00 um tall with their
@@ -12,8 +13,12 @@ proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 proc place {cell inst x} { box ${x}um 0um ${x}um 0um; getcell $cell; identify $inst }
 
-cd solutions
-addpath ../mag
+# The folder the .mag files go in: mag/, unless make names another in AD104_MAG
+# (AD104-K's make uses results/mag and then writes the GDS files from there).
+set dir mag
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
+addpath .
 
 # ---------------------------------------------- BUFFER = INV -> INV
 load buf_ref -force
@@ -51,5 +56,5 @@ select top cell
 port makeall
 save and_ref
 
-puts "wrote solutions/buf_ref.mag and solutions/and_ref.mag"
+puts "wrote $dir/buf_ref.mag and $dir/and_ref.mag"
 quit -noprompt

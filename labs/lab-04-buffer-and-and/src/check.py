@@ -20,7 +20,8 @@ PORTS = {
 def read_report(cells):
     path = RESULTS / "report.txt"
     if not path.exists():
-        sys.exit("results/report.txt is missing - Magic did not finish. Read results/magic.log")
+        sys.exit("results/report.txt is missing - Magic did not finish. Read results/magic_my_buf.log\n"
+                 "and results/magic_my_and2.log")
     fast, full, why = {}, {}, {c: [] for c in cells}
     for line in path.read_text().splitlines():
         parts = line.split(" ", 2)
@@ -111,12 +112,11 @@ def main() -> int:
             problems.append(
                 f"{c} has no port called {', '.join(missing)}. Its ports are: "
                 f"{' '.join(ports(c)) or '(none)'}.\n"
-                "      A label goes into the cell you are editing, so one put over a\n"
-                "      subcell's pin stays in this block - but this block has no shape of\n"
-                "      its own under it, so the label sits on empty space, and a label on\n"
-                "      space names no net. Paint your own small patch of li over the pin\n"
-                "      (same net, electrically nothing) and Magic moves the label onto it\n"
-                "      (\"Moving label ... from space to locali\")."
+                "      A text names a net, and a pin box under it makes the net a port. In\n"
+                f"      {c} itself, not inside a cell it places, draw a text on li1.label -\n"
+                "      67/5 over the pin's li and a box on li1.pin - 67/16 under the text,\n"
+                "      the size of the li it labels (met1.label - 68/5 and met1.pin - 68/16\n"
+                "      for a pin on metal1). Then File > Save in KLayout."
             )
         if fast.get(c, 1) or full.get(c, 1):
             problems.append(f"{c} has DRC violations: " + "; ".join(why[c]))
@@ -124,7 +124,7 @@ def main() -> int:
             if "pin matching" in v:
                 problems.append(
                     f"{c}: netgen matched the circuit and could not match the pin names.\n"
-                    "      Two labels are on the wrong shapes, or one is missing. Part 6 of the\n"
+                    "      Two texts are on the wrong shapes, or one is missing. Part 6 of the\n"
                     "      lab shows this failure on purpose so you can recognise it."
                 )
             elif kids:

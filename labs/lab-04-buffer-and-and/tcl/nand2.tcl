@@ -1,7 +1,8 @@
 # Lab 04 — the 2-input NAND, drawn the same way you drew the inverter.
 #
-# `make cells` runs this and writes mag/my_nand2.mag (and re-writes
-# mag/my_inv.mag from the Lab 03 reference). Read it: the one idea that is not
+# `make cells` runs this and writes my_nand2.mag into results/mag/ (and
+# re-writes my_inv.mag there from the Lab 03 reference); `make scaffold` then
+# writes both into the blocks' GDS files. Read it: the one idea that is not
 # in the inverter is the shared diffusion between the two NMOS devices.
 #
 #   NMOS in series : two poly stripes crossing ONE strip of ndiff. The middle
@@ -17,7 +18,11 @@
 proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 
-cd mag
+# The folder the .mag files go in: mag/, unless make names another in AD104_MAG
+# (AD104-K's make uses results/mag and then writes the GDS files from there).
+set dir mag
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
 load my_nand2 -force
 
 p nwell 0.00 3.00 4.00 6.00
@@ -78,5 +83,5 @@ lab m1 1.60 0.05 1.85 0.30 VGND
 select top cell
 port makeall
 save my_nand2
-puts "wrote mag/my_nand2.mag"
+puts "wrote $dir/my_nand2.mag"
 quit -noprompt

@@ -28,9 +28,9 @@ def geom():
         sys.exit("results/geom.txt is missing - Magic did not finish. Read results/magic.log")
     out = {}
     for line in path.read_text().splitlines():
-        cell, _, rest = line.partition(" FIXED_BBOX ")
-        x1, y1, x2, y2 = (int(v) for v in rest.split())
-        out[cell] = ((x2 - x1) * 0.005, (y2 - y1) * 0.005)
+        cell, _, rest = line.partition(" BBOX_UM ")
+        x1, y1, x2, y2 = (float(v) for v in rest.split())
+        out[cell] = (round(x2 - x1, 4), round(y2 - y1, 4))
     return out
 
 
