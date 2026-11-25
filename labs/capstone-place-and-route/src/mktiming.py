@@ -76,7 +76,8 @@ def main() -> int:
         sys.exit(
             f"Your datapath has no port called {', '.join(missing)}.\n"
             f"Its ports are: {' '.join(ports)}\n"
-            "Every one of CLK D A B Y VGND VPWR has to be a label on your top cell."
+            "Each of CLK D A B Y VGND VPWR has to be a text with a met1.pin box under it,\n"
+            "in your top cell."
         )
     (RESULTS / "timing.spice").write_text(DECK.format(conns=" ".join(MAP[p] for p in ports)))
     ts = setup_time()

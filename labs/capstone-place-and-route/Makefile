@@ -1,25 +1,18 @@
-# AD104 Capstone - place and route it yourself
+# AD104-K Capstone - place and route it yourself
 #
-#   make           DRC both ways, LVS, then time the path            (~15 s)
-#   make layout    just the DRC and LVS part                          (~1.1 s)
+#   make           DRC both ways, LVS, then time the path            (~13 s)
+#   make layout    just the DRC and LVS part                          (~1.2 s)
 #   make scaffold  throw your routing away, back to four placed cells
-#   make ref       build solutions/datapath_ref.mag
+#   make ref       build solutions/datapath_ref.gds
 #   make refcheck  run every check against the reference block
 #   make clean     delete results/
+#
+# You draw in KLayout and save gds/datapath.gds; make grades that file with
+# Magic and netgen, the programs that KLayout's Magic menu runs.
 
-export PDK      := sky130A
-export PDK_ROOT ?= /foss/pdks
+include ../common/kcheck.mk
 
-MAGIC   ?= magic
-NETGEN  ?= netgen
 NGSPICE ?= ngspice
-PYTHON  ?= python3
-SETUP   := $(PDK_ROOT)/sky130A/libs.tech/netgen/sky130A_setup.tcl
-
-# When you extract in Magic yourself, it leaves datapath.ext, and one .ext for each
-# library cell, in mag/. ext2spice reads those before the fresh ones the check writes
-# in results/, so a leftover datapath.ext would make the check grade the block as it
-# was when you last extracted it. The check deletes them first.
 
 .PHONY: all check layout scaffold ref refcheck clean
 
@@ -28,11 +21,9 @@ all: check
 results:
 	@mkdir -p results
 
-results/report.txt: mag/datapath.mag tcl/verify.tcl | results
-	@echo "== magic: DRC (both rule sets) and extract"
-	@rm -f mag/*.ext
-	@$(MAGIC) -dnull -noconsole tcl/verify.tcl > results/magic.log 2>&1 || true
-	@test -f $@ || { echo "   Magic wrote no report. Read results/magic.log"; exit 1; }
+results/report.txt: gds/datapath.gds tcl/verify_gds.tcl | results
+	@echo "== magic: DRC (both rule sets) and extract   (gds/datapath.gds)"
+	$(call ad104_magic,tcl/verify_gds.tcl,$@)
 
 results/lvs.report: results/report.txt spice/datapath_sch.spice
 	@echo "== netgen: is it the netlist you were given?"
@@ -59,25 +50,28 @@ check: results/timing.log
 	@$(PYTHON) src/check.py
 
 scaffold: | results
-	@rm -f mag/datapath.mag
-	@$(MAGIC) -dnull -noconsole tcl/place.tcl > results/place.log 2>&1 || true
-	@test -f mag/datapath.mag || { echo "place.tcl failed - read results/place.log"; exit 1; }
-	@echo "mag/datapath.mag reset to four placed cells, no wires"
+	@mkdir -p gds && rm -f gds/datapath.gds
+	@$(MAGIC) -dnull -noconsole -rcfile $(MAGICRC) tcl/place.tcl > results/place.log 2>&1 || true
+	@test -f gds/datapath.gds || { echo "place.tcl failed - read results/place.log"; exit 1; }
+	@echo "gds/datapath.gds reset to four placed cells, no wires"
 
 ref: | results
-	@rm -f solutions/datapath_ref.mag
-	@$(MAGIC) -dnull -noconsole tcl/route_ref.tcl > results/ref.log 2>&1 || true
-	@test -f solutions/datapath_ref.mag || { echo "route_ref.tcl failed - read results/ref.log"; exit 1; }
-	@echo "wrote solutions/datapath_ref.mag"
+	@rm -f solutions/datapath_ref.gds
+	@$(MAGIC) -dnull -noconsole -rcfile $(MAGICRC) tcl/route_ref.tcl > results/ref.log 2>&1 || true
+	@test -f solutions/datapath_ref.gds || { echo "route_ref.tcl failed - read results/ref.log"; exit 1; }
+	@echo "wrote solutions/datapath_ref.gds"
 
+# make refcheck reads the reference file with the same Magic script.
+refcheck: export AD104_CELL := datapath_ref
+refcheck: export AD104_GDS := ../solutions/datapath_ref.gds
 refcheck: | results
 	@echo "== the reference block, not yours"
-	@AD104_CELL=datapath_ref AD104_SRC=../solutions \
-	  $(MAGIC) -dnull -noconsole tcl/verify.tcl > results/magic_ref.log 2>&1 || true
+	$(call ad104_magic,tcl/verify_gds.tcl,results/report.txt,results/magic_ref.log)
 	@$(NETGEN) -batch lvs "results/datapath_ref.lvs.spice datapath_ref" \
 	   "spice/datapath_sch.spice datapath" "$(SETUP)" results/lvs.report \
 	   > results/netgen_ref.log 2>&1 || true
-	@$(PYTHON) src/check.py --layout-only --cell datapath_ref
+	@$(PYTHON) src/check.py --layout-only --cell datapath_ref; s=$$?; \
+	  rm -f results/report.txt results/lvs.report; exit $$s
 
 clean:
 	@rm -rf results && mkdir -p results && touch results/.gitkeep

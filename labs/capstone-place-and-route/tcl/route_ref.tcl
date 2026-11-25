@@ -1,6 +1,9 @@
 # Capstone — the reference: the same four cells, routed.
 #
-# `make ref` runs this and writes solutions/datapath_ref.mag.
+# `make ref` runs this and writes solutions/datapath_ref.gds. Magic builds the
+# block from the library cells' .mag files and writes it as GDS, copying the
+# library cells' bytes from the foundry's GDS, as tcl/place.tcl does for your
+# starting file.
 #
 # Three nets to route, all on metal1, all in the band between the two rails.
 # The rails occupy y = -0.24..0.24 and y = 2.48..2.96, and met1 has to keep
@@ -20,7 +23,7 @@ proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 proc place {cell inst x} { box ${x}um 0um ${x}um 0um; getcell $cell; identify $inst }
 
-cd solutions
+cd results
 addpath $env(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/mag
 load datapath_ref -force
 
@@ -81,6 +84,6 @@ lab m1  3.00  2.52 3.30 2.92 VPWR
 
 select top cell
 port makeall
-save datapath_ref
-puts "wrote solutions/datapath_ref.mag"
+gds write ../solutions/datapath_ref.gds
+puts "wrote solutions/datapath_ref.gds"
 quit -noprompt
