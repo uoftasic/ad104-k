@@ -12,8 +12,11 @@
 # when maximised with the Layers panel widened by the drag below, and for the
 # wheel zooms in this file; each drawn corner lands on the grid point the
 # comment beside it names. Browser and dialog positions are those of a
-# container whose KLayout has not run before: the first Marker Database Browser
-# opens at its normal size, and after the maximise in Part 5 it opens maximised.
+# container whose KLayout has not run before, with plugin v0.6.3: the first
+# Marker Database Browser opens below the menu bar with its Close button at
+# (846, 630). After the maximise in Part 5 each new report brings it back at
+# about 583 x 625, Close at (880, 675), and Parts 7 and 8 maximise it again
+# before reading a finding.
 # The make outputs and the GDS listing go to RIG_OUT with the PNGs.
 
 # Part 2: the frame
