@@ -9,6 +9,7 @@ workspace folder.
   one container up while you drive it one step at a time or with a steps file.
   It comes from the plugin 0.6.1 re-spike (`ad104-split/spike/k061/exp/`), which
   recorded the plugin's window positions and the Magic menu's coordinates with it.
+  Every steps file in `steps/` is for this rig.
 - **The fluxbox rig** (`run_rig.sh`) runs one steps file in a fresh container
   under fluxbox at 1680 × 1050 and tears it down. It was built for the AD104-K
   spike in November 2026, and AD104-M's Lab 01 shot of the library GDS was taken
@@ -25,7 +26,7 @@ workspace folder.
 | `maximize.sh` | XFCE rig, container side. Maximises a window and waits until it fills the screen. |
 | `run_rig.sh` | Fluxbox rig, host side. Starts one container, runs a steps file, tears everything down. |
 | `rig.sh` | Container side, both rigs. The step language; for the fluxbox rig it also starts Xvfb, fluxbox and KLayout. |
-| `steps/` | The course's steps files, one or more per lab. Every KLayout screenshot on a page comes from one of them. |
+| `steps/` | The course's steps files, one or more per lab and one for the guide pages (listed below). Every KLayout screenshot on a page comes from one of them. |
 | `examples/magic_menu.steps` | XFCE rig: KLayout maximised with the Magic menu open, in one shot. |
 | `examples/klayout_demo.steps` | Fluxbox rig: open a GDS with sky130A, Run DRC (Full), place a `sky130_magic` nfet. |
 | `examples/start_with_tech.steps` | Fluxbox rig: start-up check for `klayout -e -n sky130A file.gds`. |
@@ -132,6 +133,64 @@ What the rig showed at 1280 × 800 with plugin v0.6.2, in the run that checked i
   their reports stay in the plugin's cache.
 - Restarting KLayout with `kl.sh` left one KLayout and one Magic process
   (the plugin's) running.
+
+## The steps files
+
+Every KLayout screenshot on the pages comes from one of these, run with the
+XFCE rig in a container with a fresh copy of `labs/` in `RIG_WS/work/`. Each
+file's header gives its `RIG_CWD` and the command line. Some also run `make`
+in the lab folder, as the page does (`l02`, `l03` and the capstone's),
+and the ones that draw leave the layout they built in the copy, where `make`
+can grade it.
+
+| Steps file | `RIG_CWD` (under `/w/work/labs`) | Shots |
+|---|---|---|
+| `l01.steps` | `lab-01-open-the-cell` | `ad104k-l01-01` to `-14` |
+| `l01-library.steps` | `lab-01-open-the-cell` | `ad104k-l01-15`, `-16` |
+| `l02.steps` | `lab-02-break-it-on-purpose` | `ad104k-l02-01` to `-10` |
+| `l03.steps` | `lab-03-draw-an-inverter` | `ad104k-l03-01` to `-10`; starts with `make scaffold` |
+| `l04a.steps` | `lab-04-buffer-and-and` | `ad104k-l04-01` to `-05` (Parts 1 to 6) |
+| `l04b.steps` | `lab-04-buffer-and-and` | `ad104k-l04-06` to `-11` (Parts 7 and 8) |
+| `l05.steps` | `lab-05-what-it-costs` | `ad104k-l05-01`, `-02` |
+| `cap1.steps`, `cap2.steps`, `cap3.steps` | `capstone-place-and-route` | `ad104k-cap-01` to `-09`; run the three in order in one session. `cap_gen.py` writes them |
+| `g.steps` | the `labs` folder itself, `/w/work/labs` | `ad104k-g-*` |
+
+## Pitfalls met with plugin v0.6.2
+
+These came up while the labs' steps files were written, at 1280 × 800 under
+XFCE. The ones a student meets are on the pages too.
+
+- **One layout per KLayout.** With two or more layouts loaded, finishing a box
+  with the Box tool (Return after the typed `w:` and `h:`) crashed KLayout
+  0.30.11 with signal 11, with or without the plugin. With one layout loaded it
+  never crashed. The steps files restart KLayout for each file.
+- **File > Open loses the technology.** In a KLayout started with
+  `klayout -e -n sky130A FILE`, a file opened with File > Open replaces the open
+  one and shows bare layer numbers. Restart KLayout on the new file instead.
+- **The browser stays in front.** After every check the Marker Database Browser
+  opens over the Magic menu's position (see above), and once it has been
+  maximised it opens maximised for the rest of the session, over the whole main
+  window. Close it before the next menu click.
+- **Dialogs keep their last choice.** Run Magic DRC keeps its Style and Mode,
+  and LVS with netgen keeps the schematic for each cell, even after KLayout is
+  restarted in the same container. Set every field in the steps file rather
+  than relying on what the dialog opens with.
+- **Return after Browse... in the LVS dialog** opens the file dialog again,
+  because the focus stays on Browse...; click OK instead. OK and Browse... can
+  move by about 15 px from one opening to the next, so take a `shot` first.
+- **Object snap.** At the zoom `F` gives, a corner clicked near another shape's
+  edge can land on that edge, up to about 0.07 µm away. Zoom in with the wheel
+  before clicking a corner near another shape.
+- **The Text tool** shows its previous text under the pointer until the Text
+  field gets Return; the click still places the text typed.
+- **Box Properties** (`Q`) normalises the box after each field, so moving a box
+  far takes two passes over its four corner fields.
+- **The Instance tab** scrolls sideways when a long cell name is typed; drag its
+  scrollbar back before clicking the fields under it.
+- **The Run Magic DRC Style list** opens with the current entry over the field,
+  so pick an entry with Home and Down rather than by a fixed position.
+- **Starting KLayout with no file**, the Tip question can come a few seconds
+  after the window, after it has been maximised.
 
 ## The fluxbox rig
 
