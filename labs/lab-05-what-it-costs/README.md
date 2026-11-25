@@ -11,12 +11,12 @@ Magic menu first; `make` then runs the same extraction and the simulations.
 
 ```bash
 cd labs/lab-05-what-it-costs
-klayout -e -n sky130A gds/my_inv.gds &      # measure and extract, as the writeup describes
+klayout -e -n sky130A gds/my_inv.gds gds/sky130_fd_sc_hd__inv_1.gds &   # measure and extract
 make
 ```
 
-Nearly all of a run's time goes into the two ngspice runs: the fan-out deck and the two 31-stage
-ring oscillators.
+A clean run took 27 and 30 s on two timed runs, and nearly all of that time goes into the two
+ngspice runs: the fan-out deck and the two 31-stage ring oscillators.
 
 By default it compares the reference Lab 03 inverter, in `gds/my_inv.gds`, with the foundry's.
 To compare your own cell instead, copy it in with `make mine` and then run `make`:

@@ -46,7 +46,7 @@ type gds/my_inv_gen.gds
 key Return
 wait '^Save Layout Options' 20
 sleep 0.5
-shot l04-save-options
+shotwin '^Save Layout Options' l04-save-options
 click 820 676
 sleep 1.5
 # Layers panel: right-click, untick Hide Empty Layers
@@ -123,7 +123,7 @@ move 1000 700
 key shift+f
 sleep 1
 shot l04-placed-full
-crop l04-placed-full 600x610+520+136 l04-placed
+crop l04-placed-full 600x570+520+176 l04-placed
 click 20 32
 sleep 0.5
 click 50 502
@@ -134,7 +134,7 @@ click 401 56
 wait '^Run Magic DRC' 30
 key Return
 sleep 5
-shot l04-gen-drc-message
+shotwin '^Magic: Magic DRC' l04-gen-drc-message
 key Return
 sleep 1
 # the browser: By Category > Magic DRC > met1.6, first marker
@@ -186,7 +186,7 @@ click 401 56
 wait '^Run Magic DRC' 30
 key Return
 sleep 5
-shot l04-gen-drc2-message
+shotwin '^Magic: Magic DRC' l04-gen-drc2-message
 key Return
 sleep 1
 click 846 610

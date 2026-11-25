@@ -44,12 +44,13 @@ click 401 103
 wait '^Extract with Magic' 30
 key Return
 wait '^Magic: Extraction' 60
-shot l04-nand-extract-message
-shotwin "^Magic's netlist" l04-nand-netlist
+shotwin '^Magic: Extraction' l04-nand-extract-message
+# OK in the message; the browser comes to the front: close it, then shoot the netlist window
 key Return
 sleep 1
 click 846 610
 sleep 0.5
+shotwin "^Magic's netlist" l04-nand-netlist
 click 1043 642
 sleep 0.5
 # back: Show All, Ascend (Ctrl+E)
@@ -89,7 +90,7 @@ click 401 56
 wait '^Run Magic DRC' 30
 key Return
 sleep 4
-shot l04-buf-drc-message
+shotwin '^Magic: Magic DRC' l04-buf-drc-message
 key Return
 sleep 1
 click 846 610
@@ -212,7 +213,7 @@ click 401 56
 wait '^Run Magic DRC' 30
 key Return
 sleep 4
-shot l04-and2-drc-message
+shotwin '^Magic: Magic DRC' l04-and2-drc-message
 key Return
 sleep 1
 click 846 610
@@ -237,12 +238,12 @@ sleep 0.5
 shotwin '^LVS of' l04-and2-lvs-dialog
 key Return
 sleep 5
-shot l04-and2-lvs-message
-shotwin "^netgen's report" l04-and2-netgen-report
+shotwin '^Magic: LVS' l04-and2-lvs-message
 key Return
 sleep 1
 click 846 610
 sleep 0.5
+shotwin "^netgen's report" l04-and2-netgen-report
 click 1050 654
 sleep 0.5
 #

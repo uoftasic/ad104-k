@@ -35,7 +35,7 @@ sleep 0.3
 shotwin '^Extract with Magic' l05-extract-caps
 key Return
 wait '^Magic: Extraction' 60
-shot l05-extract-inv1-message
+shotwin '^Magic: Extraction' l05-extract-inv1-message
 key Return
 sleep 1
 # The browser comes to the front after the message; close it, then the netlist window.

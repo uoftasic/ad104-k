@@ -25,12 +25,13 @@ make              # the same, then the AND gate's truth table
 make gen          # DRC, LVS and the layers check of gds/my_inv_gen.gds
 ```
 
-Nearly all of the full `make`'s time is ngspice reading the SKY130 model library for the
-truth-table simulation. Use `make layout` while you are wiring.
+The full `make` took 10.3 s on a timed run, and nearly all of that is ngspice reading the
+SKY130 model library for the truth-table simulation. `make layout` took 1.7 s, so use it while
+you are wiring.
 
 `make` grades your GDS files with Magic and netgen, through the shared pieces in
-[`../common`](../common/README.md), and `make gen` also runs the plugin's generated-layers check.
-Both need the workspace's copy of the plugin, which `.designinit` sets up.
+[`../common`](../common/README.md). `make gen` also runs the plugin's generated-layers check,
+which needs the workspace's copy of the plugin; `.designinit` sets it up.
 
 ## Targets
 
