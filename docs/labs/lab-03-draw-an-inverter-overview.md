@@ -11,10 +11,10 @@ Package: [`labs/lab-03-draw-an-inverter/`](https://github.com/uoftasic/ad104-k/t
 
 - Finish [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md). This lab uses the KLayout
   actions Labs 01 and 02 showed you and doesn't explain them again: the Layers panel and its
-  Show Only Selected, the ruler (`K`), Object Properties (`Q`), `File → Save`, and the Magic
-  menu's `Run Magic DRC...`, `LVS with netgen...` and `Extract with Magic...`. What's new here
-  gets a picture: Hide Empty Layers, the Box tool with a typed size, `Check generated layers`,
-  the Text tool and `Check ports`.
+  Show Only Selected, the ruler (`K`), Object Properties (`Q`), the Box tool with a typed size
+  (Lab 02, Part 6), `File → Save`, and the Magic menu's `Run Magic DRC...`, `LVS with netgen...`
+  and `Extract with Magic...`. What's new here gets a picture: Hide Empty Layers, a large box
+  drawn with a typed size, `Check generated layers`, the Text tool and `Check ports`.
 - Read [Stick diagrams](../guide/stick-diagrams.md), [Extraction](../guide/extraction-is-reverse-engineering.md)
   and [Layout versus schematic (LVS)](../guide/lvs-asks-a-different-question.md). You'll use
   [Drawing in KLayout](../guide/drawing-in-klayout.md) constantly.

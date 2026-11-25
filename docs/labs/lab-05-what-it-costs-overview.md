@@ -53,7 +53,9 @@ Do your own measurements give the numbers Part 1 used?
    ```
 
    Each file opens in a tab of its own, with the last one named in front. Wait until the file
-   name shows in the title bar, maximise the window, and click the `my_inv.gds` tab.
+   name shows in the title bar, maximise the window, and click the `my_inv.gds` tab. You draw
+   nothing in this lab, so two tabs are fine here; in the labs where you draw, keep to one file
+   per KLayout ([Getting started](../guide/getting-started.md#starting-klayout) says why).
    `gds/my_inv.gds` is the cell the table calls `yours`: the Lab 03 reference inverter.
 
 2. Measure the cell with one ruler. Its metal1 rails run along its bottom and top edges, so their

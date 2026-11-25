@@ -10,7 +10,7 @@ Package: [`labs/capstone-place-and-route/`](https://github.com/uoftasic/ad104-k/
 ## Before you start
 
 - Finish Labs 01–05. This lab uses the ruler and Show Only Selected from Lab 01, editing a box with
-  `Q` from Lab 02, the Box tool with a typed size, the Text tool, pin boxes and Check ports from
+  `Q` and the Box tool with a typed size from Lab 02, the Text tool, pin boxes and Check ports from
   Lab 03, the Instance tool and `Shift+F` from Lab 04, and the Magic menu's DRC, extraction and LVS
   from Lab 01, without explaining them again.
 - Read [Routing by hand](../guide/routing-by-hand.md) and
