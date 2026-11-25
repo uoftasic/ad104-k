@@ -1,68 +1,226 @@
-# Lab 01 (AD104-M), Part 9: the library GDS in KLayout, opened the way the page types it.
-# Run from the repo root, with the workbench's screen size:
+# AD104-K Lab 01, Parts 2 to 7: the foundry's inverter in KLayout, measured, then checked
+# from the Magic menu. Shots ad104k-l01-01 to -14 (l01-library.steps takes -15 and -16).
 #
-#   RIG_WS=WS RIG_GEOM=1280x800 RIG_DISPLAY=:61 scripts/screenshots/klayout/run_rig.sh \
-#     scripts/screenshots/klayout/steps/l01.steps OUT \
-#     -nn /foss/pdks/sky130A/libs.tech/klayout/tech/sky130A.lyt \
-#     /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds
+# XFCE rig at 1280 x 800 (README.md), with labs/ copied into RIG_WS/work, from the root of
+# the repo:
 #
-# WS needs only env.sh (no plugin). Coordinates are for 1280x800 with the window maximised.
-wait '^KLayout 0\.30.*sky130_fd_sc_hd\.gds' 120
+#   export RIG_DISPLAY=:71 RIG_CWD=/w/work/labs/lab-01-open-the-cell
+#   scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l01.steps
+#
+# Coordinates are for the maximised window with the Layers dock widened as below. Every
+# dialog keeps its last choice, so each one is set here rather than taken as it opens.
+sh /rig/kl.sh gds/sky130_fd_sc_hd__inv_1.gds
+wait '^KLayout 0\.30.*inv_1\.gds' 120
 since layout-shown
-sleep 3
-shot k01-first-start
+sleep 2
 ifwin '^Tip$' key Return
-maximize '^KLayout 0\.30'
-sleep 2
-shot k01-maximised
-# The Cells panel is two rows tall at this size. Close the Libraries panel and then the
-# Tool Options panel with the x in their title bars; Cells takes the left column.
-click 176 178
+sh /rig/maximize.sh '^KLayout 0\.30'
 sleep 1
-shot k01-libraries-closed
-click 176 186
+move 640 760
+shot k01-open
+crop k01-open 1280x769+0+0 l01-01-open
+
+# Part 2: widen the Layers dock so the names fit, and fit the cell (F).
+move 640 400
+key f
+drag 1123 400 990 400
 sleep 1
-# Widen the left column so the cell names fit.
-drag 187 400 420 400
+move 640 760
+shot k01-layers
+crop k01-layers 288x395+992+104 l01-02-layers
+
+# Part 3: Show Only Selected from a layer's right-click menu, on poly.drawing.
+click 1080 265
+click 1080 265 3
 sleep 1
-shot k01-cells-panel
-# Type a cell name with the pointer in the Cells list: a search field opens and the list
-# jumps to the match. Return closes the field and leaves the match highlighted. The Menu
-# key opens the same menu a right click on the highlighted row opens.
-click 200 300
-type 'sky130_fd_sc_hd__inv_1'
+shot k01-layer-menu
+crop k01-layer-menu 290x640+990+0 l01-03-layer-menu
+click 1155 198
 sleep 1
-shot k01-search-inv1
+shot k01-poly-only
+# Show All again (same menu), then the ruler (K) from the bottom rail's centre line to the top one's.
+click 1080 265 3
+sleep 0.5
+click 1120 175
+sleep 0.5
+move 593 600
+key k
+sleep 0.3
+click 593 687
+move 593 400
+click 593 192
+sleep 0.5
+move 900 600
+shot k01-ruler
+crop k01-ruler 1280x769+0+0 l01-04-ruler-rails
+key Escape
+key shift+k
+# A licon1 contact: Show Only Selected licon1.drawing, Select tool, click it, Q.
+click 1100 298
+click 1100 298 3
+sleep 0.5
+click 1155 198
+sleep 0.5
+click 156 75
+click 552 614
+sleep 0.4
+move 552 640
+key q
+wait '^Object Properties' 10
+sleep 1
+shot k01-contact-props
+crop k01-contact-props 872x624+195+19 l01-05-contact-props
+click 1006 615
+gone '^Object Properties' 10
+
+# Part 4: the n-diffusion box (W is its height) and the poly polygon (L).
+click 1100 215
+click 1100 215 3
+sleep 0.5
+click 1155 198
+sleep 0.5
+click 560 585
+sleep 0.3
+key q
+wait '^Object Properties' 10
+sleep 1
+shot k01-diff-props
+click 1006 615
+gone '^Object Properties' 10
+click 1100 265
+click 1100 265 3
+sleep 0.5
+click 1155 198
+sleep 0.5
+click 590 596
+sleep 0.3
+key q
+wait '^Object Properties' 10
+sleep 1
+shot k01-poly-props
+crop k01-poly-props 872x657+195+19 l01-06-poly-props
+key Escape
+gone '^Object Properties' 10
+click 1100 265 3
+sleep 0.5
+click 1120 175
+sleep 0.5
+move 640 400
+key f
+
+# Part 5: Magic > Run Magic DRC..., Style drc(full) (second in the list), Mode Flat, Whole cell.
+click 401 32
+sleep 1
+shot k01-magic-menu
+crop k01-magic-menu 400x220+300+20 l01-07-magic-menu
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+click 650 264
+sleep 0.4
+key Home
+key Down
+key Return
+sleep 0.3
+click 513 319
+sleep 0.3
+shot k01-drc-dialog
+crop k01-drc-dialog 367x258+446+213 l01-08-drc-dialog
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k01-drc-message
+crop k01-drc-message 532x196+364+244 l01-09-drc-message
 key Return
 sleep 1
-key Menu
+# The browser stays in front, over the middle of the layout. Drag it left by its title bar,
+# open By Category > Magic DRC > nwell.4 and click its marker: the view zooms to it.
+drag 560 41 210 41
+sleep 0.5
+click 25 215
+sleep 0.4
+click 46 244
+sleep 0.4
+click 67 258
+sleep 0.4
+click 150 273
+sleep 0.5
+click 400 200
 sleep 1
-shot k01-menu-inv1
-crop k01-menu-inv1 640x772+0+0 l01-10-klayout-menu
-click 288 650
-wait '^KLayout 0\.30.*sky130_fd_sc_hd__inv_1\]' 30
-sleep 2
-# The pointer on the top-right corner of inv_1's outline: about 1.38 and 2.72.
-move 903 188
-sleep 1.5
-shot k01-inv1
-crop k01-inv1 1280x772+0+0 k01-inv1-window
-crop k01-inv1 1280x24+0+750 k01-inv1-status
-click 200 300
-type 'sky130_fd_sc_hd__inv_8'
+drag 119 183 200 183
+sleep 0.5
+move 900 650
+shot k01-drc-browser
+crop k01-drc-browser 1280x769+0+0 l01-10-drc-browser
+click 490 610
+gone '^Marker Database' 10
+# Again with Style drc(fast) (first in the list).
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+click 650 264
+sleep 0.4
+key Home
+key Return
+sleep 0.3
+key Return
+wait '^Magic: ' 30
 sleep 1
+shot k01-drc-fast-message
 key Return
 sleep 1
-key Menu
+click 490 610
+gone '^Marker Database' 10
+
+# Part 6: Magic > Extract with Magic..., Netlist only.
+click 401 32
+click 401 103
+wait '^Extract' 20
+sleep 0.5
+shot k01-extract-dialog
+crop k01-extract-dialog 446x152+407+263 l01-11-extract-dialog
+key Return
+wait '^Magic: ' 30
 sleep 1
-shot k01-menu-inv8
-click 288 650
-wait '^KLayout 0\.30.*sky130_fd_sc_hd__inv_8\]' 30
-sleep 2
-# The pointer on the top-right corner of the cell's outline (the magenta areaid box); the
-# status bar's xy readout then reads about 4.14 and 2.72.
-move 1081 237
-sleep 1.5
-shot k01-inv8
-crop k01-inv8 1280x772+0+0 l01-11-klayout-inv8
-crop k01-inv8 1280x24+0+750 k01-inv8-status
+shot k01-extract-message
+key Return
+sleep 1
+click 490 610
+gone '^Marker Database' 10
+sleep 0.5
+shot k01-netlist
+crop k01-netlist 950x660+160+25 l01-12-netlist
+sh 'ls -l gds'
+click 1050 654
+gone "^Magic's netlist" 10
+
+# Part 7: Magic > LVS with netgen..., Schematic from Browse... (spice/inv_1_sch.spice).
+click 401 32
+click 401 126
+wait '^LVS of' 20
+sleep 0.5
+click 898 308
+wait '^Schematic for LVS' 20
+sleep 1
+shot k01-lvs-browse
+type '/w/work/labs/lab-01-open-the-cell/spice/inv_1_sch.spice'
+key Return
+gone '^Schematic for LVS' 10
+sleep 0.7
+shot k01-lvs-dialog
+crop k01-lvs-dialog 656x170+301+257 l01-13-lvs-dialog
+click 808 368
+wait '^Magic: ' 30
+sleep 1
+shot k01-lvs-message
+crop k01-lvs-message 1280x769+0+0 l01-14-lvs-message
+key Return
+sleep 1
+click 490 610
+gone '^Marker Database' 10
+sleep 0.5
+shot k01-netgen-report
+sh 'ls -l gds; ls'
+click 1050 654
+gone "^netgen's report" 10

@@ -1,7 +1,8 @@
 # Lab 02 — the answer key: the same five cells with the mistake undone.
 #
-# `make solutions` runs this and writes solutions/drc_0*.mag. Do not open these
-# before you have tried. Each one differs from mag/drc_0N.mag by one number.
+# `make solutions` runs this, writing the cells into results/solutions/, and
+# then tcl/to_gds.tcl writes them as solutions/drc_0*.gds. Do not open these
+# before you have tried. Each one differs from gds/drc_0N.gds by one number.
 
 proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
@@ -50,7 +51,12 @@ set NW   {0.00 3.00 3.00 6.00}
 set PAD  {1.20 2.30 1.65 2.75}
 set LIA  {1.24 2.34 1.61 2.71}
 
-cd solutions
+# The folder the .mag files go in: solutions/, unless make names another in
+# AD104_MAG (AD104-K's make uses results/solutions and then writes the GDS files
+# from there).
+set dir solutions
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
 
 # 1 -- BREAK: the nwell bottom edge raised to 3.40, so it clears the PMOS
 #     diffusion by only 0.10 um.  Correct is 3.00.

@@ -2,19 +2,19 @@
 
 These are the five cells, each the same inverter with its one mistake undone. Don't open them
 until you have tried the cell yourself. What this lab teaches is how to read a rule name and work
-out what the rule protects, and a diff of the fix tells you what to type without teaching you any
-of that.
+out what the rule protects, and a diff of the fix tells you what to change without teaching you
+any of that.
 
 If you are stuck on one cell, do this before you look:
 
-1. Open the cell in Magic (`cd mag`, then `magic -d X11 drc_03 &` with your cell's name), choose
-   `Drc → DRC update`, and read the rule names in `Options → DRC Manager`. If the `DRC` button
-   shows no count, choose `Drc → DRC Complete` and `Drc → DRC update` again. The rule name is the
-   answer, so read it as a sentence.
+1. Open the cell in KLayout (`klayout -e -n sky130A gds/drc_03.gds &` from the package folder,
+   with your cell's name), choose `Magic → Run Magic DRC...` with Style `drc(full)` and Mode
+   Flat, and read the rule names under `Magic DRC` in the Marker Database Browser. The rule name
+   is the answer, so read it as a sentence.
 2. Look up that rule in
    [the DRC decoder](https://uoftasic.com/ad104-k/reference/drc-error-decoder.html).
-3. With the pointer over the drawing, press `=` to put the box on an error, then choose
-   `Drc → DRC report`. Magic names the rule broken at that spot.
+3. Click one of the rule's markers in the browser. KLayout zooms to the spot, and the Info pane
+   gives Magic's message for it.
 
 When you do look, look at only the one cell you are stuck on, make the fix yourself, and then go
 back to the others.

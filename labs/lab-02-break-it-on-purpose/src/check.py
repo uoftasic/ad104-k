@@ -14,9 +14,10 @@ import sys
 RESULTS = pathlib.Path(__file__).resolve().parents[1] / "results"
 CELLS = ["drc_01", "drc_02", "drc_03", "drc_04", "drc_05"]
 
-# What each cell looks like before you touch it.
+# What each cell looks like before you touch it, as Magic reads the shipped GDS.
+# (drc_01 reads 4 and 4, and adds nwell.1: AD104-M's drc_01.mag gives 3 and 3.)
 AS_SHIPPED = {
-    "drc_01": (3, 3, "N-well overlap of P-Diffusion < 0.18um (diff/tap.8)"),
+    "drc_01": (4, 4, "N-well overlap of P-Diffusion < 0.18um (diff/tap.8)"),
     "drc_02": (2, 2, "Local interconnect overlap of poly contact < 0.08um in one direction (li.5)"),
     "drc_03": (14, 14, "poly overlap of poly contact < 0.05um (licon.8)"),
     "drc_04": (2, 2, "Local interconnect spacing < 0.17um (li.3)"),
@@ -102,10 +103,10 @@ def main() -> int:
     todo = [c for c, ok in zip(CELLS, fixed) if not ok]
     print(f"FAIL  Still to fix: {', '.join(todo)}")
     print()
-    print(f"      Open a cell in Magic (`cd mag; magic -d X11 {todo[0]} &`), run")
-    print("      Drc > DRC update, and read the rule with Drc > DRC report or")
-    print("      Options > DRC Manager. If the DRC button shows no count, choose")
-    print("      Drc > DRC Complete and run Drc > DRC update again.")
+    print(f"      Open a cell in KLayout (`klayout -e -n sky130A gds/{todo[0]}.gds &`),")
+    print("      run Magic > Run Magic DRC... with Style drc(full) and Mode Flat, and")
+    print("      read the rule in the Marker Database Browser. Save with File > Save")
+    print("      before you run make again.")
     return 1
 
 

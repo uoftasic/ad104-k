@@ -1,0 +1,58 @@
+# AD104-K Lab 01, Part 9: the foundry's library GDS in KLayout, opened the way the page
+# types it (viewer mode, sky130A technology). Shots ad104k-l01-15 and -16.
+#
+#   export RIG_DISPLAY=:71 RIG_CWD=/w/work/labs/lab-01-open-the-cell
+#   scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l01-library.steps
+#
+# kl.sh starts KLayout in edit mode, so this starts it itself, as the page does.
+sh 'pkill -x klayout; sleep 1; pkill -9 -x klayout; date +%s.%N > /out/logs/klayout.t0; setsid nohup klayout -n sky130A $PDK_ROOT/sky130A/libs.ref/sky130_fd_sc_hd/gds/sky130_fd_sc_hd.gds > /out/logs/klayout-library.log 2>&1 < /dev/null & sleep 0.5'
+wait '^KLayout 0\.30.*sky130_fd_sc_hd\.gds' 120
+since layout-shown
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+shot k01-lib-first
+# The Cells panel is two rows tall. Close Libraries, then Tool Options, with the x in their
+# title bars; Cells takes the left column. Widen the column so the names fit.
+click 183 183
+sleep 1
+click 183 192
+sleep 1
+drag 194 400 420 400
+sleep 1
+shot k01-lib-cells
+# Type a name with the pointer in the list: a search field opens and the list jumps to the
+# match. Return keeps the match highlighted; the Menu key opens its right-click menu.
+click 200 300
+type 'sky130_fd_sc_hd__inv_1'
+sleep 1
+key Return
+sleep 1
+key Menu
+sleep 1
+shot k01-lib-menu
+crop k01-lib-menu 640x769+0+0 l01-15-klayout-menu
+click 290 636
+wait 'sky130_fd_sc_hd__inv_1\]' 30
+sleep 1.5
+# The pointer on the top-right corner of the cell's outline (the magenta areaid box).
+move 898 193
+sleep 1.5
+shot k01-lib-inv1
+crop k01-lib-inv1 380x18+900+748 k01-lib-inv1-xy
+click 200 300
+type 'sky130_fd_sc_hd__inv_8'
+sleep 1
+key Return
+sleep 1
+key Menu
+sleep 1
+click 290 636
+wait 'sky130_fd_sc_hd__inv_8\]' 30
+sleep 1.5
+move 1075 240
+sleep 1.5
+shot k01-lib-inv8
+crop k01-lib-inv8 1280x769+0+0 l01-16-klayout-inv8
+crop k01-lib-inv8 380x18+900+748 k01-lib-inv8-xy

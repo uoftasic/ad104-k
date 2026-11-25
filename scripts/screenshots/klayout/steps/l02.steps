@@ -1,0 +1,481 @@
+# AD104-K Lab 02, Parts 2 to 7: read, fix and re-check the five broken inverters in KLayout
+# with the Magic menu, one KLayout per cell. Shots ad104k-l02-01 to -10.
+#
+# XFCE rig at 1280 x 800 (README.md), with a fresh copy of labs/ in RIG_WS/work, from the
+# root of the repo:
+#
+#   export RIG_DISPLAY=:71 RIG_CWD=/w/work/labs/lab-02-break-it-on-purpose
+#   scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l02.steps
+#
+# The fixes are one student's choices (any that meet the rules will do); make, run from the
+# same folder afterwards, prints PASS on the files this leaves. Every dialog keeps its last
+# choice, so each one is set here. KLayout 0.30.11 in the image crashes when the Box tool
+# finishes a box while more than one layout is loaded, so each cell gets its own KLayout.
+
+# ---- Part 2 and 3: drc_02 (li.5)
+sh /rig/kl.sh gds/drc_02.gds
+wait '^KLayout 0\.30.*drc_02\.gds' 120
+since layout-shown
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+# Run Magic DRC..., Style drc(full), Mode Flat, Area Whole cell.
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+click 650 264
+sleep 0.4
+key Home
+key Down
+key Return
+sleep 0.3
+click 513 319
+sleep 0.3
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc02-message
+key Return
+sleep 1
+# The browser, dragged left by its title bar; By Category > Magic DRC > li.5, its marker.
+drag 560 41 210 41
+sleep 0.5
+click 25 215
+sleep 0.4
+click 46 244
+sleep 0.4
+click 67 258
+sleep 0.4
+click 150 273
+sleep 0.5
+click 400 200
+sleep 1
+drag 119 183 200 183
+sleep 0.5
+move 900 650
+shot k02-marker-li5
+crop k02-marker-li5 1280x769+0+0 l02-01-marker-li5
+click 490 610
+gone '^Marker Database' 10
+# Show Only Selected li1.drawing, click the li over the poly contact, Q, move its left edge.
+click 1200 282
+click 1200 282 3
+sleep 0.5
+click 1155 198
+sleep 0.5
+click 710 355
+sleep 0.4
+key q
+wait '^Object Properties' 10
+sleep 1
+dclick 747 162
+key ctrl+a
+type 1.26
+key Tab
+sleep 0.7
+shot k02-properties
+crop k02-properties 872x624+195+19 l02-02-properties-edit
+click 917 615
+gone '^Object Properties' 10
+click 1200 282 3
+sleep 0.5
+click 1120 175
+sleep 0.5
+# Re-check (the dialog kept drc(full) and Flat), then File > Save.
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc02-fixed-message
+key Return
+sleep 1
+click 490 610
+gone '^Marker Database' 10
+click 20 32
+sleep 1
+shot k02-file-menu
+crop k02-file-menu 390x750+0+0 l02-03-file-save
+click 50 502
+sleep 1.5
+shot k02-drc02-saved
+
+# ---- Part 4: drc_04 (li.3), drc_01 (diff/tap.8, nwell.1), drc_03 (licon.8, licon.8a)
+sh /rig/kl.sh gds/drc_04.gds
+wait '^KLayout 0\.30.*drc_04\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc04-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 700 487
+sleep 0.4
+key q
+wait '^Object Properties' 10
+sleep 1
+dclick 747 194
+key ctrl+a
+type 1.80
+key Tab
+sleep 0.5
+click 917 615
+gone '^Object Properties' 10
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc04-fixed-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+
+sh /rig/kl.sh gds/drc_01.gds
+wait '^KLayout 0\.30.*drc_01\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc01-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+# The n-well: its lower edge comes down.
+click 525 266
+sleep 0.4
+key q
+wait '^Object Properties' 10
+sleep 1
+dclick 945 162
+key ctrl+a
+type 3.1
+key Tab
+sleep 0.5
+click 917 615
+gone '^Object Properties' 10
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc01-fixed-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+
+sh /rig/kl.sh gds/drc_03.gds
+wait '^KLayout 0\.30.*drc_03\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc03-message
+key Return
+sleep 1
+click 381 215
+sleep 0.4
+click 402 244
+sleep 0.4
+drag 475 183 560 183
+sleep 0.5
+shot k02-drc03-browser
+crop k02-drc03-browser 546x610+357+27 l02-04-drc03-rules
+click 846 610
+gone '^Marker Database' 10
+# Show Only Selected poly.drawing, click the pad, Q, and set its four corners.
+click 1200 215
+click 1200 215 3
+sleep 0.5
+click 1155 198
+sleep 0.5
+click 652 487
+sleep 0.4
+key q
+wait '^Object Properties' 10
+sleep 1
+dclick 747 162
+key ctrl+a
+type 1.26
+key Tab
+dclick 945 162
+key ctrl+a
+type 2.39
+key Tab
+dclick 747 194
+key ctrl+a
+type 1.59
+key Tab
+dclick 945 194
+key ctrl+a
+type 2.66
+key Tab
+sleep 0.5
+click 917 615
+gone '^Object Properties' 10
+click 1200 215 3
+sleep 0.5
+click 1120 175
+sleep 0.5
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc03-fixed-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+
+# ---- Part 5: drc_05 under both rule sets, extracted, and LVS
+sh /rig/kl.sh gds/drc_05.gds
+wait '^KLayout 0\.30.*drc_05\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+click 650 264
+sleep 0.7
+shot k02-style-list
+crop k02-style-list 367x258+446+213 l02-05-style-list
+key Home
+key Return
+sleep 0.3
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc05-fast-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+click 650 264
+sleep 0.4
+key Home
+key Down
+key Return
+sleep 0.3
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc05-full-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 401 32
+click 401 103
+wait '^Extract' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+sleep 0.5
+shotwin "^Magic's netlist" l02-06-netlist
+activate "^Magic's netlist"
+key Escape
+gone "^Magic's netlist" 10
+click 401 32
+click 401 126
+wait '^LVS of' 20
+sleep 0.7
+click 903 315
+wait '^Schematic for LVS' 20
+sleep 1
+key ctrl+a
+type '/w/work/labs/lab-02-break-it-on-purpose/spice/inv_sch.spice'
+key Return
+gone '^Schematic for LVS' 10
+sleep 0.7
+shot k02-lvs-dialog
+click 806 375
+wait '^Magic: ' 30
+sleep 1
+shot k02-lvs-message
+key Return
+sleep 1
+click 381 215
+sleep 0.4
+click 402 244
+sleep 0.4
+drag 475 183 580 183
+sleep 0.4
+click 498 288
+sleep 0.4
+click 753 208
+sleep 1
+shot k02-lvs-browser
+crop k02-lvs-browser 546x610+357+27 l02-07-lvs-browser
+click 846 610
+gone '^Marker Database' 10
+sleep 0.5
+shotwin "^netgen's report" l02-08-netgen-report
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
+
+# ---- Part 6: the n-tap's contact, 0.17 x 0.17 on licon1.drawing, with the Box tool
+move 640 400
+key f
+wheel 576 218 -3
+sleep 1
+click 1200 248
+sleep 0.3
+move 700 450
+key r
+sleep 0.5
+click 561 231
+sleep 0.5
+key Tab
+key ctrl+a
+type 0.17
+key Tab
+key ctrl+a
+type 0.17
+sleep 0.5
+shot k02-box-typed
+crop k02-box-typed 640x420+198+104 l02-09-box-typed
+key Return
+sleep 0.7
+key Escape
+click 156 75
+move 700 450
+shot k02-box-drawn
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-drc05-fixed-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 401 32
+click 401 126
+wait '^LVS of' 20
+sleep 0.7
+shot k02-lvs2-dialog
+click 806 375
+wait '^Magic: ' 30
+sleep 1
+shot k02-lvs-match-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+activate "^netgen's report"
+key Escape
+gone "^netgen's report" 10
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+sh 'ls -l gds'
+sh 'make 2>&1 | sed -n "/FIVE/,\$p"'
+
+# ---- Part 7: erase instead of fix, on the fixed drc_04. A drag round the A pad selects the
+# shapes entirely inside it (li, its pin box and text, the contact, npc) and not the poly pad.
+sh /rig/kl.sh gds/drc_04.gds
+wait '^KLayout 0\.30.*drc_04\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+drag 631 507 692 465
+sleep 0.7
+move 900 650
+shot k02-erase-select
+crop k02-erase-select 400x260+460+380 l02-10-erase-select
+key Delete
+sleep 0.5
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 20
+sleep 0.5
+key Return
+wait '^Magic: ' 30
+sleep 1
+shot k02-erase-drc-message
+key Return
+sleep 1
+click 846 610
+gone '^Marker Database' 10
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+sh 'make 2>&1 | sed -n "/FIVE/,\$p"'
+move 900 650
+key u
+sleep 0.7
+shot k02-undo
+click 20 32
+sleep 1
+click 50 502
+sleep 1.5
+sh 'make 2>&1 | sed -n "/FIVE/,\$p"'
