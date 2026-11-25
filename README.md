@@ -57,6 +57,7 @@ course into it and checks the tool versions.
 | `labs/<id>/src/` | Python checkers and deck generators |
 | `labs/<id>/solutions/` | reference layouts, and a README arguing about the decisions in them |
 | `labs/<id>/results/` | generated, gitignored |
+| `labs/common/` | not a lab: the pieces every lab's `make` shares to grade a GDS file (`labs/common/README.md`) |
 
 ## Preview the site locally
 
