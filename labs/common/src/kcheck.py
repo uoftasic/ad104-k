@@ -98,8 +98,10 @@ def layers(results: pathlib.Path, cell: str) -> tuple[list[str], list[str]]:
         if missing:
             return [_row(label, "did not run")], [_wrap(
                 "The layers check needs the klayout-magic-pcells plugin, and there is "
-                f"none in {missing}. Update the workspace (cd /foss/designs && git pull), "
-                "load it again with `. /foss/designs/common/.designinit`, and run make again."
+                f"none in {missing}. Update the workspace and load it again, then run "
+                "make again:"
+                "\n    cd /foss/designs && git pull"
+                "\n    . /foss/designs/common/.designinit"
             )]
         why = _last_line(log)
         return [_row(label, "did not run")], [_wrap(
