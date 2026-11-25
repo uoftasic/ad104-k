@@ -1,16 +1,20 @@
 # Lab 03 — the frame you start from.
 #
-# `make scaffold` runs this and overwrites mag/my_inv.mag. It draws everything
-# that is not a transistor: the two wells, the two supply rails, and the two
-# well taps that tie the wells to those rails. Your job is the middle.
+# `make scaffold` runs this and overwrites gds/my_inv.gds, the file you open in
+# KLayout. It draws everything that is not a transistor: the two wells, the two
+# supply rails, and the two well taps that tie the wells to those rails. Your
+# job is the middle.
 #
-# Every command here is one you can type into Magic's tkcon console. `box`
-# takes microns when you write the unit; `paint` fills the box with a layer.
+# Magic draws the frame and writes it as GDS, so the frame has the layers Magic
+# generates on its way out: the implants round each tap, the contact cuts, the
+# li and the mcon, and a text with a pin box for each rail. Everything you add
+# in KLayout, you draw yourself, layer by layer.
 
 proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 
-cd mag
+set gds [expr {[info exists env(FRAME_GDS)] ? $env(FRAME_GDS) : "gds/my_inv.gds"}]
+cd results
 load my_inv -force
 
 # --- the two wells --------------------------------------------------------
@@ -45,6 +49,6 @@ lab m1 1.20 5.70 1.45 5.95 VPWR
 
 select top cell
 port makeall
-save my_inv
-puts "wrote mag/my_inv.mag"
+gds write ../$gds
+puts "wrote $gds"
 quit -noprompt

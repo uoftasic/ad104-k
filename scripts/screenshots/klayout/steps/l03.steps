@@ -1,0 +1,649 @@
+# Lab 03-K, the whole lab as a student does it: every screenshot on
+# docs/labs/lab-03-draw-an-inverter-overview.md (ad104k-l03-*.png) and the make
+# output of each part (l03-make-*.txt). XFCE rig at 1280 x 800, in a fresh
+# container, with the lab folder as RIG_CWD and the course's labs/ copied into
+# RIG_WS/work/ (README.md):
+#
+#   export RIG_CWD=/w/work/labs/lab-03-draw-an-inverter
+#   scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l03.steps
+#
+# It starts with make scaffold, so the lab folder's own gds/my_inv.gds is
+# replaced. The clicks on the drawing are for the view KLayout gives this frame
+# when maximised with the Layers panel widened by the drag below, and for the
+# wheel zooms in this file; each drawn corner lands on the grid point the
+# comment beside it names. Browser and dialog positions are those of a
+# container whose KLayout has not run before: the first Marker Database Browser
+# opens at its normal size, and after the maximise in Part 5 it opens maximised.
+# The make outputs and the GDS listing go to RIG_OUT with the PNGs.
+
+# Part 2: the frame
+sh 'make clean > /dev/null; make scaffold > /out/l03-make-scaffold.txt 2>&1; make > /out/l03-make-part2.txt 2>&1; true'
+sh /rig/kl.sh gds/my_inv.gds
+wait '^KLayout 0\.30.*my_inv\.gds' 120
+since layout-shown
+sleep 2
+ifwin '^Tip$' key Return
+sh '/rig/maximize.sh '\''^KLayout 0\.30'\'''
+sleep 1
+# Widen the Layers panel
+drag 1123 400 930 400
+sleep 1
+move 100 650
+shot l03-frame
+crop l03-frame 1280x769+0+0 ad104k-l03-01-frame
+# Show Only Selected on tap.drawing (row 2 with Hide Empty Layers on), select the p-tap, Q
+click 1100 148
+click 1100 148 3
+sleep 0.8
+shot l03-tap-menu
+click 1150 198
+sleep 0.6
+click 563 672
+sleep 0.4
+key q
+wait '^Object Properties' 20
+sleep 0.8
+shotwin '^Object Properties' l03-tap-props
+key Escape
+sleep 0.5
+click 1100 148 3
+sleep 0.8
+click 1150 175
+sleep 0.6
+move 100 650
+shot l03-after-showall
+move 560 450
+key Escape
+# Part 3: Hide Empty Layers off
+click 1100 400 3
+sleep 0.8
+shot l03-hide-empty
+crop l03-hide-empty 218x634+1062+0 ad104k-l03-02-hide-empty
+click 1150 315
+sleep 0.8
+wheel 1100 350 4
+sleep 0.5
+# n-diffusion, diff.drawing: box on the layer at y=165 of the Layers panel: corner (0.40, 1.30), 2.2 x 0.65
+click 1100 165
+move 456 604
+key r
+click 456 604
+key Tab
+type 2.2
+key Tab
+type 0.65
+shot l03-box-typed
+key Return
+sleep 0.3
+# n+ implant, nsdm.drawing: box on the layer at y=398 of the Layers panel: corner (0.27, 1.17), 2.46 x 0.91
+click 1100 398
+move 444 617
+key r
+click 444 617
+key Tab
+type 2.46
+key Tab
+type 0.91
+key Return
+sleep 0.3
+# p-diffusion, diff.drawing: box on the layer at y=165 of the Layers panel: corner (0.40, 3.50), 2.2 x 1.0
+click 1100 165
+move 456 391
+key r
+click 456 391
+key Tab
+type 2.2
+key Tab
+type 1.0
+key Return
+sleep 0.3
+# p+ implant, psdm.drawing: box on the layer at y=382 of the Layers panel: corner (0.27, 3.37), 2.46 x 1.26
+click 1100 382
+move 444 403
+key r
+click 444 403
+key Tab
+type 2.46
+key Tab
+type 1.26
+key Return
+sleep 0.3
+crop l03-box-typed 730x610+198+135 ad104k-l03-03-box-typed
+move 100 650
+shot l03-implants
+crop l03-implants 730x610+198+135 ad104k-l03-04-implants
+# Check generated layers
+click 401 32
+sleep 0.5
+click 401 151
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-layers-part3
+key Return
+sleep 0.8
+shot l03-browser-first
+click 846 610
+sleep 0.5
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'make > /out/l03-make-part3.txt 2>&1; true'
+# Part 4: the gate, zoomed in
+wheel 553 614 -3
+sleep 0.5
+# gate, poly.drawing: box on the layer at y=415 of the Layers panel: corner (1.35, 1.10), 0.15 x 3.7
+click 1100 415
+move 545 631
+key r
+click 545 631
+key Tab
+type 0.15
+key Tab
+type 3.7
+key Return
+sleep 0.3
+move 560 450
+key f
+sleep 0.5
+# Run Magic DRC: drc(full), Flat, Whole cell (the dialog's defaults here), OK
+click 401 32
+sleep 0.5
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+shotwin '^Run Magic DRC' l03-drc-dialog
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-drc-part4
+key Return
+sleep 0.8
+click 846 610
+sleep 0.5
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'make > /out/l03-make-part4.txt 2>&1; true'
+# Part 5: the contacts
+# poly landing pad, poly.drawing: box on the layer at y=415 of the Layers panel: corner (1.20, 2.30), 0.45 x 0.45
+click 1100 415
+move 534 507
+key r
+click 534 507
+key Tab
+type 0.45
+key Tab
+type 0.45
+key Return
+sleep 0.3
+wheel 1100 350 6
+sleep 0.5
+# gate contact, licon1.drawing: box on the layer at y=382 of the Layers panel: corner (1.35, 2.44), 0.17 x 0.17
+click 1100 382
+move 549 494
+key r
+click 549 494
+key Tab
+type 0.17
+key Tab
+type 0.17
+key Return
+sleep 0.3
+# NMOS source contact: box on the layer at y=382 of the Layers panel: corner (0.55, 1.54), 0.17 x 0.17
+click 1100 382
+move 471 580
+key r
+click 471 580
+key Tab
+type 0.17
+key Tab
+type 0.17
+key Return
+sleep 0.3
+# NMOS drain contact: box on the layer at y=382 of the Layers panel: corner (2.28, 1.54), 0.17 x 0.17
+click 1100 382
+move 639 580
+key r
+click 639 580
+key Tab
+type 0.17
+key Tab
+type 0.17
+key Return
+sleep 0.3
+# PMOS source contact: box on the layer at y=382 of the Layers panel: corner (0.55, 3.90), 0.17 x 0.17
+click 1100 382
+move 471 352
+key r
+click 471 352
+key Tab
+type 0.17
+key Tab
+type 0.17
+key Return
+sleep 0.3
+# PMOS drain contact: box on the layer at y=382 of the Layers panel: corner (2.28, 3.90), 0.17 x 0.17
+click 1100 382
+move 639 352
+key r
+click 639 352
+key Tab
+type 0.17
+key Tab
+type 0.17
+key Return
+sleep 0.3
+# npc over the pad, npc.drawing: box on the layer at y=448 of the Layers panel: corner (1.20, 2.30), 0.45 x 0.45
+click 1100 448
+move 534 507
+key r
+click 534 507
+key Tab
+type 0.45
+key Tab
+type 0.45
+key Return
+sleep 0.3
+click 401 32
+sleep 0.5
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-drc-part5
+key Return
+sleep 0.8
+click 846 610
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 151
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-layers-part5
+key Return
+sleep 0.8
+# Maximise the browser (a student double-clicks its title bar), widen its panes, open F3
+sh '/rig/maximize.sh '\''^Marker Database Browser'\'''
+sleep 1
+click 20 184
+sleep 0.5
+drag 114 152 430 152
+click 41 198
+sleep 0.4
+click 150 198
+sleep 0.4
+drag 1000 500 440 500
+click 41 213
+sleep 0.4
+click 150 213
+sleep 0.4
+click 600 171
+sleep 0.8
+shot l03-layers-f3
+crop l03-layers-f3 1280x560+0+0 ad104k-l03-05-layers-f3
+click 1228 747
+sleep 0.6
+move 100 650
+shot l03-after-marker
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'make > /out/l03-make-part5.txt 2>&1; true'
+# Part 6: li
+move 560 450
+key f
+sleep 0.5
+# VGND run, li1.drawing, from the stub's corner: box on the layer at y=465 of the Layers panel: corner (0.45, 0.05), 0.37 x 1.77
+click 1100 465
+move 461 725
+key r
+click 461 725
+key Tab
+type 0.37
+key Tab
+type 1.77
+key Return
+sleep 0.3
+wheel 635 584 -3
+sleep 0.5
+# Y run: box on the layer at y=465 of the Layers panel: corner (2.15, 1.42), 0.43 x 2.77
+click 1100 465
+move 619 599
+key r
+click 619 599
+key Tab
+type 0.43
+key Tab
+type 2.77
+key Return
+sleep 0.3
+move 560 450
+key f
+sleep 0.5
+wheel 467 357 -4
+sleep 0.5
+# VPWR run: box on the layer at y=465 of the Layers panel: corner (0.45, 3.80), 0.37 x 2.15
+click 1100 465
+move 456 367
+key r
+click 456 367
+key Tab
+type 0.37
+key Tab
+type 2.15
+key Return
+sleep 0.3
+move 560 450
+key f
+sleep 0.5
+# A patch, the pad's size: box on the layer at y=465 of the Layers panel: corner (1.20, 2.30), 0.45 x 0.45
+click 1100 465
+move 534 507
+key r
+click 534 507
+key Tab
+type 0.45
+key Tab
+type 0.45
+key Return
+sleep 0.3
+# Run Magic DRC, drc(full) (the last style used), then drc(fast)
+click 401 32
+sleep 0.5
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-drc-full-part6
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+click 650 264
+sleep 0.5
+shot l03-style-list
+click 540 242
+sleep 0.4
+shotwin '^Run Magic DRC' l03-drc-dialog-fast
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-drc-fast-part6
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 151
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-layers-part6
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'make > /out/l03-make-part6.txt 2>&1; true'
+# Part 7: texts A and Y on li1.label with the Text tool; Return in the Text field
+# makes the tool take the new text before the click
+move 560 450
+key f
+sleep 0.5
+click 1100 532
+move 560 450
+key t
+sleep 0.5
+click 135 314
+key ctrl+a
+type A
+key Return
+# Hover over the A patch: the Text tool's ghost shows where the text goes
+move 556 485
+sleep 1
+shot l03-text
+crop l03-text 930x330+0+245 ad104k-l03-06-text
+click 556 485
+sleep 0.5
+click 135 314
+key ctrl+a
+type Y
+key Return
+click 647 459
+sleep 0.5
+move 100 650
+shot l03-texts-fit
+move 560 450
+key f
+sleep 0.5
+click 156 72
+# Check ports
+click 401 32
+sleep 0.5
+click 401 174
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-ports-texts
+key Return
+sleep 0.8
+click 41 198
+sleep 0.4
+click 200 198
+sleep 0.4
+click 600 171
+sleep 0.8
+shot l03-ports-p2
+crop l03-ports-p2 1280x590+0+0 ad104k-l03-07-ports-p2
+click 1228 747
+sleep 0.5
+# Pin boxes on li1.pin
+# A pin box, li1.pin, on the patch's corner: box on the layer at y=482 of the Layers panel: corner (1.20, 2.30), 0.45 x 0.45
+click 1100 482
+move 494 508
+key r
+click 494 508
+key Tab
+type 0.45
+key Tab
+type 0.45
+key Return
+sleep 0.3
+# Y pin box, across the Y run: box on the layer at y=482 of the Layers panel: corner (2.15, 2.63), 0.43 x 0.37
+click 1100 482
+move 784 408
+key r
+click 784 408
+key Tab
+type 0.43
+key Tab
+type 0.37
+key Return
+sleep 0.3
+move 560 450
+key f
+sleep 0.5
+move 100 650
+shot l03-pins
+click 401 32
+sleep 0.5
+click 401 174
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-ports-pins
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'make > /out/l03-make-part7.txt 2>&1; true'
+# Part 8: LVS with netgen, spice/my_inv_sch.spice typed in Schematic
+click 401 32
+sleep 0.5
+click 401 126
+wait '^LVS of' 30
+sleep 0.6
+type spice/my_inv_sch.spice
+key Tab
+sleep 0.6
+shotwin '^LVS of' l03-lvs-dialog
+wclick '^LVS of' 497 53
+wait 'Magic: ' 60
+sleep 0.6
+shotwin 'Magic: ' l03-msg-lvs-mismatch
+key Return
+sleep 0.8
+click 41 213
+sleep 0.4
+click 150 258
+sleep 0.4
+click 600 190
+sleep 0.8
+shot l03-lvs-device-mismatch
+crop l03-lvs-device-mismatch 1280x590+0+0 ad104k-l03-08-lvs-device-mismatch
+click 1228 747
+sleep 0.6
+shot l03-netgen-report-mismatch
+click 1044 642
+sleep 0.5
+# hvtp over the PMOS gate, zoomed in
+wheel 534 484 -3
+sleep 0.5
+# hvtp.drawing: box on the layer at y=332 of the Layers panel: corner (1.15, 3.25), 0.55 x 1.50
+click 1100 332
+move 478 538
+key r
+click 478 538
+key Tab
+type 0.55
+key Tab
+type 1.50
+key Return
+sleep 0.3
+move 560 450
+key f
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 151
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-layers-hvtp
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 126
+wait '^LVS of' 30
+sleep 0.6
+shotwin '^LVS of' l03-lvs-dialog-2
+wclick '^LVS of' 497 53
+wait 'Magic: ' 60
+sleep 0.6
+shotwin 'Magic: ' ad104k-l03-09-lvs-match
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.6
+shot l03-netgen-report-match
+click 1044 642
+sleep 0.5
+# Run Magic DRC with drc(full) again: the dialog remembers drc(fast)
+click 401 32
+sleep 0.5
+click 401 56
+wait '^Run Magic DRC' 30
+sleep 0.5
+click 650 264
+sleep 0.5
+click 540 287
+sleep 0.4
+shotwin '^Run Magic DRC' l03-drc-dialog-full
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-drc-part8
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+click 401 32
+sleep 0.5
+click 401 151
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-layers-part8
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.5
+move 100 650
+shot l03-finished
+crop l03-finished 730x610+198+135 ad104k-l03-10-finished
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 1.5
+sh 'time make > /out/l03-make-part8.txt 2>&1; true'
+# Part 9: Extract with Magic, netlist only
+click 401 32
+sleep 0.5
+click 401 103
+wait ^Extract 30
+sleep 0.5
+shotwin ^Extract l03-extract-dialog
+key Return
+wait 'Magic: ' 60
+sleep 0.5
+shotwin 'Magic: ' l03-msg-extract
+key Return
+sleep 0.8
+click 1228 747
+sleep 0.6
+shot l03-netlist-window
+click 1044 642
+sleep 0.5
+sh 'ls -a gds > /out/l03-gds-files.txt; cp gds/my_inv.magic.spice /out/l03-my_inv.magic.spice'
+# The ruler on the NMOS channel
+wheel 555 573 -3
+sleep 0.5
+move 557 632
+key k
+click 557 632
+sleep 0.4
+move 557 509
+click 557 509
+sleep 0.6
+move 100 650
+shot l03-ruler
+key shift+k
+move 560 450
+key f
+sleep 0.5
+sh 'make ref > /out/l03-make-ref.txt 2>&1; make refcheck > /out/l03-make-refcheck.txt 2>&1; cp results/inv_ref.lvs.spice /out/l03-inv_ref.lvs.spice; true'

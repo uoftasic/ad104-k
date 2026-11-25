@@ -1,21 +1,23 @@
 # Lab 03: Draw an inverter
 
 AD103's capstone was a CMOS inverter that you could simulate. In this lab you draw the same
-circuit as geometry in Magic, with the mouse and the layer palette: two transistors sharing one
-gate, clean under both of Magic's DRC rule sets (the default one and the full one you met in
-Lab 02), and checked by netgen to be the circuit you meant.
+circuit as geometry in KLayout, box by box: two transistors sharing one gate, clean under both of
+Magic's DRC rule sets (the default one and the full one you met in Lab 02), with every implant
+where Magic would put it, and checked by netgen to be the circuit you meant.
 
 Package: [`labs/lab-03-draw-an-inverter/`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-03-draw-an-inverter)
 
 ## Before you start
 
-- Finish [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md). This lab uses the two ways
-  of drawing an exact shape that Lab 02 taught, the **click recipe** and the **typed size**
-  ([Drawing in Magic](../guide/drawing-in-magic.md#exact-small-shapes) sums them up), and
-  doesn't explain them again.
+- Finish [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md). This lab uses the KLayout
+  actions Labs 01 and 02 showed you and doesn't explain them again: the Layers panel and its
+  Show Only Selected, the ruler (`K`), Object Properties (`Q`), `File → Save`, and the Magic
+  menu's `Run Magic DRC...`, `LVS with netgen...` and `Extract with Magic...`. What's new here
+  gets a picture: Hide Empty Layers, the Box tool with a typed size, `Check generated layers`,
+  the Text tool and `Check ports`.
 - Read [Stick diagrams](../guide/stick-diagrams.md), [Extraction](../guide/extraction-is-reverse-engineering.md)
   and [Layout versus schematic (LVS)](../guide/lvs-asks-a-different-question.md). You'll use
-  [Drawing in Magic](../guide/drawing-in-magic.md) constantly.
+  [Drawing in KLayout](../guide/drawing-in-klayout.md) constantly.
 - Have paper and a pen for Part 1.
 
 **Time:** about 3.5 hours, an estimate. Each `make` takes about a second.
@@ -32,8 +34,28 @@ the shapes are packed rather than on $L$, and the frame you draw in is 3.00 × 6
 achieve: a size, the rules they must meet, and where they sit relative to shapes already on the
 screen. Because you choose the corners, your cell won't match anyone else's exactly, so the
 checks on this page show verdicts, device lines and rule names rather than error counts. The
-package also has a reference cell, `solutions/inv_ref.mag`, drawn to the same tables. Part 4's
+package also has a reference cell, `solutions/inv_ref.gds`, drawn to the same tables. Part 4's
 table quotes one of its numbers for comparison, Part 9 prints its netlist, and Lab 05 measures it.
+
+**Every layer is yours.** Magic, which `make` and the Magic menu run on your file, works out the
+implants, the contact cuts and the li round each contact when it writes a layout as GDS. KLayout
+draws only the shapes you draw, on the layer you pick, so you draw every mask layer yourself,
+each as a box on its own layer:
+
+| Layer in the Layers panel | What it is | Part |
+|---|---|---|
+| `diff.drawing - 65/20` | diffusion, for both transistors | 3 |
+| `nsdm.drawing - 93/44`, `psdm.drawing - 94/20` | the n+ and p+ implants that make a diffusion n-type or p-type | 3 |
+| `poly.drawing - 66/20` | the gate, and the gate contact's landing pad | 4, 5 |
+| `licon1.drawing - 66/44` | contact cuts, from diffusion or poly up to li | 5 |
+| `npc.drawing - 95/20` | the nitride cut every poly contact needs | 5 |
+| `li1.drawing - 67/20` | local interconnect, the wiring | 6 |
+| `li1.label - 67/5`, `li1.pin - 67/16` | a text that names a net, and the box under it that makes it a port | 7 |
+| `hvtp.drawing - 78/44` | the implant that makes the PMOS the high-Vt flavour | 8 |
+
+The frame already has the n-well, the two taps with their implants, contacts and li, and the two
+metal1 rails. The names are KLayout's for the sky130 layers; the number after each is the GDS
+layer and datatype.
 
 ## Part 1: Sketch it on paper
 
@@ -64,57 +86,46 @@ What does the frame already give you, and what is missing?
    make scaffold
    ```
 
-   `make scaffold` **throws away whatever is in `mag/my_inv.mag`** and starts again from the
-   frame, so use it now, and after this only when you want to start over.
+   `make scaffold` **throws away whatever is in `gds/my_inv.gds`** and starts again from the
+   frame, so use it now, and after this only when you want to start over. Magic draws the frame
+   and writes it as GDS, the format KLayout opens.
 
-2. Open the cell in Magic from the folder that holds it, then come back to the lab folder:
+2. Open the cell in KLayout from the lab folder:
 
    ```bash
-   cd mag
-   magic -d X11 my_inv &
-   cd ..
+   klayout -e -n sky130A gds/my_inv.gds &
    ```
 
-   Magic stays in `mag/`, the folder you started it in, after the terminal leaves it, so the
-   files it writes later in this lab (the extraction) land next to `my_inv.mag`. Your terminal is
-   back in the lab folder, which is where `make` runs.
+   Wait until the file name shows in the window title. Answer Yes if the `Tip` dialog asks about
+   the cell hierarchy, then double-click the title bar to maximise the window.
 
-   ![The frame you start from](../assets/img/ad104-magic-frame.png)
+3. The Layers panel cuts its names short. Drag the splitter between the drawing and the Layers
+   panel to the left until you can read `nwell.drawing - 64/20 - 64/20`.
 
-   *The frame has everything except the transistors. The n-well is the grey hatch across the top
-   half, and the p-well is the orange hatch below it. The green strip is the n-well tap and
-   the brown one is the substrate tap, each with a contact and a pale blue li strip that joins it
-   to a purple metal1 rail and ends a little past the tap, towards the middle of the cell. Those
-   two strips are the li stubs that Parts 5 and 6 build on. The middle of the cell is left for
-   you to draw.*
+   ![The frame in KLayout, with the Layers panel widened. The bold rows are the layers the frame has shapes on.](../assets/img/ad104k-l03-01-frame.png){fig-alt="KLayout maximised on my_inv.gds: the n-well's green outline across the top half, a tap with its contact and li stub near the top and the bottom, a blue metal1 rail at the top labelled VPWR and one at the bottom labelled VGND, and the Layers panel on the right listing nwell, tap, psdm, nsdm, licon1, li1, mcon and met1 rows in bold."}
 
    The frame already contains:
 
-   - the n-well (y = 3.00 to 6.00) and the p-well below it
-   - the two metal1 supply rails, with `VGND` and `VPWR` already labelled
-   - both **well taps**, contacted, with li up to the rails through `mcon`
+   - the n-well (y = 3.00 to 6.00); below it is the p-type substrate, where the frame draws no
+     layer
+   - the two metal1 supply rails, each with its text (`VGND`, `VPWR`) and a pin box under it
+   - both **well taps**, each with its implant, its contact and li up to the rail through `mcon`
 
    Compare that with your sketch. The taps you marked are already drawn and contacted, so this
    cell can't have the fault you fixed in Lab 02's `drc_05`, an n-well tap with no contact, and
    what's missing is the middle of the cell.
 
-3. Put a grid on the drawing: `Window → Set grid 0.05um`. The dots are 0.05 µm apart. Leave
-   `Snap-to-grid` alone: clicks still land on 0.01 µm steps, which is what you want.
-
-   ![The frame with the 0.05 µm grid on. The readout at the right of the title bar shows where the pointer is, in microns.](../assets/img/ad104-l03-01-grid.png){fig-alt="Magic's layout window showing the frame under a dense dot grid: the n-well hatch across the top half, the substrate below, a tap with its contact and li stub near the top and the bottom, and the layer palette down the right side."}
-
-4. Read the frame's numbers off the screen; they are the anchors for the next parts. Move the
-   pointer onto the n-well's bottom edge, where its hatch meets the p-well's. The
-   readout at the right of the title bar starts with the pointer's x and y in microns, and on
-   that edge the y reads `+3`. Then zoom in on the p-tap, set the box on its corners with the
-   click recipe, and press `b` with the pointer over the drawing. tkcon prints:
+4. Read the frame's numbers off the screen; they are the anchors for the next parts. Right-click
+   `tap.drawing - 65/44` in the Layers panel and choose Show Only Selected, click the lower tap
+   (the p-tap) to select it, and press `Q`. Box Properties gives its corners:
 
    ```
-   microns:   2.200 x 0.500   ( 0.400,  0.350), ( 2.600,  0.850)  1.100
+   Lower left (x/y)   x = 0.40000   y = 0.35000
+   Upper right (x/y)  x = 2.60000   y = 0.85000
    ```
 
-   That's the tap's width and height, then its lower-left and upper-right corners. Measure the
-   n-tap at the top of the cell the same way: Part 3 needs its bottom edge.
+   Read the n-tap at the top of the cell the same way: Part 3 needs its bottom edge. Then close
+   the dialog with Cancel, and right-click in the Layers panel and choose Show All.
 
 5. Run the checker in the terminal:
 
@@ -123,7 +134,7 @@ What does the frame already give you, and what is missing?
    ```
 
    ```
-     WHAT MAGIC FOUND IN my_inv.mag
+     WHAT MAGIC FOUND IN gds/my_inv.gds
 
          transistors            0   (0 n, 0 p)
 
@@ -134,52 +145,86 @@ What does the frame already give you, and what is missing?
 
          LVS                    Top level cell failed pin matching.
 
+         layers check           F1 0, F2 0, F3 0, F4 0
+
    FAIL  No transistors at all. A transistor is the place where a poly stripe
          crosses a diffusion. If Magic sees no crossing, either the poly does
          not overlap the diffusion, or one of them is not the layer you think
-         it is - check the layer name in the title bar as you paint.
+         it is - check the layer name in the Layers panel before you draw:
+         diff.drawing - 65/20 and poly.drawing - 66/20.
          ...
    ```
 
-   The checker reports every failure in this lab like that, in words, naming the layer or the
-   rule involved. Fix one thing at a time, and run `make` again after each fix.
+   `make` reads `gds/my_inv.gds` with Magic and runs Magic's DRC, Magic's extraction and netgen,
+   as the Magic menu does, and then the `layers check`, which is the menu's
+   `Check generated layers` (Part 3). It reports every failure in this lab like that, in words,
+   naming the layer or the rule involved. Fix one thing at a time, and run `make` again after
+   each fix.
 
 **You should see** `FAIL` with "No transistors at all".
 
-## Part 3: Draw the two diffusions
+## Part 3: Draw the two diffusions and their implants
 
-How big is each diffusion, and is a diffusion on its own a transistor?
+How big is each diffusion, what makes one n-type and the other p-type, and is a diffusion on its
+own a transistor?
 
-The two diffusions have to meet these targets. The rule values come from the
-[DRC error decoder](../reference/drc-error-decoder.md); each one was checked by drawing a shape
-that breaks it and reading the rule Magic names.
+The shapes have to meet these targets. The rule values come from the
+[DRC error decoder](../reference/drc-error-decoder.md).
 
-| Shape (palette name) | Must be | Rules it must meet |
+| Shape (layer) | Must be | Rules it must meet |
 |---|---|---|
-| n-diffusion (`ndiffusion`) | 0.65 µm tall, because the height is W. Wide enough for a contact, the gate and a second contact: about 2.2 µm | at least 0.27 µm from the p-tap (`diff/tap.3`); at least 0.34 µm below the n-well (`diff/tap.9`) |
-| p-diffusion (`pdiffusion`) | 1.00 µm tall, the same width, inside the n-well | the n-well past it by at least 0.18 µm (`diff/tap.8`); at least 0.27 µm from the n-tap (`diff/tap.3`) |
+| n-diffusion (`diff.drawing`) | 0.65 µm tall, because the height is W. Wide enough for a contact, the gate and a second contact: about 2.2 µm | at least 0.27 µm from the p-tap (`diff/tap.3`); at least 0.34 µm below the n-well (`diff/tap.9`) |
+| p-diffusion (`diff.drawing`) | 1.00 µm tall, the same width, inside the n-well | the n-well past it by at least 0.18 µm (`diff/tap.8`); at least 0.27 µm from the n-tap (`diff/tap.3`) |
+| n+ implant (`nsdm.drawing`) | one box over the n-diffusion | past the n-diffusion by at least 0.125 µm on every side (`n/psdm.5a`) |
+| p+ implant (`psdm.drawing`) | one box over the p-diffusion | past the p-diffusion by at least 0.125 µm on every side (`n/psdm.5a`) |
 
-Line both diffusions up with the taps' left and right edges, and put every corner on a grid dot.
-You'll click on these corners again in Parts 8 and 9, and a corner on a dot is easy to hit.
+Line both diffusions up with the taps' left and right edges. Clicks snap to a 0.01 µm grid, so
+an implant can't stop exactly 0.125 µm out; 0.13 µm meets the rule.
 
-1. Zoom on the lower half of the cell: set a rough box around it and press `ctrl+z`.
-2. Left-click the n-diffusion's lower-left corner and right-click its upper-right corner. The
-   title bar shows the box as you set it; press `b` and check that the `microns:` line in tkcon
-   gives a height of `0.650`.
+1. Most of these layers have no shapes yet, and the Layers panel hides empty layers. Right-click
+   in the Layers panel and untick `Hide Empty Layers`. The panel now lists every sky130 layer;
+   scroll it with the mouse wheel to find a layer.
 
-   ![The box set on the n-diffusion's corners, before painting. The title bar reads the box's corners in microns.](../assets/img/ad104-l03-02-box-readout.png){fig-alt="Magic zoomed in on the lower half of the frame, with a white rectangle outlining where the n-diffusion will go above the p-tap, and the title bar reading box, then the lower-left and upper-right corners in microns."}
+   ![The Layers panel's right-click menu. Untick Hide Empty Layers to list the layers that have no shapes yet.](../assets/img/ad104k-l03-02-hide-empty.png){fig-alt="The context menu of KLayout's Layers panel, with entries from Select All to Paste, and Hide Empty Layers ticked half way down."}
 
-3. Hover over `ndiffusion` in the palette until the title bar names it, then middle-click it.
+2. Draw the n-diffusion with the Box tool and a typed size. Click `diff.drawing - 65/20` in the
+   Layers panel. Move the pointer over the drawing and press `R` (the Box tool). Click where the
+   n-diffusion's lower-left corner goes; the status bar's `xy` readout shows where the click
+   landed. Press Tab: a `w:` field opens at the top left of the drawing. Type the width, press
+   Tab, type the height in the `h:` field, and press Return. The box grows right and up from the
+   corner you clicked.
 
-   ![The n-diffusion painted into the box. The DRC button still reads 0, and the title bar names the layer under the pointer.](../assets/img/ad104-l03-03-ndiff-painted.png){fig-alt="The same view with the white box now filled in solid green, the n-diffusion, and the title bar showing DRC=0 and the word ndiffusion."}
+   ![The Box tool after the corner click, with the width and height typed and Return not yet pressed.](../assets/img/ad104k-l03-03-box-typed.png){fig-alt="The top-left corner of KLayout's drawing, with a w: field reading 2.2 and an h: field reading 0.65, and the crosshair on the corner where the n-diffusion starts, above the p-tap."}
 
-4. Draw the p-diffusion the same way: zoom on the upper half, set the box on its corners, check
-   it with `b`, and middle-click `pdiffusion`.
-5. Save: `File → Save...`, then `write` in the dialog that opens. `make` reads
-   `mag/my_inv.mag` from disk. Painting in Magic changes only what's on your screen, and the file
-   stays as it was until you save. Until then, every `make` reports on the last version you
-   saved, and neither Magic nor `make` warns you that this is why the output hasn't changed. From
-   here on, **save before every `make`**.
+   KLayout snaps a click that lands a few pixels from an existing edge onto that edge. That is
+   what you want when the corner is meant to sit on the edge, and it moves the corner when it
+   isn't: a gate corner meant for 0.07 µm below the n+ implant's edge lands on that edge
+   instead. Zoom in with the mouse wheel before you click a corner near another shape, and read
+   `xy` before you press Tab. If a box comes out wrong, press `U` to undo it, or select it and
+   fix its corners with `Q`.
+
+3. Draw the p-diffusion the same way, then the two implant boxes on `nsdm.drawing - 93/44` and
+   `psdm.drawing - 94/20`.
+
+   ![The two diffusions in green, the n+ implant's red outline round the lower one and the p+ implant's purple outline round the upper one.](../assets/img/ad104k-l03-04-implants.png){fig-alt="The whole cell: a green n-diffusion above the p-tap inside a dotted red nsdm outline, and a green p-diffusion inside the n-well inside a purple psdm outline, both lined up with the taps."}
+
+4. Check the implants: Magic → `Check generated layers`. It compares your implants with the ones
+   Magic would draw for the same diffusions and transistors. Magic's DRC doesn't check implants
+   (Part 4 says more), so this is the check for them. A message box gives the result:
+
+   ```
+   No generated-layer findings in my_inv.
+   ```
+
+   Press OK. The Marker Database Browser opens with the check's report, empty here, and stays in
+   front of the main window; close it with its Close button before you go back to the drawing.
+   An implant that stops short is reported as an `F1` item that gives the box Magic would draw;
+   Part 8 shows one.
+
+5. Save: `File → Save`. KLayout writes `gds/my_inv.gds` at once, with no dialog, and the `[+]`
+   in the window title goes. `make` reads the file, not the screen, and every `make` reports on
+   the last version you saved, without saying so. From here on, **save before every `make`**.
+   Don't press Ctrl+S: in this image it runs a library-manager plugin and doesn't save.
 6. Before you run `make`, predict how many transistors it will find.
 
    <details>
@@ -192,32 +237,45 @@ You'll click on these corners again in Parts 8 and 9, and a corner on a dot is e
 
 7. Run `make` in the terminal.
 
-**You should see** still `transistors 0`, and the same `FAIL` as in Part 2:
+**You should see** still `transistors 0`, the same `FAIL` as in Part 2, and no layers finding:
 
 ```
       transistors            0   (0 n, 0 p)
+      ...
+      layers check           F1 0, F2 0, F3 0, F4 0
 ```
 
 ## Part 4: Draw the gate
 
 Where does the stripe go, and what sets W and L?
 
-| Shape (palette name) | Must be | Rules it must meet |
+| Shape (layer) | Must be | Rules it must meet |
 |---|---|---|
-| gate stripe (`polysilicon`) | 0.15 µm wide, because the width is L. One vertical stripe crossing both diffusions, with room on each side of it for a contact | past the edge of each diffusion by at least 0.13 µm (`poly.8`; the reference cell uses 0.25) |
+| gate stripe (`poly.drawing - 66/20`) | 0.15 µm wide, because the width is L. One vertical stripe crossing both diffusions, with room on each side of it for a contact | past the edge of each diffusion by at least 0.13 µm (`poly.8`; the reference cell uses 0.25) |
 
 A gate that stops inside the diffusion leaves a leakage path round its end, which is what
 `poly.8` guards against.
 
-1. `polysilicon` is below the visible part of the palette. Scroll the palette with the mouse
-   wheel until you see it.
-2. Zoom in far enough to click a 0.15 µm width, set the box on the stripe's corners, check it
-   with `b`, and middle-click `polysilicon`.
+1. Draw the stripe on `poly.drawing - 66/20` with the Box tool and a typed size. Its corner sits
+   near the n+ implant's edge, so zoom in first.
+2. Check it with Magic's DRC: Magic → `Run Magic DRC...`, with Style `drc(full)`, Mode
+   `Flat: Magic's verdict on the flattened mask` and Area `Whole cell`, then OK. The message
+   starts `No DRC errors in my_inv.` Close the browser.
 
-   ![The poly stripe crossing both diffusions, with the whole cell in view (press v).](../assets/img/ad104-l03-04-poly.png){fig-alt="The whole cell: a thin red vertical stripe runs from below the green n-diffusion near the bottom to above the tan p-diffusion in the n-well, with the box still outlining the stripe in white."}
+   Magic's DRC checks your shapes against Magic's rules. It doesn't check how far an implant or
+   `npc` reaches, and a PMOS with no `hvtp` is a legal device to it. The other entries of the
+   Magic menu cover those:
 
-3. Check it in Magic: `Drc → DRC update`. The DRC button reads `DRC=0`.
-4. Save (`File → Save...`, then `write`), and run `make`.
+   | Mistake | Reported by |
+   |---|---|
+   | spacing, width and enclosure of diffusion, poly, contacts and li | `Run Magic DRC...` |
+   | an implant, `npc` or `hvtp` that stops short; a gate Magic reads as the other type | `Check generated layers` |
+   | a text with no pin box under it | `Check ports` |
+   | the wrong device or a missing port | `LVS with netgen...` |
+
+   `make` runs all of them except `Check ports`, whose mistake LVS catches.
+
+3. Save (`File → Save`), and run `make`.
 
 **You should see** two transistors with the right W and L, and DRC still at zero under both rule
 sets:
@@ -240,17 +298,18 @@ that for now; you'll fix it in Part 8.
 
 ## Part 5: Add the contacts
 
-What do the contacts need around them?
+What do the contacts need round them?
 
 The frame's two li stubs, one down from the n-tap and one up from the p-tap, are on the left, so
 put the two **source** contacts on the left of the gate, in line with the stubs, and the two
 **drain** contacts on the right.
 
-| Shape (palette name) | Must be | Rules it must meet |
+| Shape (layer) | Must be | Rules it must meet |
 |---|---|---|
-| four diffusion contacts (`ndcontact` in the n-diffusion, `pdcontact` in the p-diffusion) | 0.17 × 0.17 µm each (`licon.1`), one on each side of the gate | the diffusion past the contact by at least 0.06 µm on both sides along one axis (`licon.5c`), and by at least 0.04 µm all round (`licon.5a`); at least 0.055 µm from the gate (`licon.11`), which on the 0.01 µm clicks means 0.06 |
-| a poly landing pad (`polysilicon`) | joined to the stripe, in the gap between the two diffusions | poly round the gate contact by at least 0.05 µm on every side (`licon.8`) and 0.08 µm on both sides along one axis (`licon.8a`), so at least 0.27 × 0.33 µm |
-| the gate contact (`pcontact`) | 0.17 × 0.17 µm, inside the pad | at least 0.19 µm from both diffusions (`licon.14`) |
+| four diffusion contacts (`licon1.drawing - 66/44`) | 0.17 × 0.17 µm each (`licon.1`), one on each side of the gate in each diffusion | the diffusion past the contact by at least 0.06 µm on both sides along one axis (`licon.5c`), and by at least 0.04 µm all round (`licon.5a`); at least 0.055 µm from the gate (`licon.11`), which on the 0.01 µm grid means 0.06 |
+| a poly landing pad (`poly.drawing - 66/20`) | joined to the stripe, in the gap between the two diffusions | poly round the gate contact by at least 0.05 µm on every side (`licon.8`) and 0.08 µm on both sides along one axis (`licon.8a`), so at least 0.27 × 0.33 µm |
+| the gate contact (`licon1.drawing - 66/44`) | 0.17 × 0.17 µm, inside the pad | at least 0.19 µm from both diffusions (`licon.14`) |
+| the nitride cut (`npc.drawing - 95/20`) | one box over the gate contact | past the gate contact by at least 0.10 µm on every side (`licon.15`). A box the size of the pad does it when the contact sits at least 0.10 µm inside the pad's edges |
 
 The gate needs a contact too, but it can't sit on the 0.15 µm stripe. `licon.8` asks for
 0.05 µm of poly all round a 0.17 µm cut, and that takes a stripe 0.27 µm wide. That is why the
@@ -261,61 +320,54 @@ gate contact, and the two have to stay at least 0.17 µm apart (`li.3`), so keep
 well to the right of the gate rather than at the 0.06 µm minimum. The reference cell's are about
 0.8 µm from it.
 
-1. Use the typed size for the first contact. Zoom in on the NMOS, left-click the contact's
-   lower-left corner, click in tkcon and type:
+1. Draw the four diffusion contacts on `licon1.drawing - 66/44`, each with the Box tool, a click
+   on its lower-left corner, and the typed size 0.17 by 0.17.
+2. Draw the pad on `poly.drawing - 66/20`, then the gate contact inside it on
+   `licon1.drawing - 66/44`, then the `npc.drawing - 95/20` box. Snapping helps here: a
+   corner clicked near the pad's corner lands on it.
+3. Run Magic → `Run Magic DRC...` (`drc(full)`, Flat). The message starts
+   `No DRC errors in my_inv.` Close the browser.
+4. Run Magic → `Check generated layers`. This time the message reads:
 
-   ```tcl
-   box size 0.17um 0.17um
+   ```
+   In my_inv: 5 shapes or cuts that Magic drops (licon1.drawing).
    ```
 
-   Then click the layout window's title bar, press `b` with the pointer over the drawing, and
-   check for `0.170 x 0.170`. Middle-click `ndcontact`.
+   Press OK. The browser is small at first and cuts its category names short: double-click its
+   title bar to maximise it, and drag the line between the Directory and Markers panes to the
+   left. Under By Category, open `F3 shape Magic drops`, click `licon1.drawing`, and click one of
+   the markers. The view zooms to that cut, and the Info pane gives the finding.
 
-   ![The box sized by `box size 0.17um 0.17um`, with `b`'s readout below it in tkcon, before the contact is painted.](../assets/img/ad104-l03-05-contact-b.png){fig-alt="Magic zoomed on the NMOS with a small white square on the green n-diffusion left of the red stripe, and tkcon below showing the typed box size command and the microns line 0.170 x 0.170."}
+   ![The maximised browser with F3 shape Magic drops open. The Info pane gives the finding for one cut: Magic drops it because there is no li at it.](../assets/img/ad104k-l03-05-layers-f3.png){fig-alt="KLayout's Marker Database Browser maximised: By Category open with F3 shape Magic drops and licon1.drawing selected, five markers listed, and the Info pane reading box, then Magic drops this licon1.drawing cut at, its corners, there is no li at it, A licon becomes a contact only where li (67/20) is drawn over it, and the tech-file lines."}
 
-2. The other three diffusion contacts are quicker: a left click moves the box to a new
-   lower-left corner and keeps its size, so left-click each corner, check with `b`, and
-   middle-click `ndcontact` or `pdcontact`.
-3. Draw the pad with the click recipe and middle-click `polysilicon`. Then the gate contact:
-   left-click its lower-left corner inside the pad. The box is the pad's size now, so type
-   `box size 0.17um 0.17um` again, click the title bar, check with `b` and middle-click
-   `pcontact`.
-4. Predict whether DRC goes up or stays at zero.
-5. Check it in Magic: `Drc → DRC update`, then press `=` to jump to the first error, then
-   `Drc → DRC report` to name the rules broken there.
+   Why does Magic drop a correctly sized contact cut?
 
-   ![After `=`, Magic shows the first error it found with the area round it, here white hatching round a PMOS contact, and tkcon names the rule.](../assets/img/ad104-l03-06-li5-report.png){fig-alt="Magic zoomed on the p-diffusion with white dotted error hatching round one contact, the DRC button reading a count, and tkcon below listing li.6 and li.5 messages."}
+   <details>
+   <summary>Answer</summary>
 
-6. Save (`File → Save...`, then `write`), and run `make`.
+   Magic reads a `licon1` cut as a contact only where li is drawn over it, because a contact
+   joins the diffusion or poly below to the li above, and with no li there is nothing for it to
+   join. Part 6's li runs cover the cuts, and the five findings go.
 
-**You should see** DRC above zero under both rule sets, with these entries under `rules broken`:
+   </details>
+
+5. Save (`File → Save`), and run `make`.
+
+**You should see** DRC still 0 under both rule sets, and the layers check reporting the five cuts
+as `F3`:
 
 ```
-      rules broken:
-        Local interconnect overlap of poly contact < 0.08um in one direction (li.5)
-        Local interconnect overlap of diffusion contact < 0.08um in one direction (li.5)
-        Local interconnect minimum area < 0.0561um^2 (li.6)
+      layers check           F1 0, F2 0, F3 5, F4 0
 ```
 
-Your count depends on your shapes, so it may differ from anyone else's. Why did five correctly sized
-contacts break two li rules?
-
-<details>
-<summary>Answer</summary>
-
-Each contact came with its own patch of li exactly the size of the cut, but li has to overhang a
-contact (`li.5`). That 0.17 µm square of li is also smaller than li's minimum area of
-0.0561 µm² (`li.6`).
-
-</details>
-
-In Part 6 you fix them all at once.
+`make` fails on them, which is expected here: the FAIL lines further down quote each finding.
+The first FAIL line is still the `pfet_01v8` complaint from Part 4.
 
 ## Part 6: Wire it in li
 
 Which contacts join which, and how wide does the li have to be?
 
-| Run (palette `locali`) | Joins |
+| Run (`li1.drawing - 67/20`) | Joins |
 |---|---|
 | VGND | the p-tap's li stub to the NMOS source contact |
 | Y | the NMOS drain contact to the PMOS drain contact, on the right of the gate |
@@ -326,102 +378,105 @@ Every run has to cover its contacts with at least 0.08 µm to spare on both side
 (`li.5`), be at least 0.17 µm wide (`li.1`) and stay at least 0.17 µm from the other runs
 (`li.3`). The frame's li stubs are 0.37 µm wide, which leaves 0.10 µm on each side of a contact;
 making your runs that wide, and lining the VGND and VPWR runs up with the stubs, is the simplest
-way to meet `li.5`. The A patch has to reach li's minimum area too (`li.6`).
+way to meet `li.5`. The A patch has to reach li's minimum area too, 0.0561 µm² (`li.6`); a patch
+the size of the poly pad does.
 
-1. For each run, set the box with the click recipe and middle-click `locali`.
+1. Draw each run on `li1.drawing - 67/20` with the Box tool and a typed size. Start the VGND run
+   on the corner of the p-tap's stub. Zoom in for the VPWR run: its corner sits 0.05 µm from the
+   p-diffusion's left edge, close enough for snapping to move it.
+2. Run Magic → `Run Magic DRC...` with Style `drc(full)`, Flat. If the message lists rules, open
+   each one in the browser, read the rule, fix it, and run DRC again, until the message starts
+   `No DRC errors in my_inv.` This is the first DRC that can report `licon.11`, a contact too
+   close to the gate, because Magic reads a cut as a contact only once li covers it.
+3. Run it once more with Style `drc(fast)`, the default rule set `make` checks first: it says the
+   same. The dialog remembers the style you chose last, so set it back to `drc(full)` the next
+   time.
+4. Run Magic → `Check generated layers`. The five `F3` findings have gone:
+   `No generated-layer findings in my_inv.`
+5. Save (`File → Save`), and run `make`.
 
-   ![The four li runs in place: VGND and VPWR down the left from the taps' stubs, Y up the right between the drains, and the A patch on the gate contact. DRC=0.](../assets/img/ad104-l03-07-li-wired.png){fig-alt="The whole cell with light-blue li: a run from the bottom tap up to the NMOS's left contact, a run from the PMOS's left contact up to the top tap, a run on the right joining the two right-hand contacts, and a small square patch on the gate contact between the diffusions. The DRC button reads DRC=0."}
-
-2. `Drc → DRC update`. If the button shows a count, find and name each error with `=` and
-   `Drc → DRC report`, and fix it. When the default rule set is clean, check the full one:
-   `Drc → DRC Complete`, then `Drc → DRC update`. Then switch back with `Drc → DRC Fast`.
-3. Save (`File → Save...`, then `write`), and run `make`.
-
-**You should see** DRC back to 0 under both rule sets, and LVS reporting
-`Top level cell failed pin matching.`, because the circuit is there but `A` and `Y` don't have
-names yet.
+**You should see** DRC 0 under both rule sets, the layers check at `F1 0, F2 0, F3 0, F4 0`, and
+LVS reporting `Top level cell failed pin matching.`, because the circuit is there but `A` and `Y`
+don't have names yet.
 
 ## Part 7: Name the pins
 
 How does netgen know which shape is `A` and which is `Y`?
 
-1. Set the box over the A patch, then open `Edit → Text ...`. In the `texthelper` window that
-   opens:
-   - `Text string:` `A`
-   - `Size (um):` `0.1`. The default of 1 µm draws a letter that covers a third of the cell.
-   - `Attach to layer:` untick `default`, and type `locali` in the field that appears.
-   - `Port:` tick `enable`. The number next to it is the port's number.
+In GDS a text names a net, and a pin box under the text makes the net a port. You draw both, on
+the li layer's label and pin purposes.
 
-   Click `Okay`.
+1. Click `li1.label - 67/5` in the Layers panel, move the pointer over the drawing and press `T`
+   (the Text tool). In the Tool Options panel on the left, the Text tab has a `Text` field: type
+   `A` in it and press Return. Move the pointer over the A patch: the text, in a small frame,
+   follows the pointer. Click to place it. KLayout draws a text the same small size at every
+   zoom, so look closely to find it after the click.
 
-   ![The `texthelper` window filled in for A: Size 0.1, `default` unticked with `locali` in the layer field, and Port `enable` ticked with port number 3. The box sits on the A patch.](../assets/img/ad104-l03-08-text-dialog.png){fig-alt="Magic zoomed on the gate's poly pad with the li patch and a white box on it, and beside it the texthelper window headed New label, with Text string A, Size 0.1, Attach to layer with default unticked and locali typed in a field, and Port enable ticked with the number 3."}
+   ![The Text tool, with A in the Text field of Tool Options and the text in its frame under the pointer, over the A patch.](../assets/img/ad104k-l03-06-text.png){fig-alt="The left part of KLayout: the Tool Options panel's Text tab with Text A, Alignment Left and an empty Text size, and beside it the cell's middle with the poly pad's li patch, a small yellow frame holding the letter A at the crosshair on the patch."}
 
-   Typing the layer keeps the label on the li. With `default` ticked, Magic attaches the label
-   to a layer that covers the whole box. In the middle of the A patch the gate contact is a
-   layer of its own, `pcontact`, so a box that touches the contact isn't all `locali`, and the
-   layer that covers all of it can be the well underneath, which is a supply net. If your gate
-   contact sits below the n-well's edge, as the reference cell's does, that is the p-well: the
-   console prints `Moving label "A" from space to pwell`, the VGND net takes the name A, and
-   `make` lists no VGND port and reports `mismatched pins: A <-> VGND`.
+2. Do the same for `Y`, with a click on the Y run.
+3. Run Magic → `Check ports`. It checks each text and pin box the way Magic reads them:
 
-2. Do the same for `Y`, with the box on the Y run. The window remembers the size, `locali`
-   and the ticked `enable`, and moves the port number on to 4, so this time you only change
-   `Text string:`.
-3. Don't use the `l` key for labels: it puts `label ` on the console line but leaves the keyboard
-   in the layout window, where the letters you type next run Magic's one-key commands.
-4. Save (`File → Save...`, then `write`), and run `make`.
+   ```
+   In my_inv: 2 texts that name nets in Magic but make no pins (A, Y).
+   ```
+
+   In the browser, open the `P2` category and click a marker. The finding says what to draw:
+
+   ![The browser on the P2 finding for A: the text names a net in Magic but makes no port, and the form both accept is a text on 67/5 over a box on 67/16.](../assets/img/ad104k-l03-07-ports-p2.png){fig-alt="The maximised Marker Database Browser with P2 text names a net in Magic but makes no port selected, two markers, and the Info pane reading text A at its position on 67/5 (li1.label) names a net in Magic but makes no port, so netgen fails pin matching. The form both accept is a text on 67/5 over a box on 67/16."}
+
+   What is the difference between naming a net and making a port?
+
+   <details>
+   <summary>Answer</summary>
+
+   A text names the net it sits on, so the extracted netlist calls that net `A`. A port is a
+   connection the cell offers to whatever uses it, and only ports appear on the cell's
+   `.subckt` line, which is the list netgen matches against the schematic's pins. Magic makes a
+   port where a text sits over a pin box on the same layer's pin purpose, so a text alone gives a
+   named net that netgen can't match to the schematic's pin `A`.
+
+   </details>
+
+4. Draw a pin box under each text, on `li1.pin - 67/16`, inside the li it names. For A, click
+   the lower-left corner of the A patch (snap puts the click on the corner) and type the patch's
+   own size. For Y, a box across the width of the Y run, over the `Y` text, does it.
+5. Run Magic → `Check ports` again: `No port findings in my_inv.`
+6. Save (`File → Save`), and run `make`.
 
 **You should see** four ports, `VGND VPWR A Y`, and two transistors. LVS still says
-`Netlists do not match`; Part 8 finds out why.
+`Netlists do not match.`; Part 8 finds out why.
 
 ## Part 8: Run LVS yourself and fix the PMOS flavour
 
 Why does LVS still fail when DRC is clean and every pin has a name?
 
-1. Extract the cell. Magic has no menu for this, so type the three commands in tkcon:
-
-   ```tcl
-   extract all
-   ext2spice lvs
-   ext2spice
-   ```
-
-   `extract all` writes `my_inv.ext` next to your cell, and `ext2spice lvs` followed by
-   `ext2spice` turns it into the SPICE netlist `my_inv.spice`, with the `.subckt` line netgen
-   needs.
-
-   ![tkcon after the three commands: `Extracting my_inv into my_inv.ext:` and `exttospice finished.`](../assets/img/ad104-l03-09-extract-console.png){fig-alt="The tkcon console showing extract all, then Extracting my_inv into my_inv.ext and Processing my_inv, then ext2spice lvs, then ext2spice and exttospice finished."}
-
-2. In the terminal, go into `mag/` and run netgen's `lvs` on your netlist against the schematic:
-
-   ```bash
-   cd mag
-   netgen -batch lvs "my_inv.spice my_inv" "../spice/my_inv_sch.spice my_inv" $PDK_ROOT/sky130A/libs.tech/netgen/sky130A_setup.tcl
-   ```
-
-   The first argument is your extracted netlist and the subcircuit in it to compare, the second
-   is the schematic from the package's `spice/` folder and the subcircuit in it, and the third is
-   the SKY130 setup file that tells netgen which devices and parameters to compare. As in
-   Lab 01, Part 7, `$PDK_ROOT` is the folder that holds the PDK. netgen writes its full report
-   to `comp.out`, and what it prints in the terminal ends with:
+1. Run Magic → `LVS with netgen...`. In the dialog, type `spice/my_inv_sch.spice` in Schematic
+   and press Tab (or pick the file with Browse...); Subcircuit fills in with `my_inv`. Click OK.
+   The message reads:
 
    ```
-   Final result:
-   Netlists do not match.
+   my_inv does not match my_inv in my_inv_sch.spice. The report marks nets that differ: 3, device mismatch: 3.
    ```
 
-3. Read the summary table in the report:
+2. Press OK and read the browser's `netgen` category. `device mismatch` has three items; click
+   each:
 
-   ```bash
-   grep -A 8 "Subcircuit summary" comp.out
+   ```
+   layout device sky130_fd_pr__pfet_01v8:1 (no devices) has no schematic partner
+   sky130_fd_pr__pfet_01v8: 1 in the layout, 0 in the schematic my_inv
+   sky130_fd_pr__pfet_01v8_hvt: 0 in the layout, 1 in the schematic my_inv
    ```
 
-   ![The summary table from `comp.out`: one `nfet_01v8` on each side, and each PMOS listed with `(no matching element)` on the other side.](../assets/img/ad104-l03-10-netgen-hvt.png){fig-alt="A terminal showing the grep command and the Subcircuit summary table: Circuit 1 my_inv on the left, Circuit 2 my_inv on the right; sky130_fd_pr__nfet_01v8 (1) on both sides; sky130_fd_pr__pfet_01v8 (1) on the left against no matching element; no matching element on the left against sky130_fd_pr__pfet_01v8_hvt (1); 2 devices and 4 nets on each side."}
+   ![The browser's netgen category, with device mismatch selected and the item for the pfet_01v8 in the Info pane.](../assets/img/ad104k-l03-08-lvs-device-mismatch.png){fig-alt="The maximised Marker Database Browser with netgen open: result, nets that differ and device mismatch, three device mismatch markers, and the Info pane reading sky130_fd_pr__pfet_01v8: 1 in the layout, 0 in the schematic my_inv."}
 
-   Your layout (Circuit 1) has a `sky130_fd_pr__pfet_01v8` with no matching element, and the
-   schematic (Circuit 2) has a `sky130_fd_pr__pfet_01v8_hvt` with none. The flavour of PMOS you
-   get is decided by an implant mask that nothing you've drawn so far mentions, and the
-   foundry's PMOS is the high-threshold flavour. Why did DRC never complain?
+   Close the browser. Behind it is netgen's own report, open at its end:
+   `Final result: Netlists do not match.` Close it too.
+
+   Your layout has a `sky130_fd_pr__pfet_01v8` that the schematic doesn't, and the schematic has
+   a `sky130_fd_pr__pfet_01v8_hvt` that your layout doesn't. The flavour of PMOS you get is
+   decided by an implant that nothing you've drawn so far mentions, and the foundry's PMOS is
+   the high-threshold flavour. Why did DRC never complain?
 
    <details>
    <summary>Answer</summary>
@@ -431,44 +486,44 @@ Why does LVS still fail when DRC is clean and every pin has a name?
 
    </details>
 
-4. Paint the implant over the PMOS channel. The channel is where the stripe crosses the
-   p-diffusion, and the box has to sit **exactly** on it: the stripe's left and right edges, and
-   the p-diffusion's bottom and top edges. Zoom in, set it with the click recipe, and check with
-   `b` for `0.150 x 1.000`. The keyboard is still in tkcon from step 1, so click the layout
-   window's title bar before you press a key. Then middle-click `pfethvt` in the palette, between
-   `pfetmvt` and `nfetlvt`.
-
-   Magic already stores the channel as a transistor layer, the layer that extraction turns
-   into a device ([Drawing in Magic](../guide/drawing-in-magic.md#layer-names)). `pfethvt` is
-   another transistor layer that replaces it, so a box that misses the channel changes the
-   transistor.
-   A box 0.05 µm bigger than the channel all round turns poly and diffusion outside the channel
-   into transistor too: DRC reports `poly overhang of transistor < 0.13um (poly.8)`, and the
-   PMOS comes out with L = 0.25. A box 0.01 µm narrower than the stripe leaves a sliver of
-   ordinary PMOS beside it, and DRC reports
-   `Min. spacing between pFET and HVTP < 0.36um (hvtp.4)`. If DRC complains after this step,
-   press `u` to undo and set the box again.
-
-5. `Drc → DRC update`: the button should read `DRC=0`. Then run the three extraction commands
-   again in tkcon, and netgen again in the terminal (the up arrow brings the command back). This
-   time it ends with:
+3. Draw the high-Vt implant on `hvtp.drawing - 78/44`: one box over the PMOS gate, the place
+   where the stripe crosses the p-diffusion, past it by at least 0.18 µm on every side
+   (`hvtp.3`). Its lower corner sits close to the p+ implant's edge, so zoom in first.
+4. Run Magic → `Check generated layers`. It should say `No generated-layer findings in my_inv.`
+   If snapping moved your corner onto the p+ implant's edge, the box stops short of 0.18 µm and
+   the check says so:
 
    ```
-   Final result:
-   Circuits match uniquely.
+   In my_inv: 1 implant or marker that stops short (hvtp).
    ```
 
-6. Save (`File → Save...`, then `write`), go back to the lab folder in the terminal with
-   `cd ..`, and run `make`.
+   The browser's `F1` item gives the box Magic would draw and ends
+   `The rule is hvtp.3 (sky130A.tech:917)`.
+   LVS matches with a short `hvtp` as long as it covers the gate, and `make` still fails on the
+   `F1`. To fix it, right-click `hvtp.drawing - 78/44` in the Layers panel, choose Show Only
+   Selected, select the box, press `Q`, type the corner's new value in Box Properties, click Ok,
+   and choose Show All again.
+5. Run Magic → `LVS with netgen...` again, with the same schematic. The message reads:
+
+   ```
+   my_inv matches my_inv in my_inv_sch.spice.
+   ```
+
+   ![The LVS message after the hvtp box: my_inv matches my_inv in my_inv_sch.spice, then netgen's Circuits match uniquely.](../assets/img/ad104k-l03-09-lvs-match.png){fig-alt="The Magic: LVS with netgen message box reading my_inv matches my_inv in my_inv_sch.spice, and below it the command line's summary ending netgen: Circuits match uniquely. The layout matches."}
+
+   netgen's report ends `Final result: Circuits match uniquely.`
+6. Run Magic → `Run Magic DRC...` with Style `drc(full)`, Flat (`No DRC errors in my_inv.`),
+   and `Check generated layers` once more (`No generated-layer findings in my_inv.`).
+7. Save (`File → Save`), and run `make`.
 
 **You should see** `PASS`. The two device lines can come out in either order:
 
 ```
-  WHAT MAGIC FOUND IN my_inv.mag
+  WHAT MAGIC FOUND IN gds/my_inv.gds
 
       transistors            2   (1 n, 1 p)
-        X0   sky130_fd_pr__pfet_01v8_hvt      W=1  L=0.15
-        X1   sky130_fd_pr__nfet_01v8          W=0.65  L=0.15
+        X0   sky130_fd_pr__nfet_01v8          W=0.65  L=0.15
+        X1   sky130_fd_pr__pfet_01v8_hvt      W=1  L=0.15
 
       ports                  VGND VPWR A Y
 
@@ -477,31 +532,28 @@ Why does LVS still fail when DRC is clean and every pin has a name?
 
       LVS                    Circuits match uniquely.
 
+      layers check           F1 0, F2 0, F3 0, F4 0
+
 PASS  Two transistors, the right flavours, the right W and L, four ports,
-      zero DRC violations under both rule sets, and netgen agrees your
-      geometry is the schematic.
+      zero DRC violations under both rule sets, netgen agrees your
+      geometry is the schematic, and every implant you drew covers what
+      Magic would have drawn.
 ```
 
-If the PMOS line says anything other than `W=1  L=0.15`, the implant box in step 4 missed the
-channel.
-
-![The finished cell](../assets/img/ad104-magic-my-inv.png)
+![The finished cell: both transistors with their implants, the five contacts, the four li runs, the pin boxes and the hvtp box over the PMOS gate.](../assets/img/ad104k-l03-10-finished.png){fig-alt="The whole cell in KLayout: the poly stripe crossing a green n-diffusion and a green p-diffusion, their implant outlines, light li runs on the left from each tap to a source contact and on the right joining the two drain contacts, a patch on the gate contact, and a white-crossed hvtp box over the PMOS gate."}
 
 ## Part 9: Read what you drew
 
 Where in your geometry do `w=0.65` and `w=1` come from?
 
-1. Print the netlist you extracted in Part 8. In the terminal, from the lab folder:
-
-   ```bash
-   cat mag/my_inv.spice
-   ```
-
-   Find `w=0.65` on the NMOS line and `w=1` on the PMOS line, both at `l=0.15`.
+1. Extract your cell: Magic → `Extract with Magic...`, Netlist only, OK. The message starts
+   `Magic extracted my_inv (netlist only).` A window shows the netlist, and the same netlist is in
+   `gds/my_inv.magic.spice` beside your layout. Find `w=0.65` on the NMOS line and `w=1` on the
+   PMOS line, both at `l=0.15`.
    [Extraction](../guide/extraction-is-reverse-engineering.md#reading-the-netlist) explains every
    field. Your `ad=` and `pd=` (the drain's area and perimeter) depend on where you put the
-   contacts and the gate, so they won't match anyone else's. The reference cell,
-   `solutions/inv_ref.mag`, extracts as:
+   contacts and the gate, so they won't match anyone else's unless your diffusions and contacts
+   sit where the reference's do. The reference cell, `solutions/inv_ref.gds`, extracts as:
 
    ```spice
    .subckt inv_ref A Y VPWR VGND
@@ -514,27 +566,23 @@ Where in your geometry do `w=0.65` and `w=1` come from?
    [Lab 05](../labs/lab-05-what-it-costs-overview.md) compares those two numbers with the
    foundry cell's.
 
-2. Find the 0.65 µm in the layout. Zoom in on the NMOS, set the box on its channel (where the
-   stripe crosses the n-diffusion) with the click recipe, and press `b`. The `microns:` line
-   starts `0.150 x 0.650`: the stripe's width is L, and the diffusion's height under it is W.
-3. Open `mag/my_inv.mag` in a text editor and find the `<< ndiff >>` section. The file has no
-   `magscale` line, so one unit is 0.01 µm, and the section's `rect` lines together span your
-   n-diffusion's corners: its 0.65 µm height is 65 units. Magic has split the shape into several
-   rectangles around the contacts, and the part under the gate is not there at all, because it is
-   the transistor layer, in the `<< nmos >>` section.
-   [Drawing in Magic](../guide/drawing-in-magic.md#the-mag-file) explains the units.
+2. Find the 0.65 µm in the layout. Zoom in on the NMOS, press `K` for the ruler, and measure
+   along the stripe from the n-diffusion's bottom edge to its top edge, where the stripe crosses
+   it. The ruler's label reads `H=0.65`: the stripe's width is L, and the diffusion's height under
+   it is W.
+   Shift+K clears the ruler.
 
 **You should see** `w=0.65` and `w=1`, both at `l=0.15`, and you should be able to point at the
-rectangle whose height is `w=0.65`.
+box whose height is `w=0.65`.
 
 ## Finishing
 
-You're done when `make` ends in `PASS` on your own `mag/my_inv.mag`, and the `my_inv.spice` you
-extracted shows two devices, `w=0.65` and `w=1`, both at `l=0.15`.
+You're done when `make` ends in `PASS` on your own `gds/my_inv.gds`, and the
+`gds/my_inv.magic.spice` you extracted shows two devices, `w=0.65` and `w=1`, both at `l=0.15`.
 
 Questions:
 
-- Which rectangle's height is `w=0.65`? Part 9, step 2 answers it.
+- Which box's height is `w=0.65`? Part 9, step 2 answers it.
 - Why did your cell need LVS, as well as DRC, to show that it was the wrong circuit? Part 8
   answers it.
 
@@ -545,10 +593,10 @@ Submit: nothing for this lab.
 After yours passes, compare it with the reference:
 
 - `make refcheck` runs every check on the reference cell instead of yours.
-- `tcl/inverter.tcl` draws the reference cell command by command, with a comment on every line
-  saying which rule the number comes from. It didn't come out right the first time either: the
+- `src/build_inv_ref.py` draws the reference cell shape by shape, in this lab's order, with a
+  comment on every shape saying which rule its numbers come from. `make ref` runs it. The
   package's [`solutions/README.md`](https://github.com/uoftasic/ad104-k/tree/main/labs/lab-03-draw-an-inverter/solutions)
-  shows the 62 violations its first version had.
+  says why the reference is drawn the way it is.
 
 Next on the Course path: read [Instances and hierarchy](../guide/cells-are-lego.md), then do
 [Lab 04: A buffer and an AND gate](../labs/lab-04-buffer-and-and-overview.md).
