@@ -115,9 +115,9 @@ What does Magic extract from the foundry's `inv_1`?
 1. Click the `sky130_fd_sc_hd__inv_1.gds` tab. `gds/sky130_fd_sc_hd__inv_1.gds` is the PDK's
    `inv_1`, written as GDS by Magic for this lab.
 
-2. Measure it. The magenta outline around the cell marks its area, and, as you found in Lab 01,
-   its bottom and top edges run along the middle of the two rails. Draw a ruler from the
-   outline's lower-left corner to its upper-right corner.
+2. Measure it. The magenta outline around the cell marks its area. Its bottom and top edges run
+   along the middle of the two rails, which is why Lab 01's rail-to-rail measurement gave 2.72.
+   Draw a ruler from the outline's lower-left corner to its upper-right corner.
 
    ![The ruler across inv_1's outline.](../assets/img/ad104k-l05-01-ruler-inv1.png){fig-alt="KLayout with the sky130_fd_sc_hd__inv_1 tab in front, a ruler drawn corner to corner across the magenta outline, labelled H=2.72 on the right and W=1.38 along the bottom, and the status bar reading lx: 1.38000 ly: 2.72000 l: 3.05005."}
 

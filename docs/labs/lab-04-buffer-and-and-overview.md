@@ -482,6 +482,11 @@ added by a script, not by hand. Do not publish this part until the plugin fix is
 
 Can you finish the inverter around the generator's two devices?
 
+**Note:** with klayout-magic-pcells v0.6.2, step 4 and `make gen` fail on a layout whose PCells
+you placed in KLayout, because KLayout saves the devices under the device names themselves. Until
+a plugin release fixes this, do steps 1 to 3 and read the rest: the `make gen` output below is
+from the reference inverter, built from the same PCells in KLayout's batch mode.
+
 Each device has two metal1 strips, one on each side of its gate, over its source and drain
 contacts, and an li guard ring around it. Wire them like this:
 
@@ -553,8 +558,8 @@ contact needs, 0.29 µm, where the Lab 03 reference runs it 1.10 µm.
 
 </details>
 
-**You should see** `No DRC errors`, `No generated-layer findings`, `Circuits match uniquely.` at
-the end of netgen's report, and `make gen` ending in `PASS`.
+**You should see** `No DRC errors` and `No generated-layer findings`. Once the plugin fix is in,
+netgen's report ends in `Circuits match uniquely.` and `make gen` ends in `PASS`.
 
 ## Part 10: Take away the block's rails (optional)
 
@@ -587,8 +592,8 @@ What makes the block's supply ports: its rails, or its texts and pin boxes?
    ```
 
 4. Put the ports back without the rails: a `met1.label` text `VGND` over the bottom rail and
-   `VPWR` over the top one, each with a `met1.pin` box under it. Save, and run `make layout`
-   again.
+   `VPWR` over the top one, each with a `met1.pin` box under it, inside the rail (a 0.25 µm
+   square works). Save, and run `make layout` again.
 
 **You should see** `ok` with the rails gone, `my_buf has no port called VGND, VPWR` with the
 texts and pin boxes gone too, and `ok` again once they are back.
@@ -597,7 +602,8 @@ texts and pin boxes gone too, and `ok` again once they are back.
 
 You're done when `make` ends in `PASS` on the two blocks you wired and named (both clean under
 both rule sets, both `match` in LVS, and all four truth-table rows `ok`), and `make gen` ends in
-`PASS` on the inverter you built from the generator's PCells.
+`PASS` on the inverter you built from the generator's PCells (once the plugin fix noted in Part 9
+is in).
 
 Questions:
 
