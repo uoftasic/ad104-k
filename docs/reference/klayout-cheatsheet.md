@@ -99,7 +99,7 @@ plugin's dialogs and message boxes.
 |---|---|
 | DRC message | the first line, such as `Magic counts 14 DRC errors in drc_03. The report has 18 error markers, 2 rules: licon.8 10, licon.8a 8.` or `No DRC errors in inv_ref.`; Magic's count, 14 here, is the number `make` prints, and the markers are the boxes in the browser |
 | Check generated layers message | the first line, such as `In my_inv: 1 transistor that Magic reads as another device or none; 2 shapes or cuts that Magic drops (licon1.drawing).`; on a finished cell `F1 0, F2 0, F3 0, F4 0` |
-| Check ports message | `In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).`; on a finished cell `No port findings in my_inv.`, followed on a cell with the plugin's devices by a note that their texts are information |
+| Check ports message | `In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).`; on a finished cell `No port findings in my_inv.`, and on a cell with the plugin's devices that line is followed by a note that their texts are information |
 | LVS message | `inv_ref matches my_inv in my_inv_sch.spice.`, or `... does not match ...` with what the report marks |
 | Extract message | `Magic extracted inv_ref (netlist only).` and the netlist's path |
 
@@ -112,7 +112,8 @@ plugin's dialogs and message boxes.
 | `Info` | the item's text: for DRC, Magic's message, the rule sets that have the rule and the line of Magic's tech file |
 | counts | `8 (7)`: 8 items, 7 not yet looked at; `- 1` or `all waived`: information only (`Export`, `Magic said`) |
 | the green arrow, top left | reruns the same check and replaces the report |
-| double-click the title bar | maximise, to read a long item whole in `Info`; the browser opens at its normal size again after the next check. Drag the right-hand edge of the `Cell / Category` heading to the right to read long category names |
+| double-click the title bar | maximise, to read a long item whole in `Info`; the browser opens at its normal size again after the next check |
+| the `Cell / Category` heading | drag its right-hand edge to the right to read long category names |
 | `Close` | closes it |
 
 ### Windows you may meet

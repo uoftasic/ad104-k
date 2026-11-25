@@ -107,7 +107,8 @@ with these steps; Parts 4 and 5 repeat them for the other cells.
 
 3. Click `OK`. The Marker Database Browser opens below the menu bar, over the drawing. Drag it
    to the left by its title bar, and open `By Category`, `Magic DRC` and `li.5`. Click the
-   message under `li.5`, then the first marker in the `Markers` list. The drawing zooms to the error, and `Info` gives Magic's message,
+   message under `li.5`, then the first marker in the `Markers` list. The drawing zooms to the
+   error, and `Info` gives Magic's message,
    `Local interconnect overlap of poly contact < 0.08um in one direction (li.5)`, and the rule
    sets that have the rule, `drc(fast), drc(full), drc(routing)`. The rule has a second marker
    below the first in the list; click it too.

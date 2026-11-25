@@ -64,13 +64,14 @@ cd $out
 ad104::read_gds ../gds/my_inv.gds my_inv
 ```
 
-`ad104::read_gds` sets `gds flatglob *__kmp_*` and `gds flatglob
-sky130_fd_pr__*`, so the plugin's PCell devices are flattened into the cell that
-places them, and reads the file with a plain `gds read`. The first pattern is for
-a file written by a script in KLayout's batch mode, which names each device cell
-`<device>__kmp_<hash>`; the second is for a file saved from KLayout's GUI, which
-names it after the device alone (`sky130_fd_pr__nfet_01v8`). Before it reads, it deletes the cell's `.lvs.spice`, `.pex.spice` and
-`.ext` from an earlier run. It stops Magic, writing the reason to
+`ad104::read_gds` reads the file with a plain `gds read`, after setting
+`gds flatglob *__kmp_*` and `gds flatglob sky130_fd_pr__*` so that the plugin's
+PCell devices are flattened into the cell that places them. The first pattern
+is for a file written by a script in KLayout's batch mode, which names each
+device cell `<device>__kmp_<hash>`; the second is for a file saved from
+KLayout's GUI, which names it after the device alone (`sky130_fd_pr__nfet_01v8`).
+Before it reads, it deletes the cell's `.lvs.spice`, `.pex.spice` and `.ext`
+from an earlier run. It stops Magic, writing the reason to
 `results/gds_error.txt`, when the file is missing, when it has no cell of that
 name (the message lists the file's top cells), or when Magic reads nothing in the
 cell.

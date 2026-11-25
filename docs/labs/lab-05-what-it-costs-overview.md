@@ -221,16 +221,15 @@ Why does the same drawing cost more delay in one test than in the other?
 
 2. Work out why the two ratios differ before you read the `WHAT TO TAKE FROM THIS` block at the
    end of your `make` output (the listing in Part 4 leaves it out at `...`), because that block
-   gives the answer. Hint: a gate's delay is how
-   long it takes to charge whatever hangs off its output, and that load has two parts: what you
-   are driving, and what you brought with you.
+   gives the answer. Hint: a gate's delay is how long it takes to charge whatever hangs off its
+   output, and that load has two parts: what you are driving, and what you brought with you.
 
    <details>
    <summary>Answer</summary>
 
    At fan-out 4 most of the load is the four downstream gates, and their input capacitance is the
    same whichever cell is driving them. In the ring each stage drives one gate and nothing else,
-   so the drawn cell's 4.23 × junction area makes up a large share of the total load.
+   so the Lab 03 cell's 4.23 × junction area makes up a large share of the total load.
    [Area, parasitics and delay](../guide/what-your-drawing-costs.md#fo4-delay-and-ring-oscillator-delay)
    has the full explanation.
 
@@ -322,7 +321,8 @@ How does the cell you drew in Lab 03 compare?
 
    Your cell may list its ports in another order than the reference's `A Y VPWR VGND`, so `make`
    reads the order out of your extracted netlist, wires both decks around it, and prints it on
-   its `wrote results/fo4.spice` line. With the cell our own run of Lab 03 drew, it read:
+   its `wrote results/fo4.spice` line. With the cell that we drew in our own run of Lab 03, the
+   line read:
 
    ```
       wrote results/fo4.spice  (my_inv ports: VGND VPWR A Y)
@@ -357,8 +357,8 @@ This part needs the `my_inv_gen` you built in Lab 04, Parts 7 to 9.
 3. `cat` that file. Each generated device is its own subcircuit, named after the device with
    `__kmp_` and a code added, and its one transistor line is inside it. Find `ad=` and `pd=` on
    the two transistor lines, and compare them with the table's two columns. The `ad=` values
-   are the ones you wrote down in Lab 04, Part 9: extracting with parasitic capacitance adds `C`
-   lines inside each subcircuit and leaves the transistor lines as they were.
+   are the ones you wrote down in Lab 04, Part 9, because extracting with parasitic capacitance
+   adds `C` lines inside each subcircuit and leaves the transistor lines as they were.
 
    ```spice
    .subckt sky130_fd_pr__nfet_01v8__kmp_851af8de G D B S

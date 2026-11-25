@@ -171,9 +171,9 @@ How do you give the block, rather than the cells inside it, its own pins?
    <summary>Answer</summary>
 
    Yes. The text and the pin box are shapes of `my_buf` itself, and Magic reads them as a port of
-   `my_buf` on the li underneath, which is the inverter's pin, so the port joins that net. In
-   the next step, `make layout` reads `match` for `my_buf`, which netgen gives only when the
-   block has its `A` and `X` ports.
+   `my_buf` on the li underneath, which is the inverter's pin, so the port joins that net. When
+   you run `make layout` in step 5, the `my_buf` row reads `match`, which netgen gives only when
+   the block has its `A` and `X` ports.
 
    </details>
 
@@ -209,10 +209,10 @@ Can you find the AND gate's pins yourself?
    li strip that comes down its right-hand side to the NMOS drain. Join them with one
    `li1.drawing` box, and run `Magic → Run Magic DRC...` (`drc(full)`, `Flat`).
 
-3. Texts and pin boxes, with the recipe from Part 3: `A` on the left of the NAND's two input
-   squares, `B` on the right one, and `X` on the inverter's output strip. `tcl/nand2.tcl` draws
-   the two squares on its `A` and `B` li lines. Part 6 shows what netgen says when the two names
-   are swapped.
+3. Texts and pin boxes, with the recipe from Part 3: `A` on the left one of the NAND's two input
+   squares, `B` on the right one, and `X` on the inverter's output strip. In `tcl/nand2.tcl`, the
+   `A` and `B` li lines are the ones that draw the two squares. Part 6 shows what netgen says
+   when the two names are swapped.
 
 4. `File → Save`, then `make layout`.
 
@@ -297,8 +297,9 @@ This time you run netgen yourself, in the terminal. The menu's LVS runs the same
    `-batch lvs` runs one comparison and exits. The first argument is your extracted netlist and
    the cell in it to compare, the second is the schematic file and the subcircuit to compare it
    with, and the third is the SKY130 setup file, which tells netgen which device parameters to
-   compare. Near its end the terminal prints `Final result:` and, on the next line,
-   `Top level cell failed pin matching.`
+   compare. Near the end of netgen's output, the terminal prints `Final result:` and, on the
+   next line, `Top level cell failed pin matching.` (`comp.out`, in the next step, has the two on
+   one line.)
 
 3. netgen writes the whole comparison to `comp.out` in the folder you ran it from. Print it and
    read the end:
@@ -413,9 +414,9 @@ cell, `my_inv_gen`: Wn 0.65 µm, Wp 1.00 µm (high-Vt), L 0.15 µm.
 9. Back on the `Instance` tab, click the magnifier again, clear the `Filter` field (it keeps
    what you typed last), type `sky130_fd_pr__pfet_01v8_hvt`, the high-Vt device that Lab 03's
    schematic asks for, and click `Ok`. On the `PCell` tab set `Finger width` to 1. Click above
-   the NMOS, straight above its centre, so that Part 9 can join the two gates with a straight
-   wire. Leave room: with their guard rings the NMOS is 2.00 µm wide and 2.64 µm tall, and the
-   PMOS 2.11 × 3.19 µm, and in our run the two guard rings ended up about 0.9 µm apart.
+   the NMOS, straight above its centre, so that in Part 9 you can join the two gates with a
+   straight wire. Leave room: with their guard rings the NMOS is 2.00 µm wide and 2.64 µm tall,
+   and the PMOS 2.11 × 3.19 µm. In our run the two guard rings ended up about 0.9 µm apart.
 
 10. Press Escape, click `Select` in the toolbar, and press `Shift+F`. Until then each device shows
     as an empty frame with its name.
@@ -436,9 +437,9 @@ What does DRC say about the two devices, and how do you change a device after pl
 1. `Magic → Run Magic DRC...` (`drc(full)`, `Flat`). With your two devices placed apart, the
    message starts `Magic counts 12 DRC errors in my_inv_gen. The report has 12 error markers, rule met1.6.`
    In the Marker Database Browser, open `By Category`, then `Magic DRC`, then the rule, and click
-   a marker. The other two categories, `Export` and `Magic said`, are in green: they are
-   information, not errors ([Reading DRC errors](../guide/drc-is-a-conversation.md) explains
-   both).
+   a marker. The other two categories, `Export` and `Magic said`, are in green because what they
+   list is information rather than errors
+   ([Reading DRC errors](../guide/drc-is-a-conversation.md) explains both).
 
    ![The met1.6 markers.](../assets/img/ad104k-l04-10-met16.png){fig-alt="The Marker Database Browser on my_inv_gen: By Category open with Export (6 - all waived), Magic said (1 - all waived) and Magic DRC 12 (11) with its one rule selected, the first of 12 markers selected, and the Info pane reading Metal1 minimum area < 0.083um^2 (met1.6) [my_inv_gen], In the styles: drc(fast), drc(full), drc(routing)."}
 
@@ -446,8 +447,8 @@ What does DRC say about the two devices, and how do you change a device after pl
 
    Each device has a gate contact at the top of its gate and another at the bottom, and each
    contact has a small metal1 pad, 0.29 × 0.23 µm. On its own that pad is below metal1's minimum
-   area, 0.083 µm² (`met1.6`), and Magic counts three errors for each of the four pads. The pads
-   you wire to something will grow, and the others have to go.
+   area, 0.083 µm² (`met1.6`). Magic counts three errors for each of the four pads. The pads you
+   wire to something will grow, and the others have to go.
 
 2. Decide which pads you will use. The gates are joined by a metal1 wire from one device to the
    other, so the NMOS's top pad and the PMOS's bottom pad face each other and are the ones to
@@ -465,8 +466,8 @@ What does DRC say about the two devices, and how do you change a device after pl
    reach it).
 
 5. `Magic → Run Magic DRC...` again. The message starts
-   `Magic counts 6 DRC errors in my_inv_gen. The report has 6 error markers, rule met1.6.`: the
-   two pads you kept are still loose until you wire them in Part 9.
+   `Magic counts 6 DRC errors in my_inv_gen. The report has 6 error markers, rule met1.6.` They
+   are on the two pads you kept, which stay loose until you wire them in Part 9.
 
 When an option changes, the generator draws the device again and centres the new drawing on the
 same point, so its shapes can move. Make these changes before you wire, and if you change a
@@ -480,8 +481,8 @@ device later, check every wire that touched it.
 Can you finish the inverter around the generator's two devices?
 
 Each device has two metal1 strips, one on each side of its gate, over li strips on its source
-and drain contacts, and a guard ring around it. The ring's top layer is li: the PCell tab's
-`Full metal guard ring` covers the ring with li, so metal1 can cross it. Wire them like this:
+and drain contacts, and a guard ring around it. The PCell tab's `Full metal guard ring` covers
+the ring with li, so the ring's top layer is li and metal1 can cross it. Wire them like this:
 
 | Net | What to draw | Rules to respect |
 |---|---|---|
@@ -497,25 +498,26 @@ and drain contacts, and a guard ring around it. The ring's top layer is li: the 
 2. Name the ports on metal1, with a text and a pin box each as in Part 3, but in the other
    order. For each of `A`, `Y`, `VGND` and `VPWR`, first draw a `met1.pin - 68/16` box on that
    net's metal1, as wide as the wire and about 0.5 µm long, then click `met1.label - 68/5`,
-   press `T` and place the text in the middle of the box. A click near a shape snaps to it, and
-   in Part 3 that helped: the pin box's corner snapped onto the li square's corner. Here a pin
-   box corner clicked near a text snaps onto the text instead. When we placed the texts first,
-   Check ports then found one text just outside its box and two pin boxes with no text.
+   press `T` and place the text in the middle of the box. A click near a shape snaps to it, so in
+   Part 3 the pin box's corner landed on the li square's corner. A pin box's corner clicked near
+   a text snaps onto the text the same way. When we placed the texts first, Check ports found
+   one text just outside its box and two pin boxes with no text.
 
 3. Check the ports: `Magic → Check ports`. The message reads
    `No port findings in my_inv_gen. The 8 texts inside device cells are information: only KLayout's flat LVS joins nets by them.`
-   Those 8 texts are inside the generator's devices. Magic's LVS doesn't read them; the note is
-   about KLayout's own LVS, which this course doesn't use. If the
-   message names one of your texts or a pin box with no text, click the text, press Delete, and
-   place it again in the middle of its box, zoomed in with the mouse wheel.
+   Those 8 texts are inside the generator's devices. The note is about KLayout's own LVS, which
+   this course doesn't use; the menu's LVS, Magic's extraction and netgen, matches with them in
+   place in step 5. If the message names one of your texts, or a pin box with no text, click the
+   text that belongs in that box, press Delete, zoom in with the mouse wheel, and place the text
+   again in the middle of the box.
 
 4. `Magic → Run Magic DRC...` (`drc(full)`, `Flat`) until the message starts
    `No DRC errors in my_inv_gen.`, then once more with Style `drc(fast)`, the default rule set,
    which `make gen` checks too. Then `Magic → Check generated layers`: the message starts
    `No generated-layer findings in my_inv_gen.` The PCells carry the implants Magic generates,
-   so you drew none. If it reports vertices off Magic's grid instead, a corner landed between
-   Magic's 5 nm grid points; in our runs these were pin box corners that had snapped onto texts.
-   Delete that box and draw it again with its corner on a wire's edge.
+   so you drew none. If it reports vertices off Magic's grid instead, a corner has landed between
+   Magic's 5 nm grid points. In our runs the off-grid corners were on pin boxes that had snapped
+   onto texts. Delete that box and draw it again with its corner on a wire's edge.
 
 5. `Magic → LVS with netgen...`, Schematic `spice/my_inv_gen_sch.spice`, Subcircuit
    `my_inv_gen`, `OK`. The message starts `my_inv_gen matches my_inv_gen in my_inv_gen_sch.spice.`,

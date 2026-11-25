@@ -105,9 +105,9 @@ desktop first. Every container gets `--cpus 2 --memory 3g`. Check `docker ps`
 when you are done. PNGs go to `RIG_OUT`, and the logs (Xvfb, XFCE, KLayout,
 the rig's own, and `desktop.txt` with xfwm4's settings) to its `logs/`.
 
-What the rig showed at 1280 × 800, first with plugin v0.6.2 in the run that checked it
-(`examples/magic_menu.steps` and single steps on `labs/common/test/v_base.gds`), and
-then with v0.6.3 in the steps files' runs:
+What the rig showed at 1280 × 800, first with plugin v0.6.2 in the run that
+checked it (`examples/magic_menu.steps` and single steps on
+`labs/common/test/v_base.gds`), and then with v0.6.3 in the steps files' runs:
 
 - xfwm4 reports `placement_mode=center`, `double_click_action=maximize`, click to
   focus, and a work area of 1280 × 769 above a 31-pixel panel.
@@ -127,20 +127,20 @@ then with v0.6.3 in the steps files' runs:
 - With v0.6.3, the Marker Database Browser comes up below the menu bar when the
   result message closes: at its normal size its title bar is at y = 61 and its
   Close button at (846, 630), and the Magic menu at (401, 32) stays clear. A
-  browser dragged elsewhere opens there again for the rest of the KLayout
-  session (Lab 01 and 02 drag it to x = 7, Close at (490, 630)). One that was
-  maximised comes back at about 583 × 625, Close at about (880, 675), a few
-  pixels up or down from one check to the next. A click on the main window,
-  the Magic menu included, puts the browser behind it until the next check.
-  Under v0.6.2 the browser's title bar was at y = 28 to 55, over the Magic
-  menu.
+  browser dragged elsewhere opens at the dragged position for the rest of the
+  KLayout session (Labs 01 and 02 drag it to x = 7, Close at (490, 630)). One
+  that was maximised comes back at about 583 × 625 with Close at about
+  (880, 675), and its position moves a few pixels up or down from one check to
+  the next. A click on the main window, the Magic menu included, puts the
+  browser behind it until the next check. Under v0.6.2 the browser's title bar
+  was at y = 28 to 55, over the Magic menu.
 - Magic's netlist window and netgen's report open below the menu bar too,
-  behind the browser, with their Close button at about (1050, 675); the steps
+  behind the browser, with their Close buttons at about (1050, 675); the steps
   files close them with `activate` and Escape. netgen's report is titled
   `netgen's report: <cell> against <subcircuit> in <schematic file>`.
-- The LVS dialog opens over the middle of the main window, Browse... at
-  (914, 368) and OK at (824, 428), and Return presses OK, also straight after
-  Browse....
+- The LVS dialog opens over the middle of the main window, with Browse... at
+  (914, 368) and OK at (824, 428). Return presses OK, even straight after
+  Browse... has been used.
 - Check generated layers and Run Magic DRC... wrote no file next to the layout;
   their reports stay in the plugin's cache.
 - Restarting KLayout with `kl.sh` left one KLayout and one Magic process
@@ -183,11 +183,12 @@ the pages too.
   `klayout -e -n sky130A FILE`, a file opened with File > Open replaces the open
   one and shows bare layer numbers. Restart KLayout on the new file instead.
 - **The first check waits for Magic.** The first check of a KLayout session
-  starts Magic behind a progress window (`starting Magic`) whose title is the
-  result message's, `Magic: <check>`, and Return there presses Cancel. Wait for
-  something that comes with the result instead: the netlist file
-  (`waitfile`), the netlist or report window, or the Marker Database Browser
-  after closing the old one (`cap_gen.py` does the last for every check).
+  starts Magic behind a progress window (`starting Magic`) with the same title
+  as the result message, `Magic: <check>`, and Return there presses Cancel.
+  Rather than that title, wait for something that comes with the result: the
+  netlist file (`waitfile`), the netlist or report window, or the Marker
+  Database Browser after closing the old one (`cap_gen.py` closes the old
+  browser and waits for the new one at every check).
 - **Object snap pulls clicks onto texts.** A pin box corner clicked near a text
   lands on the text's position, which can be off Magic's 5 nm grid and outside
   the box the text was meant to sit in. `l04c.steps` draws each pin box first,

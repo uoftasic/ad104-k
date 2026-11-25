@@ -121,13 +121,13 @@ The supply pins of the course's cells are on metal1, so their texts go on `met1.
 and their pin boxes on `met1.pin - 68/16`. Draw pin boxes with the Box tool, as above; the labs
 don't use the toolbar's `Pin` button.
 
-`Magic → Check ports` checks this for you. On Lab 03's inverter with the texts `A` and `Y` and
+`Magic → Check ports` checks this for you. On Lab 03's inverter with the texts `A` and `Y` but
 no pin boxes under them, its message starts
 `In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).`, and its item for `A` in
 the Marker Database Browser says that the text "names a net in Magic but makes no port, so
 netgen fails pin matching. The form both accept is a text on 67/5 over a box on 67/16." On
-Lab 04's generated inverter it also counts the 8 texts inside the plugin's devices, as
-information: Magic's LVS doesn't read them.
+Lab 04's generated inverter it also counts the 8 texts inside the plugin's devices as
+information, because Magic's LVS doesn't read them.
 
 ## The layers of a hand-drawn cell {#the-layers-of-a-hand-drawn-cell}
 

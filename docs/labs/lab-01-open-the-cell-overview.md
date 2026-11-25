@@ -243,26 +243,26 @@ Does the foundry's cell pass DRC, and does the answer depend on the rule set?
 
    ![The Run Magic DRC window set to drc(full), Flat and Whole cell.](../assets/img/ad104k-l01-08-drc-dialog.png){fig-alt="A window titled Run Magic DRC (sky130A). Style: drc(full). Mode: two radio buttons, Hierarchical: every cell, then the top cell, and Flat: Magic's verdict on the flattened mask, which is selected. Area: Whole cell. A note under them explains the modes. OK and Cancel buttons."}
 
-3. A message box reports the result. Its first line is
+3. A message box reports the result. It starts
    `Magic counts 3 DRC errors in sky130_fd_sc_hd__inv_1. The report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1.`
-   The 3 is Magic's own count, the one `make` prints. The 5 counts the boxes the report marks
-   on the layout, and the two numbers differ because Magic can mark one violation with several
-   boxes.
+   The 3 is Magic's own count, the one `make` prints. The 5 is the number of boxes that the
+   report marks on the layout, and the two numbers differ because Magic can mark one violation
+   with several boxes.
 
    ![The result message: Magic counts 3 DRC errors, and the report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1.](../assets/img/ad104k-l01-09-drc-message.png){fig-alt="A message box titled Magic: Magic DRC with a warning icon. First line: Magic counts 3 DRC errors in sky130_fd_sc_hd__inv_1. The report has 5 error markers, 3 rules: LU.2 2, LU.3 2, nwell.4 1. Below it: Magic DRC (drc(full), flat) of sky130_fd_sc_hd__inv_1 on sky130A: 5 error boxes, 3 rules, in 1 cell. sky130_fd_sc_hd__inv_1: 5 error boxes; Magic's drc list count total 3 in the top cell. The report has 2 notes about the export (category Export, information). An OK button."}
 
 4. Click `OK`. The `Marker Database Browser` opens in front of the drawing, just below the menu
-   bar; drag it to the left by its title bar so you can see the cell. Under `Directory`, open `By Category`, then
-   `Magic DRC`: it lists `nwell.4`, `LU.3` and `LU.2`. Open `nwell.4`, click its message, then
-   click the marker in the `Markers` list. The drawing zooms to the error, and `Info` shows
-   Magic's message, the styles that have the rule (`drc(full)` only), and the line of Magic's
-   technology file that defines it. The `Export` category, in green, is information rather
-   than an error: it lists layers in the file that Magic doesn't read.
+   bar; drag it to the left by its title bar so you can see the cell. Under `Directory`, open
+   `By Category`, then `Magic DRC`: it lists `nwell.4`, `LU.3` and `LU.2`. Open `nwell.4`, click
+   its message, then click the marker in the `Markers` list. The drawing zooms to the error, and
+   `Info` shows Magic's message, the styles that have the rule (`drc(full)` only), and the line
+   of Magic's technology file that defines it. The `Export` category, in green, is information
+   rather than an error: it lists layers in the file that Magic doesn't read.
 
    ![The Marker Database Browser beside the drawing: Magic DRC with nwell.4, LU.3 and LU.2, and the nwell.4 marker selected.](../assets/img/ad104k-l01-10-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left, below the menu bar. Its Directory shows By Cell, By Category open with Export in green (2 - all waived) and Magic DRC 5 (4) open, listing nwell.4 with its message selected, LU.3 2 (2) and LU.2 2 (2). The Markers list has one marker selected, and Info reads All nwells must contain metal-connected N+ taps (nwell.4) [sky130_fd_sc_hd__inv_1], Magic: All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only). To the right, the drawing has zoomed to the n-well, with a yellow marker box round it."}
 
 5. Run `Magic → Run Magic DRC...` again with `Style` set to `drc(fast)`. The message now starts
-   `No DRC errors in sky130_fd_sc_hd__inv_1.` Click `OK`, and `Close` in the browser.
+   `No DRC errors in sky130_fd_sc_hd__inv_1.` Click `OK`, then `Close` in the browser.
 
 6. The foundry's own cell fails the full rule set, and that's the answer we expect. Why does
    the full rule set find three violations in a cell that has been taped out hundreds of
@@ -280,7 +280,7 @@ Does the foundry's cell pass DRC, and does the answer depend on the rule set?
    </details>
 
 **You should see** no errors under `drc(fast)`, and `nwell.4`, `LU.3` and `LU.2` under
-`drc(full)`, with a count total of 3.
+`drc(full)`, where Magic counts 3 errors.
 
 ## Part 6: Extract the cell
 

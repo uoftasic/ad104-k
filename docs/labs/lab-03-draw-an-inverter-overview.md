@@ -218,9 +218,8 @@ an implant can't stop exactly 0.125 µm out; 0.13 µm meets the rule.
 
    Press OK. The Marker Database Browser opens over the drawing, just below the menu bar, with
    the check's report, empty here. Close it with its Close button before you go back to the
-   drawing.
-   An implant that stops short is reported as an `F1` item that gives the box Magic would draw;
-   Part 8 shows one.
+   drawing. An implant that stops short is reported as an `F1` item that gives the box Magic
+   would draw; Part 8 shows one.
 
 5. Save: `File → Save`. KLayout writes `gds/my_inv.gds` at once, with no dialog, and the `[+]`
    in the window title goes. `make` reads the file, not the screen, and every `make` reports on
@@ -334,11 +333,11 @@ well to the right of the gate rather than at the 0.06 µm minimum. The reference
    In my_inv: 5 shapes or cuts that Magic drops (licon1.drawing).
    ```
 
-   Press OK. The browser is small at first, too narrow for a finding's lines. Double-click its
-   title bar to maximise it, and drag the right-hand edge of the `Cell / Category` column
-   heading to the right until the category names show whole. Under By Category, open
-   `F3 shape Magic drops`, click `licon1.drawing`, and click one of the markers. The view zooms
-   to that cut, and the Info pane gives the finding.
+   Press OK. The browser is small at first and cuts the category names and a finding's lines
+   short. Double-click its title bar to maximise it, and drag the right-hand edge of the
+   `Cell / Category` column heading to the right until `F3 shape Magic drops` shows whole. Under
+   By Category, open `F3 shape Magic drops`, click `licon1.drawing`, and click one of the
+   markers. The view zooms to that cut, and the Info pane gives the finding.
 
    ![The maximised browser with F3 shape Magic drops open. The Info pane gives the finding for one cut: Magic drops it because there is no li at it.](../assets/img/ad104k-l03-05-layers-f3.png){fig-alt="KLayout's Marker Database Browser maximised: By Category open with F3 shape Magic drops and licon1.drawing selected, five markers listed, and the Info pane reading box, then Magic drops this licon1.drawing cut at, its corners, there is no li at it, A licon becomes a contact only where li (67/20) is drawn over it, and the tech-file lines."}
 
@@ -457,8 +456,7 @@ Why does LVS still fail when DRC is clean and every pin has a name?
 
 1. Run Magic → `LVS with netgen...`. In the dialog, type `spice/my_inv_sch.spice` in Schematic
    and press Tab (or pick the file with Browse...); Subcircuit fills in with `my_inv`. Click OK,
-   or press Return.
-   The message reads:
+   or press Return. The message reads:
 
    ```
    my_inv does not match my_inv in my_inv_sch.spice. The report marks nets that differ: 3, device mismatch: 3.

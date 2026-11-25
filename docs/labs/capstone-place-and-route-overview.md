@@ -87,13 +87,13 @@ What does a row of four standard cells look like before you wire anything?
      Magic counts 32 DRC errors in datapath. The report has 62 error markers, 3 rules: LU.2 31, LU.3 30, nwell.4 1.
      ```
 
-     Magic's own count, 32, is the number `make` prints. The 62 are markers, and Magic draws
-     several markers for one violation.
+     Magic's own count, 32, is the number `make` prints. The 62 is the number of markers, which
+     is larger because Magic can draw several markers for one violation.
 
    In the Marker Database Browser, open By Cell → `[datapath]` → `Magic DRC`: the three rules are
    listed, and every marker is in your block, none in the library cells. Select a rule's message
-   to read it in the Info pane. The picture shows the browser maximised, which you do by
-   double-clicking its title bar.
+   to read it in the Info pane. The picture shows the browser maximised; double-click its title
+   bar to maximise it.
 
    ![The Marker Database Browser, maximised: By Cell open with [datapath], under it Export and Magic DRC, which lists nwell.4, LU.3 and LU.2; the nwell.4 message is selected and the Info pane reads All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only)](../assets/img/ad104k-cap-01-drc-full.png)
 
@@ -285,8 +285,8 @@ How does your block get pins of its own?
 2. A pin's pad stands on its own, so it also has to meet `met1.6`, metal1's minimum area. Draw
    the first pad 0.29 × 0.23 µm, the smallest that meets `met1.4` and `met1.5`, and run DRC with
    `drc(fast)`. The message says
-   `Magic counts 3 DRC errors in datapath. The report has 3 error markers, rule met1.6.`, and the browser
-   gives the rule:
+   `Magic counts 3 DRC errors in datapath. The report has 3 error markers, rule met1.6.`, and
+   the browser gives the rule:
 
    ```
    Metal1 minimum area < 0.083um^2 (met1.6)
