@@ -72,7 +72,7 @@ In the Layers panel, right-click for: `Show Only Selected`, `Show All`, `Hide`, 
 
 ### The Magic menu
 
-From the klayout-magic-pcells plugin, between `Macros` and `Help`.
+The klayout-magic-pcells plugin adds this menu between `Macros` and `Help`.
 
 | Entry | Dialog | Result |
 |---|---|---|
@@ -93,7 +93,7 @@ plugin's dialogs and message boxes.
 | default | `drc(fast)` |
 | full | `drc(full)` |
 
-### What the results say
+### Result messages
 
 | Window | Read |
 |---|---|

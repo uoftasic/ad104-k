@@ -13,7 +13,7 @@ converted from milliohms to ohms per square.
 | Layers panel | GDS | Physically | Sheet R |
 |---|---|---|---|
 | `nwell.drawing` | 64/20 | an n-type tub in the p-substrate | 950 Ω/□ |
-| (no layer) | | the p-substrate itself. SKY130 has no p-well mask: everything outside the n-well is substrate | 4400 Ω/□ |
+| `pwell.drawing` | 64/44 (marker) | the p-substrate itself. SKY130 has no p-well mask, so Magic draws a p-well only as a marker that lets it reason about the body, and the marker doesn't become a real layer. You don't draw it | 4400 Ω/□ |
 | `diff.drawing` under `nsdm.drawing` | 65/20 + 93/44 | n+ silicon at the surface: an NMOS source or drain | 120 Ω/□ |
 | `diff.drawing` under `psdm.drawing` | 65/20 + 94/20 | p+ silicon at the surface: a PMOS source or drain | 197 Ω/□ |
 | `tap.drawing` under `nsdm.drawing` | 65/44 + 93/44 | n+ silicon **inside the n-well**: a handle on the well | 120 Ω/□ |
