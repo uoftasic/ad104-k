@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import sys
 
-RESULTS = pathlib.Path(__file__).resolve().parents[1] / "results"
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+sys.path.insert(0, str(pathlib.Path(os.environ.get("AD104_COMMON", ROOT.parent / "common")) / "src"))
+import kcheck  # noqa: E402
 
 EXPECTED_CELLS = {
     "sky130_fd_sc_hd__dfxtp_1": 1,
@@ -19,6 +23,9 @@ EXPECTED_CELLS = {
 def read_report():
     path = RESULTS / "report.txt"
     if not path.exists():
+        reason = kcheck.gds_error(RESULTS)
+        if reason:
+            sys.exit(reason)
         sys.exit("results/report.txt is missing - Magic did not finish. Read results/magic.log")
     out = {"why": []}
     for line in path.read_text().splitlines():
@@ -137,8 +144,10 @@ def main() -> int:
                 "      Every violation is about well taps. Nothing in your row ties the\n"
                 "      nwell to VPWR or the substrate to VGND, because sky130_fd_sc_hd\n"
                 "      cells are drawn tapless on purpose - the taps are a separate cell.\n"
-                "      Place a sky130_fd_sc_hd__tapvpwrvgnd_1 at each end of the row\n"
-                "      (`Options -> Library Manager`, then `Place`).\n"
+                "      Place a sky130_fd_sc_hd__tapvpwrvgnd_1 at each end of the row:\n"
+                "      in KLayout, `File -> Import -> Other Files Into Current` reads\n"
+                "      gds/sky130_fd_sc_hd__tapvpwrvgnd_1.gds, and the Instance tool\n"
+                "      places it.\n"
                 "      Look at the extracted netlist too: the body terminals come out on\n"
                 "      a node called VSUBS instead of VGND, which is the same fault seen\n"
                 "      by a different tool."
@@ -150,11 +159,11 @@ def main() -> int:
     if verdict != "match":
         if "pin matching" in verdict:
             problems.append(
-                "netgen matched the circuit and could not match the pins. Every one of\n"
-                "      CLK D A B Y VGND VPWR has to be a label on a shape painted in the top\n"
-                "      cell. A label over a standard cell's rail or pin stays in your block,\n"
-                "      but with no shape of your block's under it Magic moves it onto empty\n"
-                "      space, and a label on space names no net."
+                "netgen matched the circuit and could not match the pins. Each of\n"
+                "      CLK D A B Y VGND VPWR needs a text on met1.label - 68/5 with a box\n"
+                "      on met1.pin - 68/16 under it, both in your top cell, datapath. A\n"
+                "      text alone names a net; the pin box under it makes it a port.\n"
+                "      `Magic -> Check ports` in KLayout lists each text with no pin box."
             )
         elif counts and not any("tapvpwrvgnd" in c for c in rep.get("children", [])):
             problems.append(
@@ -239,7 +248,8 @@ def main() -> int:
     print("      it is the circuit you were given, and then measured the clock ceiling")
     print("      of your own layout.")
     print()
-    print("      `File -> Write GDS` in Magic writes the file a foundry would take.")
+    print("      gds/datapath.gds, the file you saved from KLayout, is the file a")
+    print("      foundry would take.")
     return 0
 
 

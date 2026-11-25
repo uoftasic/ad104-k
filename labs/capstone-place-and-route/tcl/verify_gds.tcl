@@ -1,14 +1,17 @@
-# Capstone — DRC both ways, extract, and extract again with parasitics.
+# Capstone — DRC both ways, extract, and extract again with parasitics, on the
+# GDS file you saved from KLayout.
+#
+# make runs it from the lab folder through $(call ad104_magic,...) in
+# ../common/kcheck.mk, which sets AD104_COMMON. AD104_GDS and AD104_CELL pick
+# another file and cell; make refcheck uses them for the reference.
 set cell datapath
 if {[info exists env(AD104_CELL)]} { set cell $env(AD104_CELL) }
-set src ../mag
-if {[info exists env(AD104_SRC)]} { set src $env(AD104_SRC) }
+set gds ../gds/datapath.gds
+if {[info exists env(AD104_GDS)]} { set gds $env(AD104_GDS) }
 
+source $env(AD104_COMMON)/tcl/read_gds.tcl
 cd results
-addpath $src
-addpath $env(PDK_ROOT)/sky130A/libs.ref/sky130_fd_sc_hd/mag
-load $cell
-select top cell
+ad104::read_gds $gds $cell
 
 set fp [open report.txt w]
 set b [box values]
@@ -34,5 +37,5 @@ ext2spice -o $cell.lvs.spice
 ext2spice cthresh 0
 ext2spice -o $cell.pex.spice
 close $fp
-puts "verify.tcl finished"
+puts "verify_gds.tcl finished"
 quit -noprompt

@@ -1,10 +1,11 @@
 # The reference block
 
-The reference block is `datapath_ref.mag`, which `make ref` regenerates from `tcl/route_ref.tcl`.
+The reference block is `datapath_ref.gds`, which `make ref` regenerates from `tcl/route_ref.tcl`:
+Magic builds the block from the library cells and writes it as GDS.
 
 **Don't open it before you have routed yours.** When you do, `tcl/route_ref.tcl` is the more
 useful file to read, because every rectangle in it has a comment saying where its coordinates
-came from and which rule set its size.
+came from and which rule sets its size.
 
 ## Five decisions in the reference
 
@@ -24,16 +25,16 @@ runs down to y = 0.715, so the via goes there. Finding somewhere else on the sam
 is the routing move you will make most often, and it is why routers keep a blockage map of every
 cell.
 
-**4. The block paints its own metal1 rails over the whole row.** They are electrically redundant:
-the cells' own rails already abut into two continuous strips. They exist so that the *block* has
-geometry of its own to hang a `VGND` label on. A label over a subcell's rail stays in the block
-but lands on empty space (Magic moves it there, because the block has no shape of its own under
-it), and a label on space names no net, so without the block's own rails it would come out of
-extraction with no supply ports at all. To
-see it, delete the two `p m1 -0.46 ...` rail lines in `tcl/route_ref.tcl`, then run `make ref`
-and `make refcheck`: the `ports` line drops to `CLK D A B Y`, and netgen reports
-`Top level cell failed pin matching` on a block that is otherwise perfect.
-`git checkout tcl/route_ref.tcl solutions/` puts everything back.
+**4. The reference paints its own metal1 rails over the whole row, and your block doesn't need
+them.** The reference is built in Magic, where a label over a subcell's rail lands on empty space
+and names no net, so the reference paints rails of its own to hang `VGND` and `VPWR` on. In a GDS
+file, a text with a `met1.pin` box under it makes a port even where the metal under the box
+belongs to a standard cell. That is why your block can put its `VGND` and `VPWR` pin boxes
+straight on the cells' abutted rails, and it gives the same ports, the same LVS match and the same
+timing as the reference. To see what the pin boxes do, open `solutions/datapath_ref.gds` in
+KLayout, delete its seven `met1.pin - 68/16` boxes, save, and run `make refcheck`: the `ports`
+line reads `(none)`, and netgen reports `Top level cell failed pin matching` on a block that is
+otherwise perfect. `git checkout solutions/` puts the reference back.
 
 **5. Two tap cells, one at each end, and none in the middle.** `LU.2` and `LU.3` ask for a tap
 within 15 µm of every diffusion. The row is 14.26 µm wide, so two at the ends is comfortable, and
