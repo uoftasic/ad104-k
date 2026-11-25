@@ -161,7 +161,7 @@ def main() -> int:
             problems.append(
                 "netgen matched the circuit and could not match the pins. Each of\n"
                 "      CLK D A B Y VGND VPWR needs a text on met1.label - 68/5 with a box\n"
-                "      on met1.pin - 68/16 under it, both in your top cell, datapath. A\n"
+                f"      on met1.pin - 68/16 under it, both in your top cell, {cell}. A\n"
                 "      text alone names a net; the pin box under it makes it a port.\n"
                 "      `Magic -> Check ports` in KLayout lists each text with no pin box."
             )
