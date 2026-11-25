@@ -1,7 +1,7 @@
 # Lab 04 — the two blocks you are going to finish.
 #
-# `make scaffold` runs this and overwrites mag/my_buf.mag and mag/my_and2.mag,
-# throwing away your work. Each one contains the two cells already abutted and
+# `make scaffold` runs this into results/mag/ and writes the two blocks to
+# gds/my_buf.gds and gds/my_and2.gds, throwing away your work. Each one contains the two cells already abutted and
 # the block's own power rails. What is missing is the wire between them and the
 # labels that turn shapes into ports.
 
@@ -9,7 +9,11 @@ proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 proc place {cell inst x} { box ${x}um 0um ${x}um 0um; getcell $cell; identify $inst }
 
-cd mag
+# The folder the .mag files go in: mag/, unless make names another in AD104_MAG
+# (AD104-K's make uses results/mag and then writes the GDS files from there).
+set dir mag
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
 addpath .
 
 load my_buf -force
@@ -34,5 +38,5 @@ select top cell
 port makeall
 save my_and2
 
-puts "wrote mag/my_buf.mag and mag/my_and2.mag"
+puts "wrote $dir/my_buf.mag and $dir/my_and2.mag"
 quit -noprompt

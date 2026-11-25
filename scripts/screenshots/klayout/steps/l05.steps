@@ -1,0 +1,44 @@
+# Lab 05 (AD104-K): the two shots of Parts 2 and 3, on the XFCE rig at 1280 x 800.
+#
+# With the rig's container up and a fresh copy of labs/ in RIG_WS/work/ (README.md):
+#
+#   RIG_DISPLAY=:73 RIG_CWD=/w/work/labs/lab-05-what-it-costs \
+#     scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l05.steps
+#
+# Writes l05-ruler-inv1.png and l05-extract-caps.png (crops) to RIG_OUT, with the
+# full screens they come from. Coordinates are for KLayout maximised at 1280 x 800.
+sh /rig/kl.sh gds/my_inv.gds gds/sky130_fd_sc_hd__inv_1.gds
+wait '^KLayout 0\.30.*\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+# The last file named opens in the front tab: inv_1. Its magenta areaid.standardc
+# box is the cell outline. A ruler (K) from its lower-left to its upper-right corner;
+# object snap puts both ends on the corners, and the status bar reads lx 1.38, ly 2.72.
+move 900 600
+key k
+click 536 688
+click 785 193
+move 950 650
+sleep 0.5
+shot l05-ruler-inv1-full
+crop l05-ruler-inv1-full 922x632+198+136 l05-ruler-inv1-canvas
+crop l05-ruler-inv1-full 1120x664+0+104 l05-ruler-inv1
+key Escape
+# Part 3: Magic > Extract with Magic..., With parasitic capacitance, on inv_1.
+click 401 32
+click 401 103
+wait '^Extract with Magic' 30
+click 476 362
+sleep 0.3
+shotwin '^Extract with Magic' l05-extract-caps
+key Return
+wait '^Magic: Extraction' 60
+shot l05-extract-inv1-message
+key Return
+sleep 1
+# The browser comes to the front after the message; close it, then the netlist window.
+click 846 610
+sleep 0.5
+click 1043 642

@@ -1,0 +1,279 @@
+# Lab 04 (AD104-K), Parts 1 to 6: the NAND, the buffer and the AND gate, done as the
+# page says, on the XFCE rig at 1280 x 800, from the scaffold's gds/my_and2.gds and
+# gds/my_buf.gds.
+#
+# With the rig's container up and a fresh copy of labs/ in RIG_WS/work/ (README.md):
+#
+#   RIG_DISPLAY=:73 RIG_CWD=/w/work/labs/lab-04-buffer-and-and \
+#     scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l04a.steps
+#
+# Then run make layout and make in RIG_CWD (g.sh sh 'make'), as the page does. Coordinates
+# are for KLayout maximised at 1280 x 800, after Display > Full Hierarchy, where a block
+# fills the view at 96.67 px per um. One layout per KLayout: with two layouts open as
+# tabs, KLayout 0.30.11 crashed on a typed box size after a text was placed.
+#
+# Part 1: the NAND inside my_and2.
+sh /rig/kl.sh gds/my_and2.gds
+wait '^KLayout 0\.30.*my_and2\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 1100 700
+key shift+f
+sleep 1
+# select the NAND instance (nd0) and Display > Descend Into (E)
+click 420 470
+sleep 0.3
+key e
+sleep 1
+# Layers: diff.drawing, Ctrl+poly.drawing, Ctrl+licon1.drawing, right-click > Show Only Selected
+click 1220 148
+sh xdotool mousemove 1220 215 keydown ctrl click 1 keyup ctrl
+sh xdotool mousemove 1220 248 keydown ctrl click 1 keyup ctrl
+click 1220 248 3
+sleep 0.5
+click 1155 198
+sleep 1
+move 1000 700
+shot l04-series-node-full
+crop l04-series-node-full 1082x610+198+136 l04-series-node
+# Magic > Extract with Magic..., Netlist only, on the cell shown (my_nand2)
+click 401 32
+click 401 103
+wait '^Extract with Magic' 30
+key Return
+wait '^Magic: Extraction' 60
+shot l04-nand-extract-message
+shotwin "^Magic's netlist" l04-nand-netlist
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 1043 642
+sleep 0.5
+# back: Show All, Ascend (Ctrl+E)
+click 1220 148 3
+sleep 0.5
+click 1118 175
+click 1100 700
+key ctrl+e
+#
+# Parts 2 and 3: the buffer.
+sh /rig/kl.sh gds/my_buf.gds
+wait '^KLayout 0\.30.*my_buf\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 1100 700
+key shift+f
+sleep 1
+# li1.drawing, Box (R), from inv1's Y strip to inv2's A square; the corners snap to the edges
+click 1220 282
+move 700 650
+key r
+sleep 0.3
+click 582 497
+click 815 474
+sleep 0.5
+key Escape
+click 156 70
+move 1050 650
+sleep 0.5
+shot l04-buf-wire-full
+crop l04-buf-wire-full 922x610+198+136 l04-buf-wire
+# Magic > Run Magic DRC... (drc(full), Flat, Whole cell preselected), OK
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+key Return
+sleep 4
+shot l04-buf-drc-message
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 156 70
+# texts A and X on li1.label (Text tool, T)
+click 1220 315
+move 700 650
+key t
+click 138 314
+key ctrl+a
+type A
+click 508 486
+click 138 314
+key ctrl+a
+type X
+click 889 470
+sleep 0.3
+# a li1.pin box under each: Box, click the corner, Tab, w, Tab, h, Return
+click 1220 298
+move 700 650
+key r
+click 490 504
+key Tab
+key ctrl+a
+type 0.37
+key Tab
+key ctrl+a
+type 0.37
+key Return
+sleep 0.5
+click 871 498
+key Tab
+key ctrl+a
+type 0.37
+key Tab
+key ctrl+a
+type 0.37
+key Return
+sleep 0.5
+key Escape
+click 156 70
+move 1050 650
+shot l04-buf-pins-full
+# File > Save
+click 20 32
+sleep 0.5
+click 50 502
+sleep 2
+#
+# Part 4: the AND gate.
+sh /rig/kl.sh gds/my_and2.gds
+wait '^KLayout 0\.30.*my_and2\.gds' 120
+sleep 2
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+sleep 1
+click 1100 700
+key shift+f
+sleep 1
+click 1220 282
+move 700 650
+key r
+sleep 0.3
+click 629 498
+click 862 474
+sleep 0.5
+key Escape
+click 156 70
+click 1220 315
+move 700 650
+key t
+click 138 314
+key ctrl+a
+type A
+click 458 486
+click 138 314
+key ctrl+a
+type B
+click 564 486
+click 138 314
+key ctrl+a
+type X
+click 935 461
+sleep 0.3
+click 1220 298
+move 700 650
+key r
+click 440 504
+key Tab
+key ctrl+a
+type 0.37
+key Tab
+key ctrl+a
+type 0.37
+key Return
+sleep 0.5
+click 546 504
+key Tab
+key ctrl+a
+type 0.37
+key Tab
+key ctrl+a
+type 0.37
+key Return
+sleep 0.5
+click 917 479
+key Tab
+key ctrl+a
+type 0.37
+key Tab
+key ctrl+a
+type 0.37
+key Return
+sleep 0.5
+key Escape
+click 156 70
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+key Return
+sleep 4
+shot l04-and2-drc-message
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 156 70
+move 1050 650
+shot l04-and2-wired-full
+click 20 32
+sleep 0.5
+click 50 502
+sleep 2
+#
+# Part 5: Magic > LVS with netgen..., Schematic spice/cells_sch.spice, Subcircuit my_and2
+click 401 32
+click 401 126
+wait '^LVS of' 30
+sleep 0.5
+# the Schematic field has the focus when the dialog opens
+key ctrl+a
+type spice/cells_sch.spice
+sleep 0.5
+shotwin '^LVS of' l04-and2-lvs-dialog
+key Return
+sleep 5
+shot l04-and2-lvs-message
+shotwin "^netgen's report" l04-and2-netgen-report
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 1050 654
+sleep 0.5
+#
+# Part 6: Extract with Magic... on my_and2, then netgen typed in a terminal
+click 401 32
+click 401 103
+wait '^Extract with Magic' 30
+key Return
+wait '^Magic: Extraction' 60
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 1043 642
+sleep 0.5
+# one quoted argument: the steps parser evaluates each line as shell words
+sh 'setsid nohup xterm -T lvs-terminal -geometry 120x30+40+40 -fa "DejaVu Sans Mono" -fs 10 -bg white -fg black -e bash --norc -i > /dev/null 2>&1 < /dev/null &'
+wait '^lvs-terminal$' 20
+sleep 1
+click 400 300
+type "cd /w/work/labs/lab-04-buffer-and-and; export PS1='$ '; clear"
+key Return
+type 'netgen -batch lvs "gds/my_and2.magic.spice my_nand2" "spice/swapped_sch.spice my_nand2" $PDK_ROOT/sky130A/libs.tech/netgen/sky130A_setup.tcl'
+key Return
+sleep 6
+shotwin '^lvs-terminal$' l04-netgen-swapped-stdout
+type clear
+key Return
+type 'cat comp.out'
+key Return
+sleep 1
+shotwin '^lvs-terminal$' l04-netgen-swapped
+type exit
+key Return

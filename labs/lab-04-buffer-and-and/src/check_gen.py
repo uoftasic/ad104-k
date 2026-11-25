@@ -2,22 +2,25 @@
 """Lab 04 verdict for `make gen`: is the generated cell the Lab 03 inverter?
 
 Same shape as Lab 03's verdict: the transistors with their W, L and model, the
-ports, DRC under both rule sets, and netgen's answer. The difference is the
-hierarchy. Each device from Magic's generator is a cell of its own, so the
-extracted netlist has a wrapper subcircuit per device (`.subckt
-sky130_fd_pr__nfet_01v8_HFW449 B D S G`) holding one primitive transistor, and
-an instance line per wrapper in my_inv_gen. Only lines whose model is one of
-the foundry's primitives count as transistors; the wrapper instances do not.
+ports, DRC under both rule sets, netgen's answer, and the plugin's check of the
+layers Magic generates. Each PCell device is a cell of its own in the GDS file;
+the course's GDS reader flattens those cells into my_inv_gen (`gds flatglob
+*__kmp_*`), so the netlist has the two transistors directly. Only lines whose
+model is one of the foundry's primitives count as transistors, which would also
+leave out a wrapper subcircuit's instance line if a device cell were kept.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
+sys.path.insert(0, str(pathlib.Path(os.environ.get("AD104_COMMON", ROOT.parent / "common")) / "src"))
+import kcheck  # noqa: E402
 
 NFET = "sky130_fd_pr__nfet_01v8"
 PFET = "sky130_fd_pr__pfet_01v8"
@@ -99,31 +102,31 @@ def main() -> int:
 
     if not devices:
         problems.append(
-            "No transistors. Place them with Devices 1 → nmos (MOSFET) and\n"
-            "      Devices 1 → pmos (MOSFET) (Part 7), then save with autowrite so\n"
-            "      the device cells are written into mag/ too."
+            "No transistors. Place them with the Instance tool from the\n"
+            "      sky130_magic library (Part 7): sky130_fd_pr__nfet_01v8 and\n"
+            "      sky130_fd_pr__pfet_01v8_hvt. Then File > Save in KLayout."
         )
     if devices and not nfets:
-        problems.append("No NMOS. Place one with Devices 1 → nmos (MOSFET).")
+        problems.append("No NMOS. Place sky130_fd_pr__nfet_01v8 from the sky130_magic library.")
     if devices and not pfets:
-        problems.append("No PMOS. Place one with Devices 1 → pmos (MOSFET).")
+        problems.append("No PMOS. Place sky130_fd_pr__pfet_01v8_hvt from the sky130_magic library.")
     if len(devices) > 2:
         problems.append(
             f"{len(devices)} transistors, and an inverter has two. Look for a device you\n"
-            "      placed twice, or Fingers set above 1 in the device window."
+            "      placed twice, or Fingers set above 1 in the device's PCell parameters."
         )
     for kind, group in (("nfet", nfets), ("pfet", pfets)):
         model, w, l = WANT[kind]
         for d in group:
             if abs(d.get("l", 0) - l) > 1e-9:
-                problems.append(f"A {kind} has L = {d.get('l', 0):g} um, not {l:g}. Set Length (um) in the device window.")
+                problems.append(f"A {kind} has L = {d.get('l', 0):g} um, not {l:g}. Select it, press Q and set Length (um).")
             if abs(d.get("w", 0) - w) > 1e-9:
-                problems.append(f"A {kind} has W = {d.get('w', 0):g} um, not {w:g}. Set Width (um) in the device window.")
+                problems.append(f"A {kind} has W = {d.get('w', 0):g} um, not {w:g}. Select it, press Q and set Width (um).")
             if d["model"] != model:
                 problems.append(
                     f"The PMOS came out as {d['model']}, not {model}.\n"
-                    "      Pick the hvt device: point at the pmos, press i, then q, set\n"
-                    f"      Device type to {PFET_HVT} and click Okay."
+                    "      Delete it and place the hvt device from the sky130_magic library,\n"
+                    f"      {PFET_HVT}, in its place."
                 )
 
     print()
@@ -131,10 +134,10 @@ def main() -> int:
     missing = [p for p in PORTS if p not in ports]
     if missing:
         problems.append(
-            f"No port called {', '.join(missing)}. Put the box on metal1 that you painted\n"
-            "      in my_inv_gen itself, open Edit → Text ..., type the name, tick Port\n"
-            "      enable and click Okay. A label over a device cell's own metal stays\n"
-            "      in my_inv_gen with nothing of my_inv_gen's under it, and names no net."
+            f"No port called {', '.join(missing)}. A text names a net, and a pin box\n"
+            "      under it makes the net a port. In my_inv_gen, draw a text with the\n"
+            "      name on met1.label - 68/5 over the net's metal1, and a box on\n"
+            "      met1.pin - 68/16 under the text."
         )
 
     print()
@@ -148,15 +151,15 @@ def main() -> int:
     if any("met1.6" in w for w in rep["why"]):
         problems.append(
             "met1.6: a piece of metal1 below the minimum area. A gate contact the\n"
-            "      wiring does not use is a lone 0.29 x 0.23 um pad. Untick it: point at\n"
-            "      the device, press i, then q, untick Add bottom gate contact (nmos) or\n"
-            "      Add top gate contact (pmos), click Okay, and re-check the wiring that\n"
-            "      touched that device, because it moves."
+            "      wiring does not use is a lone 0.29 x 0.23 um pad. Untick it: select\n"
+            "      the device, press Q, and on the PCell tab untick Add bottom gate\n"
+            "      contact (nfet) or Add top gate contact (pfet), then OK. Re-check the\n"
+            "      wiring that touched that device, because it moves."
         )
     elif rep["fast"] or rep["full"]:
         problems.append(
-            "DRC violations. Every one names the rule it broke: run Drc → DRC update\n"
-            "      and Drc → DRC report in Magic, or read the rules listed above."
+            "DRC violations. Every one names the rule it broke: run Magic > Run Magic\n"
+            "      DRC... in KLayout, or read the rules listed above."
         )
 
     print()
@@ -166,7 +169,7 @@ def main() -> int:
         if "pin matching" in verdict:
             problems.append(
                 "Netgen matched the circuit and could not match the pin names. Two\n"
-                "      labels are on the wrong shapes, or one is missing."
+                "      texts are on the wrong shapes, or one is missing."
             )
         else:
             problems.append(
@@ -175,6 +178,11 @@ def main() -> int:
                 "      usual cause is a wire that stops short of a device's pad or strip,\n"
                 "      or a guard ring with no tie to its rail."
             )
+
+    layer_lines, layer_problems = kcheck.layers(RESULTS, args.cell)
+    print("\n".join(layer_lines))
+    print()
+    problems += layer_problems
 
     if not problems:
         print("PASS  Two generated transistors, the right flavours, W and L, four ports,")

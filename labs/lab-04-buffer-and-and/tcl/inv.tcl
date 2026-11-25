@@ -1,6 +1,7 @@
 # Lab 03 — the reference inverter, drawn command by command.
 #
-# `make ref` runs this and writes mag/my_inv.mag. Read it after you
+# Lab 04's `make cells` runs this and writes my_inv.mag into results/mag/, which
+# `make scaffold` then writes into the blocks' GDS files. Read it after you
 # have drawn yours, not before. Every line is a command you could type into
 # Magic's tkcon console, in this order.
 #
@@ -12,7 +13,11 @@
 proc p {layer x1 y1 x2 y2} { box ${x1}um ${y1}um ${x2}um ${y2}um; paint $layer }
 proc lab {layer x1 y1 x2 y2 name} { box ${x1}um ${y1}um ${x2}um ${y2}um; label $name c $layer }
 
-cd mag
+# The folder the .mag files go in: mag/, unless make names another in AD104_MAG
+# (AD104-K's make uses results/mag and then writes the GDS files from there).
+set dir mag
+if {[info exists env(AD104_MAG)]} { set dir $env(AD104_MAG) }
+cd $dir
 load my_inv -force
 
 # ---------------------------------------------------------------- the frame
@@ -68,5 +73,5 @@ lab m1 1.20 0.05 1.45 0.30 VGND
 select top cell
 port makeall
 save my_inv
-puts "wrote mag/my_inv.mag"
+puts "wrote $dir/my_inv.mag"
 quit -noprompt

@@ -1,0 +1,199 @@
+# Lab 04 (AD104-K), Parts 7 and 8: a new layout, the two PCell transistors from the
+# sky130_magic library, Magic DRC before and after the gate contacts are unticked.
+# XFCE rig at 1280 x 800.
+#
+#   RIG_DISPLAY=:73 RIG_CWD=/w/work/labs/lab-04-buffer-and-and \
+#     scripts/screenshots/klayout/g.sh steps scripts/screenshots/klayout/steps/l04b.steps
+#
+# It starts KLayout with no file (klayout -e -n sky130A), as the page does, and
+# leaves gds/my_inv_gen.gds saved with the two devices and their options.
+sh 'pkill -x klayout; sleep 1; pkill -9 -x klayout; rm -f gds/my_inv_gen.gds; date +%s.%N > /out/logs/klayout.t0; setsid nohup klayout -e -n sky130A > /out/logs/klayout-nofile.log 2>&1 < /dev/null &'
+wait '^KLayout 0\.30' 120
+sleep 3
+ifwin '^Tip$' key Return
+sh /rig/maximize.sh '^KLayout 0\.30'
+# with no file the Tip question can come a few seconds later
+sleep 4
+ifwin '^Tip$' key Return
+sleep 1
+# File > New Layout: Technology sky130A, Top cell my_inv_gen, Initial window size 8
+click 20 32
+sleep 0.5
+click 72 11
+wait '^New Layout$' 20
+sleep 0.5
+click 690 196
+sleep 0.5
+click 594 220
+sleep 0.3
+click 527 226
+key ctrl+a
+type my_inv_gen
+click 527 284
+key ctrl+a
+type 8
+sleep 0.3
+shotwin '^New Layout$' l04-new-layout
+click 797 541
+sleep 2
+# File > Save As, gds/my_inv_gen.gds, then OK in Save Layout Options
+click 20 32
+sleep 0.5
+click 60 525
+wait "^Save Layout 'new'" 20
+sleep 0.5
+type gds/my_inv_gen.gds
+key Return
+wait '^Save Layout Options' 20
+sleep 0.5
+shot l04-save-options
+click 820 676
+sleep 1.5
+# Layers panel: right-click, untick Hide Empty Layers
+click 1200 400 3
+sleep 0.8
+click 1150 315
+sleep 0.5
+# Instance tool, widen the left dock, Library sky130_magic
+click 600 70
+sleep 1
+drag 194 650 520 650
+sleep 1
+click 278 305
+sleep 1
+shot l04-library-combo-full
+crop l04-library-combo-full 730x150+0+290 l04-library-combo
+click 383 375
+sleep 0.5
+# Cell: the magnifier, Filter, Ok
+click 68 330
+wait '^Select Cell' 20
+type sky130_fd_pr__nfet_01v8
+sleep 1
+shotwin '^Select Cell' l04-select-cell
+click 722 582
+sleep 1
+# PCell tab: Finger width 0.65; Length 0.1 to see Magic's correction
+click 210 276
+sleep 1
+click 438 305
+key ctrl+a
+type 0.65
+key Tab
+sleep 1
+click 438 330
+key ctrl+a
+type 0.1
+key Tab
+sleep 1.5
+move 14 331
+sleep 2.8
+shot l04-length-warning-full
+crop l04-length-warning-full 520x480+0+250 l04-length-warning
+# place the NMOS: the device's centre goes where you click
+move 822 559
+sleep 0.5
+click 822 559
+sleep 1.5
+# the hvt PMOS above it
+click 145 276
+sleep 0.5
+click 68 330
+wait '^Select Cell' 20
+click 630 132
+key ctrl+a
+type sky130_fd_pr__pfet_01v8_hvt
+sleep 1
+click 722 582
+sleep 1
+click 210 276
+sleep 1
+click 438 305
+key ctrl+a
+type 1
+key Tab
+sleep 1
+move 822 320
+sleep 0.8
+click 822 320
+sleep 1.5
+key Escape
+click 156 70
+move 1000 700
+key shift+f
+sleep 1
+shot l04-placed-full
+crop l04-placed-full 600x610+520+136 l04-placed
+click 20 32
+sleep 0.5
+click 50 502
+sleep 2
+# Part 8: Magic > Run Magic DRC...
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+key Return
+sleep 5
+shot l04-gen-drc-message
+key Return
+sleep 1
+# the browser: By Category > Magic DRC > met1.6, first marker
+click 381 215
+sleep 0.5
+click 402 258
+sleep 0.5
+click 450 273
+sleep 0.5
+click 700 200
+sleep 1
+shotwin '^Marker Database Browser' l04-gen-drc-met16
+click 846 610
+sleep 0.5
+click 156 70
+click 1100 720
+key f
+sleep 1
+# the PMOS: select, Q, PCell parameters, untick Add top gate contact, Ok
+click 760 300
+sleep 0.3
+key q
+wait '^Object Properties' 20
+sleep 1
+click 614 501
+sleep 0.5
+shotwin '^Object Properties' l04-instance-props
+click 1020 673
+sleep 2
+# the NMOS: untick Add bottom gate contact
+click 760 600
+sleep 0.3
+key q
+wait '^Object Properties' 20
+sleep 1
+wheel 450 400 3
+sleep 0.5
+click 614 335
+sleep 0.5
+shotwin '^Object Properties' l04-instance-props-nfet
+click 1020 673
+sleep 2
+click 156 70
+click 1100 720
+key f
+sleep 0.5
+click 401 32
+click 401 56
+wait '^Run Magic DRC' 30
+key Return
+sleep 5
+shot l04-gen-drc2-message
+key Return
+sleep 1
+click 846 610
+sleep 0.5
+click 156 70
+click 20 32
+sleep 0.5
+click 50 502
+sleep 2
+shot l04-gen-saved
