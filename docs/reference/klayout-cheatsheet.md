@@ -97,9 +97,9 @@ plugin's dialogs and message boxes.
 
 | Window | Read |
 |---|---|
-| DRC message | the first line, such as `18 DRC error markers in drc_03, 2 rules: licon.8 10, licon.8a 8.` or `No DRC errors in inv_ref.`; Magic's own count, the number `make` prints, is `Magic's drc list count total N` further down |
+| DRC message | the first line, such as `Magic counts 14 DRC errors in drc_03. The report has 18 error markers, 2 rules: licon.8 10, licon.8a 8.` or `No DRC errors in inv_ref.`; Magic's count, 14 here, is the number `make` prints, and the markers are the boxes in the browser |
 | Check generated layers message | the first line, such as `In my_inv: 1 transistor that Magic reads as another device or none; 2 shapes or cuts that Magic drops (licon1.drawing).`; on a finished cell `F1 0, F2 0, F3 0, F4 0` |
-| Check ports message | `In my_inv: 1 text that names a net in Magic but makes no pin (A).`; on a finished cell every `P` count is 0 |
+| Check ports message | `In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).`; on a finished cell `No port findings in my_inv.`, followed on a cell with the plugin's devices by a note that their texts are information |
 | LVS message | `inv_ref matches my_inv in my_inv_sch.spice.`, or `... does not match ...` with what the report marks |
 | Extract message | `Magic extracted inv_ref (netlist only).` and the netlist's path |
 
@@ -112,8 +112,8 @@ plugin's dialogs and message boxes.
 | `Info` | the item's text: for DRC, Magic's message, the rule sets that have the rule and the line of Magic's tech file |
 | counts | `8 (7)`: 8 items, 7 not yet looked at; `- 1` or `all waived`: information only (`Export`, `Magic said`) |
 | the green arrow, top left | reruns the same check and replaces the report |
-| double-click the title bar | maximise; then drag the divider between `Directory` and `Markers` to the left to read a long item whole |
-| `Close` | closes it; do this before you use the `Magic` menu again |
+| double-click the title bar | maximise, to read a long item whole in `Info`; the browser opens at its normal size again after the next check. Drag the right-hand edge of the `Cell / Category` heading to the right to read long category names |
+| `Close` | closes it |
 
 ### Windows you may meet
 
@@ -133,16 +133,12 @@ plugin's dialogs and message boxes.
    replaces the file you had open. Start KLayout with the file's name instead.
 3. **Two files in one KLayout** crashed it with `Application Crashed` when a typed box was
    finished.
-4. **The Marker Database Browser stays in front**, over the `Magic` menu. Close it first.
-5. **Return in the browser** opens its `Configuration` dialog; click `Cancel`.
-6. **After `Browse...` in the LVS dialog**, Return opens the file dialog again. Click `OK`.
-7. **Undo includes layer visibility**, so `U` after `Show Only Selected` may undo that instead of
+4. **Return in the browser** opens its `Configuration` dialog; click `Cancel`.
+5. **Undo includes layer visibility**, so `U` after `Show Only Selected` may undo that instead of
    your edit.
-8. **Subcells and the plugin's devices draw as empty frames** until `Shift+F`.
-9. **A new layout's Layers panel is empty** until you untick `Hide Empty Layers`.
-10. **The Box tool stays on** after a box; Escape goes back to `Select`.
-11. **LVS with netgen... on a layout holding `sky130_magic` devices** stops with
-    `lvs: netgen failed` in plugin v0.6.2.
+6. **Subcells and the plugin's devices draw as empty frames** until `Shift+F`.
+7. **A new layout's Layers panel is empty** until you untick `Hide Empty Layers`.
+8. **The Box tool stays on** after a box; Escape goes back to `Select`.
 
 ## netgen in a terminal
 

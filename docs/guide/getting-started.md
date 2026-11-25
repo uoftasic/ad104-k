@@ -52,7 +52,7 @@ it is in KLayout, runs Magic or netgen on that copy in the background, and shows
 found.
 
 The plugin lives in your workspace, in `/foss/designs/klayout/salt/klayout-magic-pcells`, and
-`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.2`. `.designinit` adds
+`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.3`. `.designinit` adds
 `/foss/designs/klayout` to `KLAYOUT_PATH`, the list of folders where KLayout looks for
 technologies and packages, so KLayout loads the plugin when it starts.
 The plugin also adds the `sky130_magic` library of transistors, which Lab 04 uses.
@@ -124,8 +124,8 @@ the result in plain words, such as `No DRC errors in inv_ref.`, and the lines af
 details. Behind the message, the Marker Database Browser opens with what the check found, and
 extraction adds a window with Magic's netlist, and LVS adds one with netgen's report.
 
-The browser stays in front of the main window, over the `Magic` menu. Click its `Close` button
-when you're done with it, or drag it aside by its title bar.
+The browser opens in front of the drawing, just below the menu bar, so the `Magic` menu stays
+in reach. Click its `Close` button when you're done with it, or drag it aside by its title bar.
 
 `make` runs the same Magic and netgen on the file you saved, so on a saved layout a check in
 KLayout and `make` give the same verdict.
@@ -170,7 +170,6 @@ Setup problems with `.designinit` and `mod` are covered at the step where they h
 | KLayout closes with `Application Crashed` | Two files were open in one KLayout. Start KLayout again with one file. |
 | `Save Hierarchical Layout failed` and `The library map file could not be read` | You pressed `Ctrl+S`, which in this image belongs to a plugin for cell libraries. Save with `File → Save`. |
 | `Save Needed` when you close KLayout, with only `Exit Without Saving` and `Cancel` | You have unsaved changes. Click `Cancel`, then `File → Save`, then close KLayout. |
-| The Marker Database Browser covers the `Magic` menu | It stays in front after every check. Click its `Close` button, or drag it aside by its title bar. |
 | The Layers panel is empty | It hides layers with no shapes, and a new layout has none. Right-click in the panel and untick `Hide Empty Layers`. |
 | Cells, or the transistors from `sky130_magic`, show as empty frames with a name in them | KLayout draws only the top level of the hierarchy until you press `Shift+F`. |
 | A `Which PDK?` window when you run a check | The plugin can't tell which process the layout is for. `.designinit` tells it with `KMP_PDKS=sky130A`; in our runs the window appeared only with that variable unset. Choose `sky130A` and click `OK`. |

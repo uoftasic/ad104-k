@@ -40,12 +40,16 @@ click 401 103
 wait '^Extract' 10
 sleep 0.5
 key Return
-wait '^Magic: ' 60
+# The first check of a session starts Magic behind a progress window with the result's
+# title: wait for the netlist window, which comes with the result.
+wait "^Magic's netlist" 90
 sleep 0.5
+wait '^Magic: ' 60
 key Return
 sleep 1
 # The browser opens in front of the netlist window; close it.
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 shotwin "^Magic's netlist" ad104k-g-netlist
 sh "wmctrl -c \"Magic's netlist\""
@@ -87,12 +91,13 @@ sleep 0.6
 shot g-lvs-dialog
 key shift+Tab
 key Return
-wait '^Magic: ' 60
+wait "^netgen's report" 90
 sleep 0.5
 shotwin '^Magic: ' g-lvs-message
 key Return
 sleep 1
-click 846 610
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
 shotwin "^netgen's report" ad104k-g-netgen-report
 sh "wmctrl -c \"netgen's report\""
@@ -108,41 +113,40 @@ click 401 32
 click 401 56
 wait '^Run Magic DRC' 10
 sleep 0.5
-# OK in the dialog (drc(full), Flat and Whole cell are preselected)
-click 665 442
-wait '^Magic: ' 60
+# OK in the dialog (drc(full), Flat and Whole cell are preselected); Return presses it
+key Return
+wait '^Marker Database Browser' 90
 sleep 0.5
 shotwin '^Magic: ' g-drc-message
 key Return
 sleep 1
-# Drag the browser to the left, so the marker shows on the layout beside it.
-drag 600 41 250 41
+# Drag the browser, which opens below the menu bar, to the left, so the marker shows on the
+# layout beside it.
+drag 600 61 250 61
 sleep 0.5
 # By Category, then a wider column, then Magic DRC, licon.8a, its message, the first marker.
-click 25 215
+click 25 235
 sleep 0.4
-drag 117 183 190 183
-click 46 244
+drag 117 203 190 203
+click 46 264
 sleep 0.4
-click 67 259
+click 67 279
 sleep 0.4
-click 140 274
+click 140 294
 sleep 0.5
-click 395 203
+click 395 223
 sleep 1
 move 640 790
 sleep 0.5
 shot g-drc
 crop g-drc 1280x769+0+0 ad104k-g-drc-browser
-# Maximise the browser and widen the Info pane, to read the whole marker.
-dclick 250 41
+# Maximise the browser: the Info pane gets the width, and shows the whole marker.
+dclick 250 61
 sleep 1
-drag 999 400 300 400
-sleep 0.4
-wheel 700 500 -10
+wheel 700 560 -10
 sleep 0.5
 shot g-drc-max
-crop g-drc-max 980x245+300+445 ad104k-g-drc-info
+crop g-drc-max 980x245+280+445 ad104k-g-drc-info
 sh "wmctrl -c 'Marker Database Browser'"
 
 # --- 5. Lab 04's NAND, from the AND scaffold (stick-diagrams page)

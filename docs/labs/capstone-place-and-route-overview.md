@@ -84,18 +84,18 @@ What does a row of four standard cells look like before you wire anything?
    - Style `drc(full)`. The message starts:
 
      ```
-     62 DRC error markers in datapath, 3 rules: LU.2 31, LU.3 30, nwell.4 1.
+     Magic counts 32 DRC errors in datapath. The report has 62 error markers, 3 rules: LU.2 31, LU.3 30, nwell.4 1.
      ```
 
-     The 62 are markers, and Magic draws several markers for one violation. Further down the
-     message, `Magic's drc list count total 32 in the top cell` is Magic's own count, the number
-     `make` prints.
+     Magic's own count, 32, is the number `make` prints. The 62 are markers, and Magic draws
+     several markers for one violation.
 
    In the Marker Database Browser, open By Cell → `[datapath]` → `Magic DRC`: the three rules are
    listed, and every marker is in your block, none in the library cells. Select a rule's message
-   to read it in the Info pane.
+   to read it in the Info pane. The picture shows the browser maximised, which you do by
+   double-clicking its title bar.
 
-   ![The Marker Database Browser, maximised: By Cell, [datapath], Magic DRC with nwell.4 (1), LU.3 (30) and LU.2 (31); the nwell.4 message is selected and the Info pane reads All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only)](../assets/img/ad104k-cap-01-drc-full.png)
+   ![The Marker Database Browser, maximised: By Cell open with [datapath], under it Export and Magic DRC, which lists nwell.4, LU.3 and LU.2; the nwell.4 message is selected and the Info pane reads All nwells must contain metal-connected N+ taps (nwell.4), In the styles: drc(full) (drc(full) only)](../assets/img/ad104k-cap-01-drc-full.png)
 
    *The bare placement under `drc(full)`. Info says `nwell.4` is in `drc(full)` only, which is why
    `drc(fast)` found nothing.*
@@ -284,7 +284,8 @@ How does your block get pins of its own?
 
 2. A pin's pad stands on its own, so it also has to meet `met1.6`, metal1's minimum area. Draw
    the first pad 0.29 × 0.23 µm, the smallest that meets `met1.4` and `met1.5`, and run DRC with
-   `drc(fast)`. The message says `3 DRC error markers in datapath, rule met1.6.`, and the browser
+   `drc(fast)`. The message says
+   `Magic counts 3 DRC errors in datapath. The report has 3 error markers, rule met1.6.`, and the browser
    gives the rule:
 
    ```
@@ -308,7 +309,7 @@ How does your block get pins of its own?
 5. Ask the tool which texts make no port: `Magic → Check ports`. The message says:
 
    ```
-   In datapath: 7 texts that name nets in Magic but make no pins (CLK, D, A, B, Y, VGND, ...); 1 pin box with no text.
+   In datapath: 7 texts that name nets in Magic but make no ports (CLK, D, A, B, Y, VGND, ...).
    ```
 
    In the browser, By Cell → `[datapath]` has one P2 item for each of your texts. Each reads like
@@ -320,15 +321,13 @@ How does your block get pins of its own?
    The form both accept is a text on 68/5 over a box on 68/16.
    ```
 
-   The Info pane cuts the lines short; drag the divider on the left of the Markers list to widen
-   it. The one item under `[sky130_fd_sc_hd__and2_0]` is a P4, a pin box with no text inside the
-   foundry's `and2_0` cell. It isn't yours, you can't change it, and LVS matches with it there.
+   At the browser's normal size the Info pane cuts these lines short; maximise the browser to
+   read them whole.
 
 6. Turn the texts into ports: pick `met1.pin - 68/16` and draw a box under each text, the size of
    the pad for the five signal pins (object snap puts the clicks on the pad's corners), and a box
    inside the rail under `VGND` and under `VPWR`. Run `Magic → Check ports` again: the message
-   says `In datapath: 1 pin box with no text.`, which is the `and2_0` item from step 5, and no P2
-   items are left.
+   says `No port findings in datapath.`
 
 7. Save again and run `make layout`:
 

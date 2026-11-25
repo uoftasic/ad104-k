@@ -17,7 +17,7 @@ labs to do.
 |---|---|
 | **Track** | Analog |
 | **Prerequisites** | IC101 → AD101 → AD102 → AD103 |
-| **Workbench** | `hpretl/iic-osic-tools:2026.08` — KLayout 0.30.11, Magic 8.3.681, netgen 1.5.323, ngspice 47; klayout-magic-pcells v0.6.2 from the workspace |
+| **Workbench** | `hpretl/iic-osic-tools:2026.08` — KLayout 0.30.11, Magic 8.3.681, netgen 1.5.323, ngspice 47; klayout-magic-pcells v0.6.3 from the workspace |
 | **Time** | About 20 hours, self-paced |
 
 ## Quick start

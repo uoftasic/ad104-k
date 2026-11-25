@@ -35,6 +35,8 @@ crop cap-b-row-end 1280x30+0+745 cap-b-row-end-status
 key Escape
 
 # Part 1: DRC, drc(fast) then drc(full)
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 56
 wait '^Run Magic DRC' 20
@@ -46,6 +48,8 @@ key Return
 sleep 0.3
 shotwin '^Run Magic DRC' cap-c-fast-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-c-fast-message
@@ -53,6 +57,8 @@ key Return
 sleep 0.8
 sh wmctrl -c 'Marker Database Browser'
 sleep 0.5
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 56
 wait '^Run Magic DRC' 20
@@ -65,15 +71,18 @@ key Return
 sleep 0.3
 shotwin '^Run Magic DRC' cap-d-full-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-d-full-message
 key Return
 sleep 0.8
-# the browser: maximise, widen the first column, By Cell > datapath > Magic DRC > nwell.4
-dclick 629 41
+# the browser, below the menu bar: maximise, widen the first column, By Cell > datapath >
+# Magic DRC > nwell.4
+dclick 629 61
 sleep 1
-drag 113 152 420 152
+drag 113 152 268 152
 click 20 169
 sleep 0.3
 click 41 184
@@ -746,6 +755,8 @@ click 917 615
 gone '^Object Properties' 10
 key Escape
 
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 56
 wait '^Run Magic DRC' 20
@@ -757,6 +768,8 @@ key Return
 sleep 0.3
 shotwin '^Run Magic DRC' cap-i-nets-fast-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-i-nets-fast-message
@@ -885,6 +898,8 @@ click 917 615
 gone '^Object Properties' 10
 key Escape
 
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 56
 wait '^Run Magic DRC' 20
@@ -896,6 +911,8 @@ key Return
 sleep 0.3
 shotwin '^Run Magic DRC' cap-k-met16-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-k-met16-message
@@ -1407,6 +1424,8 @@ click 917 615
 gone '^Object Properties' 10
 key Escape
 
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 56
 wait '^Run Magic DRC' 20
@@ -1418,6 +1437,8 @@ key Return
 sleep 0.3
 shotwin '^Run Magic DRC' cap-l-pads-fast-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-l-pads-fast-message

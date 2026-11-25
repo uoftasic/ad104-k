@@ -37,11 +37,11 @@ The container mounts a host folder at `/w`, standing in for the workspace's
 `/foss/designs`, and sources its `env.sh` before anything runs. Both rigs take
 it from `RIG_WS` and stop if that is not set. It holds `env.sh`, a `git archive`
 of the klayout-magic-pcells plugin at one tag, so the plugin's own checkout is
-only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.2,
-the version the workspace pins. From the root of the repo, make one outside it:
+only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.3.
+From the root of the repo, make one outside it:
 
 ```bash
-scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.2
+scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.3
 ```
 
 ```
@@ -105,8 +105,9 @@ desktop first. Every container gets `--cpus 2 --memory 3g`. Check `docker ps`
 when you are done. PNGs go to `RIG_OUT`, and the logs (Xvfb, XFCE, KLayout,
 the rig's own, and `desktop.txt` with xfwm4's settings) to its `logs/`.
 
-What the rig showed at 1280 × 800 with plugin v0.6.2, in the run that checked it
-(`examples/magic_menu.steps` and single steps on `labs/common/test/v_base.gds`):
+What the rig showed at 1280 × 800, first with plugin v0.6.2 in the run that checked it
+(`examples/magic_menu.steps` and single steps on `labs/common/test/v_base.gds`), and
+then with v0.6.3 in the steps files' runs:
 
 - xfwm4 reports `placement_mode=center`, `double_click_action=maximize`, click to
   focus, and a work area of 1280 × 769 above a 31-pixel panel.
@@ -120,15 +121,26 @@ What the rig showed at 1280 × 800 with plugin v0.6.2, in the run that checked i
 - Maximised, the Magic menu is at (401, 32), with its eight entries at y = 56,
   78, 103, 126, 151, 174, 199 and 221, as the re-spike measured.
 - Run Magic DRC... opened with Style `drc(full)` and Mode Flat selected
-  (`KMP_DRC_MODE=flat`). Return pressed OK in that dialog and in the result
-  message boxes.
-- After the result message closes, the Marker Database Browser stays in front
-  of the main window. Its title bar runs from about x = 358 to 900 at y = 28 to
-  55, over the Magic menu's position, so a click at (401, 32) lands on the
-  browser. Close the browser (its Close button) or move it before the next
-  menu click. The re-spike's notes about bringing the browser back from the
-  taskbar were written for plugin 0.6.1, under which the browser went behind
-  the main window.
+  (`KMP_DRC_MODE=flat`), with the keyboard focus on the Style list, so Home and
+  Down pick a style without opening the list. Return pressed OK in that dialog
+  and in the result message boxes.
+- With v0.6.3, the Marker Database Browser comes up below the menu bar when the
+  result message closes: at its normal size its title bar is at y = 61 and its
+  Close button at (846, 630), and the Magic menu at (401, 32) stays clear. A
+  browser dragged elsewhere opens there again for the rest of the KLayout
+  session (Lab 01 and 02 drag it to x = 7, Close at (490, 630)). One that was
+  maximised comes back at about 583 × 625, Close at about (880, 675), a few
+  pixels up or down from one check to the next. A click on the main window,
+  the Magic menu included, puts the browser behind it until the next check.
+  Under v0.6.2 the browser's title bar was at y = 28 to 55, over the Magic
+  menu.
+- Magic's netlist window and netgen's report open below the menu bar too,
+  behind the browser, with their Close button at about (1050, 675); the steps
+  files close them with `activate` and Escape. netgen's report is titled
+  `netgen's report: <cell> against <subcircuit> in <schematic file>`.
+- The LVS dialog opens over the middle of the main window, Browse... at
+  (914, 368) and OK at (824, 428), and Return presses OK, also straight after
+  Browse....
 - Check generated layers and Run Magic DRC... wrote no file next to the layout;
   their reports stay in the plugin's cache.
 - Restarting KLayout with `kl.sh` left one KLayout and one Magic process
@@ -151,14 +163,17 @@ can grade it.
 | `l03.steps` | `lab-03-draw-an-inverter` | `ad104k-l03-01` to `-10`; starts with `make scaffold` |
 | `l04a.steps` | `lab-04-buffer-and-and` | `ad104k-l04-01` to `-05` (Parts 1 to 6) |
 | `l04b.steps` | `lab-04-buffer-and-and` | `ad104k-l04-06` to `-11` (Parts 7 and 8) |
+| `l04c.steps` | `lab-04-buffer-and-and` | `ad104k-l04-12` (Part 9); run it after `l04b.steps` in the same session, and it ends with `make gen` |
 | `l05.steps` | `lab-05-what-it-costs` | `ad104k-l05-01`, `-02` |
+| `l05b.steps` | `lab-05-what-it-costs` | none: Part 9's extraction of the `my_inv_gen.gds` that `l04c.steps` saved |
 | `cap1.steps`, `cap2.steps`, `cap3.steps` | `capstone-place-and-route` | `ad104k-cap-01` to `-09`; run the three in order in one session. `cap_gen.py` writes them |
 | `g.steps` | the `labs` folder itself, `/w/work/labs` | `ad104k-g-*` |
 
-## Pitfalls met with plugin v0.6.2
+## Pitfalls
 
-These came up while the labs' steps files were written, at 1280 × 800 under
-XFCE. The ones a student meets are on the pages too.
+These came up while the labs' steps files were written with plugin v0.6.2 and
+re-run with v0.6.3, at 1280 × 800 under XFCE. The ones a student meets are on
+the pages too.
 
 - **One layout per KLayout.** With two or more layouts loaded, finishing a box
   with the Box tool (Return after the typed `w:` and `h:`) crashed KLayout
@@ -167,17 +182,20 @@ XFCE. The ones a student meets are on the pages too.
 - **File > Open loses the technology.** In a KLayout started with
   `klayout -e -n sky130A FILE`, a file opened with File > Open replaces the open
   one and shows bare layer numbers. Restart KLayout on the new file instead.
-- **The browser stays in front.** After every check the Marker Database Browser
-  opens over the Magic menu's position (see above), and once it has been
-  maximised it opens maximised for the rest of the session, over the whole main
-  window. Close it before the next menu click.
+- **The first check waits for Magic.** The first check of a KLayout session
+  starts Magic behind a progress window (`starting Magic`) whose title is the
+  result message's, `Magic: <check>`, and Return there presses Cancel. Wait for
+  something that comes with the result instead: the netlist file
+  (`waitfile`), the netlist or report window, or the Marker Database Browser
+  after closing the old one (`cap_gen.py` does the last for every check).
+- **Object snap pulls clicks onto texts.** A pin box corner clicked near a text
+  lands on the text's position, which can be off Magic's 5 nm grid and outside
+  the box the text was meant to sit in. `l04c.steps` draws each pin box first,
+  then the text in its middle.
 - **Dialogs keep their last choice.** Run Magic DRC keeps its Style and Mode,
   and LVS with netgen keeps the schematic for each cell, even after KLayout is
   restarted in the same container. Set every field in the steps file rather
   than relying on what the dialog opens with.
-- **Return after Browse... in the LVS dialog** opens the file dialog again,
-  because the focus stays on Browse...; click OK instead. OK and Browse... can
-  move by about 15 px from one opening to the next, so take a `shot` first.
 - **Object snap.** At the zoom `F` gives, a corner clicked near another shape's
   edge can land on that edge, up to about 0.07 µm away. Zoom in with the wheel
   before clicking a corner near another shape.

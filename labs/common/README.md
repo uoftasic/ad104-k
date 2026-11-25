@@ -90,7 +90,7 @@ problems += layer_problems
 `kcheck.layers()` fails on every F1, F2, F3 and F4 finding, quoting the
 plugin's text after the category name KLayout's browser shows. F1, F2 and F4
 come before F3, because a missing implant also drops the contacts on that
-diffusion, and plugin 0.6.2's F3 text says so. Items the plugin marks as
+diffusion, and the plugin's F3 text says so. Items the plugin marks as
 information (F5, the device list) don't fail. A finding that Magic reads
 nothing in the cell fails too, and is listed first. When the plugin is missing, the FAIL text tells the student
 to update the workspace and load `.designinit` again; when the command ran but
@@ -131,7 +131,7 @@ from the AD104-K spike (`inv_hand_pins.gds`), which the plugin 0.6.1 re-spike
 called `v_base.gds`. `v_no_nsdm.gds` is Phase 0-K's variant of it with no `nsdm`.
 Both have the top cell `my_inv`.
 
-On the workbench image with plugin v0.6.2, the `no-nsdm` case printed:
+On the workbench image with plugin v0.6.3, the `no-nsdm` case printed:
 
 ```
       DRC, default rule set  9
@@ -143,4 +143,4 @@ On the workbench image with plugin v0.6.2, the `no-nsdm` case printed:
 and its layers check gave one F2, the gate that Magic reads as
 `sky130_fd_pr__pfet_01v8` because no `nsdm` is over its diffusion, and two F3,
 the two contact cuts on that diffusion, which Magic drops because the diffusion
-has neither `nsdm` nor `psdm`. The seven cases took 4.5 s.
+has neither `nsdm` nor `psdm`. The seven cases took 4.9 s.

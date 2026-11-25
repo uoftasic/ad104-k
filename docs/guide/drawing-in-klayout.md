@@ -121,13 +121,13 @@ The supply pins of the course's cells are on metal1, so their texts go on `met1.
 and their pin boxes on `met1.pin - 68/16`. Draw pin boxes with the Box tool, as above; the labs
 don't use the toolbar's `Pin` button.
 
-`Magic → Check ports` checks this for you. On Lab 03's inverter with a text `A` and no pin box
-under it, its message starts `In my_inv: 1 text that names a net in Magic but makes no pin (A).`,
-and its item in the Marker Database Browser says that the text "names a net in Magic but makes
-no port, so netgen fails pin matching. The form both accept is a text on 67/5 over a box on
-67/16." Check ports is meant for cells you draw. On layouts built from other cells it reports
-items that LVS doesn't care about: a pin box with no text in the foundry's `and2_0` (the
-capstone), and texts inside the plugin's devices (Lab 04's generated inverter).
+`Magic → Check ports` checks this for you. On Lab 03's inverter with the texts `A` and `Y` and
+no pin boxes under them, its message starts
+`In my_inv: 2 texts that name nets in Magic but make no ports (A, Y).`, and its item for `A` in
+the Marker Database Browser says that the text "names a net in Magic but makes no port, so
+netgen fails pin matching. The form both accept is a text on 67/5 over a box on 67/16." On
+Lab 04's generated inverter it also counts the 8 texts inside the plugin's devices, as
+information: Magic's LVS doesn't read them.
 
 ## The layers of a hand-drawn cell {#the-layers-of-a-hand-drawn-cell}
 
@@ -220,10 +220,6 @@ whose tooltip gives Magic's reason. A placed device draws as an empty frame with
 parameters until you press `Shift+F`.
 [Lab 04, Part 7](../labs/lab-04-buffer-and-and-overview.md) places two of them.
 
-Plugin v0.6.2 has a known problem here: on a layout that holds devices from `sky130_magic`,
-`Magic → LVS with netgen...` stops with a message that starts `lvs: netgen failed`. Lab 04 says
-how its generated inverter is checked.
-
 ## Traps
 
 Each of these happens in the workbench image:
@@ -235,12 +231,10 @@ Each of these happens in the workbench image:
    ([Getting started](getting-started.md#starting-klayout)).
 3. **Two layouts in one KLayout crash it.** With two files open as tabs, finishing a typed box
    with Return closed KLayout with `Application Crashed`. Open one file per KLayout.
-4. **The Marker Database Browser stays in front** after a check, over the Magic menu. Click its
-   `Close` button, or drag it aside by its title bar, before you use the menu again.
-5. **Return in the Marker Database Browser** opens its `Configuration` dialog. Click `Cancel`
+4. **Return in the Marker Database Browser** opens its `Configuration` dialog. Click `Cancel`
    there.
-6. **Undo includes layer visibility** (see [Changing a shape](#changing-a-shape)).
-7. **A new layout's Layers panel is empty** until you untick `Hide Empty Layers`.
-8. **Subcells and PCells show as empty frames** until you press `Shift+F`.
-9. **The Box tool stays on** after you draw a box, so the next click starts another one. Press
+5. **Undo includes layer visibility** (see [Changing a shape](#changing-a-shape)).
+6. **A new layout's Layers panel is empty** until you untick `Hide Empty Layers`.
+7. **Subcells and PCells show as empty frames** until you press `Shift+F`.
+8. **The Box tool stays on** after you draw a box, so the next click starts another one. Press
    Escape to go back to `Select`.

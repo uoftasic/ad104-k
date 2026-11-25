@@ -34,11 +34,19 @@ click 476 362
 sleep 0.3
 shotwin '^Extract with Magic' l05-extract-caps
 key Return
+# The first check of a session starts Magic behind a progress window with the result's
+# title; wait for the netlist before pressing Return.
+waitfile gds/sky130_fd_sc_hd__inv_1.magic.pex.spice 60
+sleep 1
 wait '^Magic: Extraction' 60
 shotwin '^Magic: Extraction' l05-extract-inv1-message
 key Return
 sleep 1
-# The browser comes to the front after the message; close it, then the netlist window.
-click 846 610
+# The browser comes up in front of the netlist window after the message; close it, then the
+# netlist window.
+click 846 630
+gone '^Marker Database' 10
 sleep 0.5
-click 1043 642
+activate "^Magic's netlist"
+key Escape
+gone "^Magic's netlist" 10

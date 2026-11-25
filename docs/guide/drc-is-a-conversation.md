@@ -19,7 +19,7 @@ checks the layout in the background, a message box gives the result, and the Mar
 Browser lists what it found. Select a marker in the browser and the view zooms to it, with the
 marker drawn as a box on the layout:
 
-![Lab 02's drc_03 after Run Magic DRC, with one licon.8a marker selected.](../assets/img/ad104k-g-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left. In the browser, By Category is open with Export (1 - all waived) and Magic DRC 18 (17), under it licon.8a 8 (7) with its message selected and licon.8 10 (10). The Markers list has the first of eight markers selected, 1 / 8. The Info pane reads poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03], then Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a), In the styles: drc(fast), drc(full), drc(routing). To the right, the layout is zoomed on a poly contact: a red poly stripe, the square poly landing pad around the cut, and a small yellow marker box on the pad's right edge."}
+![Lab 02's drc_03 after Run Magic DRC, with one licon.8a marker selected.](../assets/img/ad104k-g-drc-browser.png){fig-alt="KLayout with the Marker Database Browser dragged to the left, below the menu bar. In the browser, By Category is open with Export (1 - all waived) and Magic DRC 18 (17), under it licon.8a 8 (7) with its message selected and licon.8 10 (10). The Markers list has the first of eight markers selected, 1 / 8. The Info pane reads poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03], then Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a), In the styles: drc(fast), drc(full), drc(routing). To the right, the layout is zoomed on a poly contact: a red poly stripe, the square poly landing pad around the cut, and a small yellow marker box on the pad's right edge."}
 
 *`drc_03` with the browser dragged to the left. The selected marker is the small box on the right
 edge of the poly landing pad, and the Info pane names the rule broken there.*
@@ -27,16 +27,17 @@ edge of the poly landing pad, and the Info pane names the rule broken there.*
 The message for this cell reads:
 
 ```
-18 DRC error markers in drc_03, 2 rules: licon.8 10, licon.8a 8.
+Magic counts 14 DRC errors in drc_03. The report has 18 error markers, 2 rules: licon.8 10,
+licon.8a 8.
 
 Magic DRC (drc(full), flat) of drc_03 on sky130A: 18 error boxes, 2 rules, in 1 cell.
-drc_03: 18 error boxes; Magic's drc list count total 14 in the top cell. The export has 1
-finding (category Export).
+drc_03: 18 error boxes; Magic's drc list count total 14 in the top cell. The report has 1 note
+about the export (category Export, information).
 ```
 
-Two numbers describe the same check. The first line counts **markers**, the boxes the browser
-shows, 18 of them. Magic can cut one violation into several boxes, so its own count of errors,
-`Magic's drc list count total 14`, is the smaller number, and it is the one `make` prints.
+Two numbers describe the same check. The first is Magic's own count of errors, 14, and it is the
+one `make` prints. The second counts **markers**, the boxes the browser shows, 18 of them. Magic
+can cut one violation into several boxes, which is why the marker count is the larger number.
 
 That's cell `drc_03` from [Lab 02](../labs/lab-02-break-it-on-purpose-overview.md). Its poly
 landing pad has been shrunk to 0.25 × 0.25 µm around a 0.17 µm cut, which leaves 0.04 µm of poly
@@ -68,10 +69,10 @@ doesn't read, such as the `npc` box every poly contact needs, which Magic draws 
 category in green, `1 - all waived`, so a total such as `19 (18) - 1` means 19 items, 18 not yet
 looked at, and 1 waived.
 
-The Info pane is narrow at first. Maximise the browser by double-clicking its title bar, and drag
-the divider between `Directory` and `Markers` to the left, and it shows the whole entry:
+The Info pane is narrow at first. Maximise the browser by double-clicking its title bar, and the
+Info pane shows the whole entry:
 
-![The Info pane of the same marker, widened.](../assets/img/ad104k-g-drc-info.png){fig-alt="The Info pane of the Marker Database Browser, widened. Its lines read: poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03]; Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a); In the styles: drc(fast), drc(full), drc(routing); Tech file sky130A.tech:4549: surround pc/a *poly,mrp1,xhrpoly,uhrpoly 0.08 um; Magic types: pc, poly, mrp1, xhrpoly, uhrpoly; GDS layers: 66/20 (poly.drawing), 66/44 (licon1.drawing), 67/20 (li1.drawing), 95/20 (npc.drawing), 66/13 (poly.res), 86/20 (rpm.drawing), 94/20 (psdm.drawing), 79/20 (urpm); Gap table: Magic only; KLayout: sky130A.lydrc: licon.8a (0.08); then the marker's box, (1.55,2.53;1.59,2.61), and the same message again."}
+![The Info pane of the same marker, with the browser maximised.](../assets/img/ad104k-g-drc-info.png){fig-alt="The Info pane of the maximised Marker Database Browser. Its lines read: poly overlap of poly contact < 0.08um in one direction (licon.8a) [drc_03]; Magic: poly overlap of poly contact < 0.08um in one direction (licon.8a); In the styles: drc(fast), drc(full), drc(routing); Tech file sky130A.tech:4549: surround pc/a *poly,mrp1,xhrpoly,uhrpoly 0.08 um; Magic types: pc, poly, mrp1, xhrpoly, uhrpoly; GDS layers: 66/20 (poly.drawing), 66/44 (licon1.drawing), 67/20 (li1.drawing), 95/20 (npc.drawing), 66/13 (poly.res), 86/20 (rpm.drawing), 94/20 (psdm.drawing), 79/20 (urpm); Gap table: Magic only; KLayout: sky130A.lydrc: licon.8a (0.08); then the marker's box, (1.55,2.53;1.59,2.61), and the same message again."}
 
 *The rule's message, the rule sets that have the rule, the line of Magic's technology file that
 checks it, and the GDS layers involved.*
@@ -80,9 +81,8 @@ The `Tech file` line is the rule itself as Magic checks it, `surround` with a di
 `In the styles` line tells you whether the rule is in both rule sets or only in `drc(full)`.
 
 To check again after a fix, run `Magic → Run Magic DRC...` again, or click the green arrow at the
-top left of the browser, which reruns the same check and replaces the report. Close the browser
-with its `Close` button before you use the `Magic` menu again: it stays in front of the main
-window, over the menu.
+top left of the browser, which reruns the same check and replaces the report. The browser opens
+below the menu bar, so the `Magic` menu stays in reach while it is open.
 
 ## "In one direction"
 

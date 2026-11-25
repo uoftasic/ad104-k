@@ -117,8 +117,12 @@ click 50 502
 sleep 1.5
 sh 'make layout > /out/logs/cap-make-04-texts.txt 2>&1 || true'
 # Part 4: Check ports, texts only
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 174
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-s-ports-texts-message
@@ -520,8 +524,12 @@ click 917 615
 gone '^Object Properties' 10
 key Escape
 
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 174
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-t-ports-pins-message
@@ -537,12 +545,16 @@ sleep 1.5
 sh 'make layout > /out/logs/cap-make-05-pins.txt 2>&1 || true'
 
 # Part 5: extract before the taps
+sh "wmctrl -c 'Marker Database Browser' || true"
+sleep 0.3
 click 401 32
 click 401 103
 wait '^Extract' 20
 sleep 0.5
 shotwin '^Extract' cap-u-extract-dialog
 key Return
+wait '^Marker Database Browser' 120
+sleep 0.5
 wait '^Magic: ' 60
 sleep 0.5
 shotwin '^Magic: ' cap-u-extract-message
@@ -553,7 +565,9 @@ sleep 0.5
 wait '^Magic.s netlist' 10
 sleep 0.4
 shot cap-u-netlist-window
-click 1043 642
+activate '^Magic.s netlist'
+key Escape
+gone '^Magic.s netlist' 10
 sleep 0.4
 sh 'grep -n "^Xbuf0\|^\.subckt" gds/datapath.magic.spice > /out/logs/cap-xbuf0-before.txt'
 

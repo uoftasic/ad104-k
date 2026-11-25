@@ -38,6 +38,21 @@ def drc(style_keys, tag):
          f"shotwin '^Magic: ' {tag}-message", "key Return", "sleep 0.8"]
     return s
 
+def settle(lines):
+    """Make each check wait for its result rather than its first window. The first check of a
+    session starts Magic behind a progress window whose title is the result message's, and a
+    Return there cancels the check; the Marker Database Browser comes up with the result. So
+    the browser is closed before every Magic menu click, and the message is shot only once the
+    browser is up."""
+    out = []
+    for ln in lines:
+        if ln == "click 401 32":
+            out += ["sh \"wmctrl -c 'Marker Database Browser' || true\"", "sleep 0.3"]
+        if ln == "wait '^Magic: ' 60":
+            out += ["wait '^Marker Database Browser' 120", "sleep 0.5"]
+        out.append(ln)
+    return out
+
 CLOSE_BROWSER = ["sh wmctrl -c 'Marker Database Browser'", "sleep 0.5"]
 FAST = ["Home", "Return"]
 FULL = ["Home", "Down", "Return"]
@@ -72,8 +87,9 @@ s1 = [head.format(n=1),
       "# Part 1: DRC, drc(fast) then drc(full)",
       *drc(FAST, "cap-c-fast"), *CLOSE_BROWSER,
       *drc(FULL, "cap-d-full"),
-      "# the browser: maximise, widen the first column, By Cell > datapath > Magic DRC > nwell.4",
-      "dclick 629 41", "sleep 1", "drag 113 152 420 152", "click 20 169", "sleep 0.3", "click 41 184",
+      "# the browser, below the menu bar: maximise, widen the first column, By Cell > datapath >",
+      "# Magic DRC > nwell.4",
+      "dclick 629 61", "sleep 1", "drag 113 152 268 152", "click 20 169", "sleep 0.3", "click 41 184",
       "sleep 0.3", "click 62 213", "sleep 0.3", "click 83 227", "sleep 0.3", "click 200 242", "sleep 0.3",
       "click 1100 170", "sleep 0.6", "shotwin '^Marker Database Browser' cap-01-drc-full", *CLOSE_BROWSER, "",
       "# Part 2: metal1 only, and the ruler on the flip-flop's upper strap",
@@ -129,7 +145,7 @@ s1 = [head.format(n=1),
       "# probe: the Text tool's options with the wide dock", f"click 1210 {ROW['met1.label']}",
       "move 700 650", "key t", "sleep 0.6", "shot cap-m-text-probe", "key Escape",
       ]
-(OUT / "cap1.steps").write_text("\n".join(s1) + "\n")
+(OUT / "cap1.steps").write_text("\n".join(settle(s1)) + "\n")
 print("wrote", OUT / "cap1.steps", len(s1))
 
 # ---------------- part 2: texts, Check ports, pin boxes, the tap cell imported
@@ -161,7 +177,8 @@ s2 = [head.format(n=2), "move 700 650", "key f", "sleep 0.5",
       "click 401 32", "click 401 103", "wait '^Extract' 20", "sleep 0.5", "shotwin '^Extract' cap-u-extract-dialog",
       "key Return", "wait '^Magic: ' 60", "sleep 0.5", "shotwin '^Magic: ' cap-u-extract-message",
       "key Return", "sleep 0.8", *CLOSE_BROWSER, "wait '^Magic.s netlist' 10", "sleep 0.4",
-      "shot cap-u-netlist-window", "click 1043 642", "sleep 0.4",
+      "shot cap-u-netlist-window", "activate '^Magic.s netlist'", "key Escape",
+      "gone '^Magic.s netlist' 10", "sleep 0.4",
       "sh 'grep -n \"^Xbuf0\\|^\\.subckt\" gds/datapath.magic.spice > /out/logs/cap-xbuf0-before.txt'", "",
       "# Part 5: File > Import > Other Files Into Current, Extra cells",
       "click 20 32", "sleep 0.4", "click 55 477", "sleep 0.5", "click 490 501",
@@ -172,7 +189,7 @@ s2 = [head.format(n=2), "move 700 650", "key f", "sleep 0.5",
       "# probe: the Instance tab with the wide dock", "move 700 650", "key i", "sleep 0.6",
       "shot cap-w-instance-probe", "key Escape",
       ]
-(OUT / "cap2.steps").write_text("\n".join(s2) + "\n")
+(OUT / "cap2.steps").write_text("\n".join(settle(s2)) + "\n")
 print("wrote", OUT / "cap2.steps", len(s2))
 
 # ---------------- part 3: the taps, the checks, LVS, make, the GDS
@@ -199,13 +216,14 @@ s3 = [head.format(n=3),
       "# Part 5: drc(full), extract again, LVS",
       *drc(FULL, "cap-z-taps-full"), *CLOSE_BROWSER,
       "click 401 32", "click 401 103", "wait '^Extract' 20", "sleep 0.5", "key Return", "wait '^Magic: ' 60",
-      "sleep 0.5", "key Return", "sleep 0.8", *CLOSE_BROWSER, "wait '^Magic.s netlist' 10", "click 1043 642",
-      "sleep 0.4", "sh 'grep -n \"^Xbuf0\\|^\\.subckt\" gds/datapath.magic.spice > /out/logs/cap-xbuf0-after.txt'",
-      "click 401 32", "click 401 126", "wait '^LVS of' 20", "sleep 0.6", "click 898 308",
+      "sleep 0.5", "key Return", "sleep 0.8", *CLOSE_BROWSER, "wait '^Magic.s netlist' 10",
+      "activate '^Magic.s netlist'", "key Escape", "gone '^Magic.s netlist' 10", "sleep 0.4", "sh 'grep -n \"^Xbuf0\\|^\\.subckt\" gds/datapath.magic.spice > /out/logs/cap-xbuf0-after.txt'",
+      "click 401 32", "click 401 126", "wait '^LVS of' 20", "sleep 0.6", "click 914 368",
       "wait '^Schematic for LVS' 10", "sleep 0.6", "type spice/datapath_sch.spice", "key Return",
-      "gone '^Schematic for LVS' 10", "sleep 0.8", "shotwin '^LVS of' cap-za-lvs-dialog", "click 808 368",
+      "gone '^Schematic for LVS' 10", "sleep 0.8", "shotwin '^LVS of' cap-za-lvs-dialog", "key Return",
       "wait '^Magic: ' 60", "sleep 0.5", "shotwin '^Magic: ' cap-08-lvs-match", "key Return", "sleep 0.8",
-      *CLOSE_BROWSER, "wait '^netgen' 10", "sleep 0.4", "shot cap-zb-netgen-report", "click 1043 642", "sleep 0.4",
+      *CLOSE_BROWSER, "wait '^netgen' 10", "sleep 0.4", "shot cap-zb-netgen-report",
+      "activate '^netgen'", "key Escape", "gone '^netgen' 10", "sleep 0.4",
       *SAVE, *make("layout", "cap-make-06-taps"), "sh 'make > /out/logs/cap-make-07-full.txt 2>&1 || true'", "",
       "# Part 7: the Cells panel, every layer shown",
       "click 8 131", "sleep 0.4", "drag 210 170 210 330", "sleep 0.5", "click 1210 300 3", "sleep 0.5",
@@ -213,5 +231,5 @@ s3 = [head.format(n=3),
       "shot cap-09-cells-full", "crop cap-09-cells-full 1120x665+0+105 cap-09-cells",
       "sh 'ls -l gds/ > /out/logs/cap-ls-gds.txt; grep Copying results/place.log >> /out/logs/cap-ls-gds.txt'",
       ]
-(OUT / "cap3.steps").write_text("\n".join(s3) + "\n")
+(OUT / "cap3.steps").write_text("\n".join(settle(s3)) + "\n")
 print("wrote", OUT / "cap3.steps", len(s3))
