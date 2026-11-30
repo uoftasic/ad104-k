@@ -120,7 +120,7 @@ plugin's dialogs and message boxes.
 
 | Window | When | What to do |
 |---|---|---|
-| `Magic: Magic DRC` with a progress bar and `Cancel` | a check that runs longer than a moment | wait, or `Cancel`, which answers `Magic DRC was cancelled; Magic was stopped.` |
+| `Running: Magic DRC` with a progress bar and `Cancel` | a check that runs longer than a moment | wait, or `Cancel`, which answers `Magic DRC was cancelled; Magic was stopped.` |
 | `Magic DRC is still running in this view. Cancel it and start ...?` | you start a second check while one runs | `No` to let the first one finish |
 | `Which PDK?` | the plugin can't tell the process, which happened only with `KMP_PDKS` unset | choose `sky130A`, `OK` |
 | `Load Layer Properties File` | after you set a layout's technology in `File → Layout Properties` | `Yes` |

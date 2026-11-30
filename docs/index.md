@@ -25,7 +25,7 @@ This course is part of the **UofT ASIC Team** education materials, and it's publ
 | **Who it's for** | Analog-track students who have finished AD103 |
 | **Track** | Analog |
 | **Prerequisites** | [IC101](https://uoftasic.com/ic101/) → [AD101](https://uoftasic.com/ad101/) → [AD102](https://uoftasic.com/ad102/) → [AD103](https://uoftasic.com/ad103/), in that order |
-| **Main tool** | **KLayout** 0.30.11, the layout editor, with the klayout-magic-pcells plugin v0.6.3, whose `Magic` menu runs Magic's DRC and extraction and netgen's LVS on the layout you have open. We assume you haven't used KLayout before. [Getting started](guide/getting-started.md) explains how to open it, and [Drawing in KLayout](guide/drawing-in-klayout.md) teaches the mouse, keys and menus. |
+| **Main tool** | **KLayout** 0.30.11, the layout editor, with the klayout-magic-pcells plugin v0.6.4, whose `Magic` menu runs Magic's DRC and extraction and netgen's LVS on the layout you have open. We assume you haven't used KLayout before. [Getting started](guide/getting-started.md) explains how to open it, and [Drawing in KLayout](guide/drawing-in-klayout.md) teaches the mouse, keys and menus. |
 | **Also** | Magic 8.3.681 and netgen 1.5.323, which the `Magic` menu and `make` run to check your GDS; ngspice 47 for measuring delay |
 | **Math level** | Arithmetic. Every dimension in this course is a number of microns. |
 | **Time** | About 20 hours, self-paced |
@@ -67,7 +67,7 @@ what to include in your question.
 
 This course is pinned to the workbench image **`hpretl/iic-osic-tools:2026.08`**, which ships
 **KLayout 0.30.11**, **Magic 8.3.681**, **netgen 1.5.323** and **ngspice 47**. The KLayout
-plugin, klayout-magic-pcells **v0.6.3**, comes with the workspace you set up in IC101. You start
+plugin, klayout-magic-pcells **v0.6.4**, comes with the workspace you set up in IC101. You start
 the workbench the way IC101 showed you, and Lab 01 has you load this course's environment in it
 and check the four tools' versions.
 

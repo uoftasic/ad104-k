@@ -37,11 +37,11 @@ The container mounts a host folder at `/w`, standing in for the workspace's
 `/foss/designs`, and sources its `env.sh` before anything runs. Both rigs take
 it from `RIG_WS` and stop if that is not set. It holds `env.sh`, a `git archive`
 of the klayout-magic-pcells plugin at one tag, so the plugin's own checkout is
-only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.3.
+only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.4.
 From the root of the repo, make one outside it:
 
 ```bash
-scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.3
+scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.4
 ```
 
 ```
