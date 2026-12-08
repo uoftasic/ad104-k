@@ -157,9 +157,14 @@ def main() -> int:
                 f"{rep['full']} violations under the full rule set: " + "; ".join(rep["why"])
             )
     if verdict != "match":
-        if "pin matching" in verdict:
+        # netgen 1.5.323 said "failed pin matching" for a block with no ports;
+        # 1.5.332 says "Netlists do not match", so the port list decides too.
+        if "pin matching" in verdict or (counts and not ports):
+            lead = ("netgen matched the circuit and could not match the pins."
+                    if "pin matching" in verdict else
+                    f"LVS says {verdict}, and your block has no ports yet.")
             problems.append(
-                "netgen matched the circuit and could not match the pins. Each of\n"
+                f"{lead} Each of\n"
                 "      CLK D A B Y VGND VPWR needs a text on met1.label - 68/5 with a box\n"
                 f"      on met1.pin - 68/16 under it, both in your top cell, {cell}. A\n"
                 "      text alone names a net; the pin box under it makes it a port.\n"

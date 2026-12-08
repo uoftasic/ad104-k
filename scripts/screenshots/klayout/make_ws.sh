@@ -9,13 +9,13 @@
 #   WS/workspace-klayout/salt/klayout-magic-pcells/    (git archive TAG)
 #   WS/work/                                          (copy the course files here)
 #
-#   make_ws.sh WS PLUGIN_CLONE [TAG]       TAG defaults to v0.6.4
+#   make_ws.sh WS PLUGIN_CLONE [TAG]       TAG defaults to v0.6.5
 #
 # The plugin's clone is only read (git archive), never checked out.
 set -euo pipefail
 [ $# -ge 2 ] || { sed -n '2,14p' "$0"; exit 2; }
 here=$(cd "$(dirname "$0")" && pwd)
-ws=$1; repo=$(cd "$2" && pwd); tag=${3:-v0.6.4}
+ws=$1; repo=$(cd "$2" && pwd); tag=${3:-v0.6.5}
 [ -e "$ws" ] && { echo "make_ws.sh: $ws already exists; give a new folder" >&2; exit 2; }
 commit=$(git -C "$repo" rev-parse "$tag^{commit}")
 tagobj=$(git -C "$repo" rev-parse "$tag")

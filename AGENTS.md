@@ -63,7 +63,7 @@ Lab 01's Part 1 is "Load the course". It links [IC101 Lab 03](https://uoftasic.c
 
 ## GUI-first labs
 
-AD104-K's labs teach KLayout the way layout engineers use a layout editor: with the mouse, keys, menus and dialogs. The student draws, checks and fixes in KLayout, and runs Magic's DRC and extraction and netgen's LVS from the `Magic` menu that the klayout-magic-pcells plugin adds; `make` only grades the saved GDS and resets the starting files. The workspace pins the plugin (v0.6.4, in `/foss/designs/klayout/salt/klayout-magic-pcells`). Check every lab step against these rules.
+AD104-K's labs teach KLayout the way layout engineers use a layout editor: with the mouse, keys, menus and dialogs. The student draws, checks and fixes in KLayout, and runs Magic's DRC and extraction and netgen's LVS from the `Magic` menu that the klayout-magic-pcells plugin adds; `make` only grades the saved GDS and resets the starting files. The workspace pins the plugin (v0.6.5, in `/foss/designs/klayout/salt/klayout-magic-pcells`). Check every lab step against these rules.
 
 - **No finished geometry.** No step gives a rectangle's coordinates, a script, or a list of commands to paste. Absolute positions belong in `tcl/`, `src/` and `solutions/` only. A page may quote positions the student reads off a shipped or foundry cell (with `Q` or the status bar), never the position of a shape the student draws.
 - **Targets, not coordinates.** A drawing step says what the shape must achieve: its size where the size is the lesson (W = 0.65 µm, L = 0.15 µm, a 0.17 × 0.17 µm contact), the rule values it must meet (`li.5`, an overhang ≥ 0.08 µm on both sides of one axis), and where it sits relative to shapes already on screen. The student picks the coordinates.

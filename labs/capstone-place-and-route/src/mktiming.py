@@ -8,6 +8,7 @@ out of your own layout.
 """
 from __future__ import annotations
 
+import gzip
 import os
 import pathlib
 import re
@@ -19,6 +20,8 @@ LIB = (
     pathlib.Path(PDK_ROOT)
     / "sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"
 )
+# The 2026.11 image's PDK ships its Liberty files gzipped.
+LIB_GZ = LIB.with_name(LIB.name + ".gz")
 
 DECK = """* Capstone - how long the clock edge takes to reach Y.
 *
@@ -46,9 +49,12 @@ MAP = {"CLK": "CLK", "D": "D", "A": "A", "B": "B", "Y": "Y", "VGND": "0", "VPWR"
 
 def setup_time() -> float | None:
     """The worst-case D-to-CLK setup constraint of sky130_fd_sc_hd__dfxtp_1, in ns."""
-    if not LIB.exists():
+    if LIB.exists():
+        text = LIB.read_text()
+    elif LIB_GZ.exists():
+        text = gzip.open(LIB_GZ, "rt").read()
+    else:
         return None
-    text = LIB.read_text()
     start = text.index('cell ("sky130_fd_sc_hd__dfxtp_1")')
     end = text.index('cell ("', start + 10)
     block = text[start:end]

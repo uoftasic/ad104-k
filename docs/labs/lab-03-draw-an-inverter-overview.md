@@ -397,8 +397,8 @@ the size of the poly pad does.
 5. Save (`File → Save`), and run `make`.
 
 **You should see** DRC 0 under both rule sets, the layers check at `F1 0, F2 0, F3 0, F4 0`, and
-LVS reporting `Top level cell failed pin matching.`, because the circuit is there but `A` and `Y`
-don't have names yet.
+LVS reporting `Netlists do not match.` The circuit is there, but `A` and `Y` don't have names
+yet (`make` also says `No port called A, Y.`), and Part 8 finds the other difference.
 
 ## Part 7: Name the pins
 

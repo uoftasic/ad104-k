@@ -60,9 +60,9 @@ If you haven't set up the workbench yet, do
    ```
 
    ```
-   KLayout 0.30.11
-   8.3.681
-   Netgen 1.5.323 compiled on Tue Aug 25 11:33:45 AM CEST 2026
+   KLayout 0.30.14
+   8.3.706
+   Netgen 1.5.332 compiled on Mon Nov 23 04:12:51 PM CET 2026
    ** ngspice-47 : Circuit level simulation program
    ```
 
@@ -73,7 +73,7 @@ If you haven't set up the workbench yet, do
 | What you see | What it means |
 |---|---|
 | `.designinit: No such file or directory` | The workspace isn't set up, so do IC101 Lab 03. This course needs it: the workspace installs the KLayout plugin that adds the `Magic` menu. |
-| KLayout has no `Magic` menu between `Macros` and `Help` | `.designinit` didn't run in the terminal you started KLayout from. Close KLayout, run `. /foss/designs/common/.designinit` in that terminal, and start KLayout again. If the menu is still missing, `KMP_MENU=0` is set, which turns it off: run `unset KMP_MENU` and start KLayout again. |
+| KLayout has no `Magic` menu between `EM` and `Help` | `.designinit` didn't run in the terminal you started KLayout from. Close KLayout, run `. /foss/designs/common/.designinit` in that terminal, and start KLayout again. If the menu is still missing, `KMP_MENU=0` is set, which turns it off: run `unset KMP_MENU` and start KLayout again. |
 | `couldn't read Username for 'https://github.com'` on `mod add ad104-k` | The repo didn't answer an anonymous request. That's a problem on our side rather than anything you did, so please tell us in [Discord](https://discord.gg/hrJnP5UsGz). |
 
 For anything else, see IC101's [Troubleshooting](https://uoftasic.com/ic101/reference/troubleshooting.html)
@@ -98,7 +98,7 @@ What does KLayout show you, and how do you move round it?
    foundry's cell as Magic writes it from the PDK; the package ships it.
 
 2. Wait until the file name shows in the window's title bar:
-   `KLayout 0.30.11 - sky130_fd_sc_hd__inv_1.gds [sky130_fd_sc_hd__inv_1]`. That took 5 to 10
+   `KLayout 0.30.14 - sky130_fd_sc_hd__inv_1.gds [sky130_fd_sc_hd__inv_1]`. That took 5 to 10
    seconds in our runs. The first time, a `Tip` window asks about showing the full hierarchy;
    click `Yes`. Then maximise the window by double-clicking its title bar.
 

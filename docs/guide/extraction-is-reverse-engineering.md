@@ -118,15 +118,16 @@ inverter:
 .subckt my_inv A Y VPWR VGND
 X0 Y A VGND VGND sky130_fd_pr__nfet_01v8     ...
 X1 Y A VPWR VPWR sky130_fd_pr__pfet_01v8_hvt ...
-C0 Y A 0.02272f
-C1 VPWR A 0.10808f
-C2 Y VPWR 0.06413f
-C3 Y VGND 0.33997f
-C4 VPWR VGND 1.32518f
+C0 VPWR A 0.10808f
+C1 VPWR Y 0.06727f
+C2 A Y 0.02936f
+C3 Y VGND 0.20685f
+C4 A VGND 0.27253f
+C5 VPWR VGND 1.33952f
 .ends
 ```
 
-That netlist has five capacitors that nobody drew. They're there because any two conductors near
+That netlist has six capacitors that nobody drew. They're there because any two conductors near
 each other form a capacitor, and a layout is full of conductors near each other.
 
 **Use the plain netlist for LVS and the parasitic one for simulation**; Lab 05 and the capstone's
