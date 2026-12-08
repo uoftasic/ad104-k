@@ -46,7 +46,7 @@ versions.
 | [Lab 02](labs/lab-02-break-it-on-purpose/) | Five broken layouts, five real SKY130 rules, one of them invisible | 4 s |
 | [Lab 03](labs/lab-03-draw-an-inverter/) | Draw a DRC-clean, LVS-clean CMOS inverter from an empty frame | 1 s |
 | [Lab 04](labs/lab-04-buffer-and-and/) | A buffer and an AND gate, out of cells you already have, and an inverter from the plugin's PCells, which Magic's device generator draws | 10 s |
-| [Lab 05](labs/lab-05-what-it-costs/) | The Lab 03 reference cell against the foundry's, with parasitics | 30 s |
+| [Lab 05](labs/lab-05-what-it-costs/) | The Lab 03 reference cell against the foundry's, with parasitics | 40 s |
 | [Capstone](labs/capstone-place-and-route/) | Place and route four standard cells, then find $f_{\max}$ | 13 s |
 
 ## Repository layout

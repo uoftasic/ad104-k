@@ -107,7 +107,7 @@ You can attack every one of those terms, and every attack costs something you al
 | less self-load | pack the layout tighter | an afternoon of your time (Lab 05 measures what it buys) |
 | more headroom | pipeline it: cut the path with another flip-flop | latency, and a flip-flop's worth of area and power |
 
-Lab 05 measures the fourth row directly: in a ring, the loosely drawn Lab 03 inverter is 30 %
+Lab 05 measures the fourth row directly: in a ring, the loosely drawn Lab 03 inverter is 27 %
 slower than the foundry's, even though the transistors are identical.
 
 Because none of these moves is free, a synthesis and place-and-route tool has to choose among
