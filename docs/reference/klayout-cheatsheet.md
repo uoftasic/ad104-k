@@ -152,7 +152,8 @@ netgen -batch lvs "gds/my_and2.magic.spice my_nand2" "spice/swapped_sch.spice my
 
 The arguments are the layout netlist and its cell, the schematic netlist and its cell, and the
 PDK's setup file. netgen writes its report to `comp.out` in that folder. Look for
-`Circuits match uniquely.`; anything else, read the report from the bottom up.
+`Circuits match uniquely.` with no `Property errors were found.` after it; anything else, read
+the report from the bottom up.
 
 ## make
 
