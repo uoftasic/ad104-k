@@ -118,7 +118,7 @@ What does a row of four standard cells look like before you wire anything?
          ports                  (none)
          DRC, default rule set  0
          DRC, full rule set     32
-         LVS                    Top level cell failed pin matching
+         LVS                    Netlists do not match
 
          rules broken:
            All nwells must contain metal-connected N+ taps (nwell.4)
@@ -303,8 +303,9 @@ How does your block get pins of its own?
 4. Save (`File → Save`) and run `make layout`. You should see `ports (none)`.
 
    A text names a net, while a **port** is a name that the extractor puts on the `.subckt` line.
-   Without ports, `make layout` reports `ports (none)` and LVS fails with
-   `Top level cell failed pin matching`.
+   Without ports, `make layout` reports `ports (none)`, and the pin table at the end of
+   `results/lvs.report` has nothing on your side to pair with the schematic's pins: it pairs
+   `CLK` with `(no pin, node is CLK)`, and so on.
 
 5. Ask the tool which texts make no port: `Magic → Check ports`. The message says:
 
@@ -347,9 +348,10 @@ How does your block get pins of its own?
    order your block has.
 
 **You should see** `ports` listing `CLK`, `D`, `A`, `B`, `Y`, `VGND` and `VPWR`, default DRC at
-0, and the full rule set still at 32. LVS has moved on from `failed pin matching` to
-`Netlists do not match`: the block's pins are all there now, and the taps you add in Part 5 fix
-the rest.
+0, and the full rule set still at 32. LVS still says `Netlists do not match`, but the block's
+pins are all there now: the pin table at the end of `results/lvs.report` pairs each pin with
+the schematic's and ends `Cell pin lists are equivalent.` The taps you add in Part 5 fix the
+rest.
 
 ## Part 5: Add the tap cells
 
@@ -458,10 +460,10 @@ How fast can you clock what you built?
 
      HOW FAST CAN YOU CLOCK IT
 
-         CLK rise -> Y rise        536.17 ps    (measured on your extracted layout)
+         CLK rise -> Y rise        601.05 ps    (measured on your extracted layout)
          D setup at the flop       103.32 ps    (sky130_fd_sc_hd__tt_025C_1v80.lib)
-         shortest legal period     639.49 ps
-         f_max                    1563.75 MHz
+         shortest legal period     704.37 ps
+         f_max                    1419.71 MHz
    ```
 
    Your routing differs from the reference's, so your delay and `f_max` will differ in the last
@@ -478,20 +480,20 @@ How fast can you clock what you built?
    points out, that is the same Liberty file the digital track synthesises against in
    [DD103](https://uoftasic.com/dd103/).
 
-3. Divide your `CLK rise -> Y rise` by the foundry cell's `one stage` delay from Lab 05 (32.8 ps
+3. Divide your `CLK rise -> Y rise` by the foundry cell's `one stage` delay from Lab 05 (34.48 ps
    on that page), and write down how many inverter delays it is. Why do four gates add up to
    that many?
 
    <details>
    <summary>Answer</summary>
 
-   With the numbers on these pages, 536 ps is 16 inverter delays. Most of it is the flip-flop's
+   With the numbers on these pages, 601 ps is about 17 inverter delays. Most of it is the flip-flop's
    clock-to-Q, and the `and2_0` cells you were given are the weakest AND in the library.
    Swapping in `and2_2` would win back some of that time, at the cost of more area.
 
    </details>
 
-**You should see** an `f_max` printed. The reference block gives 1563.75 MHz.
+**You should see** an `f_max` printed. The reference block gives 1419.71 MHz.
 
 ## Part 7: The GDS
 
@@ -539,7 +541,7 @@ Questions:
 
   </details>
 
-- Name three reasons a real chip runs at a fraction of your 1.56 GHz.
+- Name three reasons a real chip runs at a fraction of your 1.42 GHz.
 
   <details>
   <summary>Answer</summary>

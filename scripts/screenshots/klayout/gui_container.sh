@@ -19,7 +19,7 @@
 #   RIG_NAME     container name (default kgui-<display number>)
 #   GUI_SECS     how long the desktop stays up (default 3500)
 #   RIG_TIMEOUT  hard limit for the container in seconds (default 3700)
-#   RIG_IMAGE    default asic-edu/gui-rig:2026.08
+#   RIG_IMAGE    default asic-edu/gui-rig:2026.11
 #
 # The container takes 2 CPUs and 3 GB. On a machine with container slots, run this
 # script under the slot wrapper, which then holds a slot until the container ends.
@@ -36,5 +36,5 @@ trap 'docker kill "$name" >/dev/null 2>&1 || true' EXIT INT TERM
 timeout "${RIG_TIMEOUT:-3700}" docker run --rm --name "$name" --cpus 2 --memory 3g --shm-size=1g \
   --user "$(id -u):$(id -g)" -v "$ws":/w -v "$here":/rig:ro -v "$out":/out -w /w \
   -e RIG_DISPLAY="$d" -e RIG_GEOM="${RIG_GEOM:-1280x800}" -e GUI_SECS="${GUI_SECS:-3500}" \
-  "${RIG_IMAGE:-asic-edu/gui-rig:2026.08}" --skip bash /rig/gui_desktop.sh > "$out/logs/gui_container.log" 2>&1
+  "${RIG_IMAGE:-asic-edu/gui-rig:2026.11}" --skip bash /rig/gui_desktop.sh > "$out/logs/gui_container.log" 2>&1
 echo "gui container $name exit $?"

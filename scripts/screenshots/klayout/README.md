@@ -37,11 +37,11 @@ The container mounts a host folder at `/w`, standing in for the workspace's
 `/foss/designs`, and sources its `env.sh` before anything runs. Both rigs take
 it from `RIG_WS` and stop if that is not set. It holds `env.sh`, a `git archive`
 of the klayout-magic-pcells plugin at one tag, so the plugin's own checkout is
-only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.4.
+only read, and a `PLUGIN_VERSION` file that records the tag. AD104-K uses v0.6.5.
 From the root of the repo, make one outside it:
 
 ```bash
-scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.4
+scripts/screenshots/klayout/make_ws.sh /tmp/kws /path/to/klayout-magic-pcells v0.6.5
 ```
 
 ```
@@ -154,6 +154,22 @@ file's header gives its `RIG_CWD` and the command line. Some also run `make`
 in the lab folder, as the page does (`l02`, `l03` and the capstone's),
 and the ones that draw leave the layout they built in the copy, where `make`
 can grade it.
+
+The coordinates in these files were measured in the 2026.08 image and have
+not been run in 2026.11, and the screenshots on the pages are still from
+2026.08. In a 2026.11 container with plugin v0.6.5, maximised at 1280 × 800,
+KLayout 0.30.14 showed three things that move them:
+
+- an `EM` menu between `Macros` and `Magic`, so the Magic menu sits at about
+  (434, 32) instead of (401, 32);
+- an `EM Export 0.4.0` panel docked on the right under `Layers` and `Layer
+  Toolbox`, which leaves the Layers panel about three rows high;
+- `EM Port`, `EM Ground`, `Split Region` and `EM Region` buttons at the end of
+  the toolbar, which push the `sky130A` button into the `»` overflow.
+
+The image's EM export Salt package (`klayout_em_export`) adds all three. The
+Tip question still came first; no other question came up on opening
+`sky130_fd_sc_hd__inv_1.gds`.
 
 | Steps file | `RIG_CWD` (under `/w/work/labs`) | Shots |
 |---|---|---|

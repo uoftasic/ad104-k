@@ -19,7 +19,7 @@ you choose. AD104 takes that same inverter and asks where the silicon goes.
 ## The workbench
 
 Everything in this course runs in the noVNC desktop from IC101, which is the image
-`hpretl/iic-osic-tools:2026.08`. You start it the way IC101 showed you, open `http://localhost`
+`hpretl/iic-osic-tools:2026.11`. You start it the way IC101 showed you, open `http://localhost`
 in a browser, and type commands in the terminal on that desktop.
 
 The image can work with more than one manufacturing process, and the environment variable `$PDK`
@@ -52,7 +52,7 @@ it is in KLayout, runs Magic or netgen on that copy in the background, and shows
 found.
 
 The plugin lives in your workspace, in `/foss/designs/klayout/salt/klayout-magic-pcells`, and
-`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.4`. `.designinit` adds
+`/foss/designs/klayout/PLUGIN_VERSION` names its release, `v0.6.5`. `.designinit` adds
 `/foss/designs/klayout` to `KLAYOUT_PATH`, the list of folders where KLayout looks for
 technologies and packages, so KLayout loads the plugin when it starts.
 The plugin also adds the `sky130_magic` library of transistors, which Lab 04 uses.
@@ -94,7 +94,7 @@ so its names show whole.*
 | Part | What it's for |
 |---|---|
 | the title bar | the file and, in brackets, the cell shown; a `[+]` before the file name means unsaved changes |
-| the menu bar | `File` to `Efabless sky130`; the `Magic` menu, between `Macros` and `Help`, comes from the plugin |
+| the menu bar | `File` to `Efabless sky130`; the `Magic` menu, between `EM` and `Help`, comes from the plugin |
 | the toolbar | the editing tools: `Select`, `Box`, `Text`, `Instance` and the others |
 | `Cells` | the cells in the file; the top one is the one shown |
 | `Libraries` | cell libraries, among them the plugin's `sky130_magic` |
@@ -165,7 +165,7 @@ Setup problems with `.designinit` and `mod` are covered at the step where they h
 
 | What you see | What it means |
 |---|---|
-| No `Magic` menu between `Macros` and `Help` | `.designinit` didn't run in the terminal you started KLayout from. Close KLayout, run `. /foss/designs/common/.designinit` in that terminal, and start KLayout again. If the menu is still missing, `KMP_MENU=0` is set, which turns the menu off: run `unset KMP_MENU` and start KLayout again. |
+| No `Magic` menu between `EM` and `Help` | `.designinit` didn't run in the terminal you started KLayout from. Close KLayout, run `. /foss/designs/common/.designinit` in that terminal, and start KLayout again. If the menu is still missing, `KMP_MENU=0` is set, which turns the menu off: run `unset KMP_MENU` and start KLayout again. |
 | The layers show as numbers such as `64/20`, and nothing follows `T` in the status bar | The file has no technology: you opened it with `File → Open`, or left out `-n sky130A`. Close KLayout and start it from the terminal as in [Starting KLayout](#starting-klayout). To fix the open layout instead, choose `File → Layout Properties`, set `Technology` to `sky130A - SkyWater 130nm technology`, click `OK`, and click `Yes` when KLayout asks to load the new layer properties file. |
 | KLayout closes with `Application Crashed` | Two files were open in one KLayout. Start KLayout again with one file. |
 | `Save Hierarchical Layout failed` and `The library map file could not be read` | You pressed `Ctrl+S`, which in this image belongs to a plugin for cell libraries. Save with `File → Save`. |

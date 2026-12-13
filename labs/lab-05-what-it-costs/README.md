@@ -15,8 +15,9 @@ klayout -e -n sky130A gds/my_inv.gds gds/sky130_fd_sc_hd__inv_1.gds &   # measur
 make
 ```
 
-A clean run took 27 and 30 s on two timed runs, and nearly all of that time goes into the two
-ngspice runs: the fan-out deck and the two 31-stage ring oscillators.
+A clean run took 36 s when we timed it, and nearly all of that time goes into the three ngspice
+runs: the fan-out deck, the two 31-stage ring oscillators, and the deck that measures the
+capacitance on each cell's input and output.
 
 By default it compares the reference Lab 03 inverter, in `gds/my_inv.gds`, with the foundry's.
 To compare your own cell instead, copy it in with `make mine` and then run `make`:
@@ -26,7 +27,7 @@ make mine GDS=../lab-03-draw-an-inverter/gds/my_inv.gds
 make
 ```
 
-Both decks are wired around the port order in your extracted netlist rather than assuming one.
+All three decks are wired around the port order in your extracted netlist rather than assuming one.
 `git checkout gds/my_inv.gds` puts the reference cell back.
 
 `make` reads `gds/my_inv.gds` with Magic through the shared GDS reader in
@@ -52,5 +53,6 @@ Both decks are wired around the port order in your extracted netlist rather than
 | `spice/fo4.spice` | both cells driving four copies of themselves, in one deck |
 | `src/mkfo4.py` | copies that deck into `results/`, wired for your cell's port order |
 | `src/mkring.py` | writes two 31-stage ring oscillators |
-| `src/ports.py` | reads your cell's port order out of its extracted netlist, for both decks |
+| `src/mkcap.py` | writes a deck that measures the capacitance on each cell's input and output, transistors included |
+| `src/ports.py` | reads your cell's port order out of its extracted netlist, for all three decks |
 | `src/check.py` | reads everything and prints the comparison |

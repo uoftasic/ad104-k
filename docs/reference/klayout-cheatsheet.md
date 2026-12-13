@@ -53,7 +53,7 @@ are shown (`Edit → Layer Navigation`); the labs don't use them.
 ## Menus
 
 The items the labs use. The menu bar reads `File`, `Edit`, `View`, `Bookmarks`, `Display`,
-`Tools`, `Macros`, `Magic`, `Help`, `Efabless sky130`.
+`Tools`, `Macros`, `EM`, `Magic`, `Help`, `Efabless sky130`.
 
 | Menu item | Does |
 |---|---|
@@ -72,7 +72,7 @@ In the Layers panel, right-click for: `Show Only Selected`, `Show All`, `Hide`, 
 
 ### The Magic menu
 
-The klayout-magic-pcells plugin adds this menu between `Macros` and `Help`.
+The klayout-magic-pcells plugin adds this menu between `EM` and `Help`.
 
 | Entry | Dialog | Result |
 |---|---|---|
@@ -152,7 +152,8 @@ netgen -batch lvs "gds/my_and2.magic.spice my_nand2" "spice/swapped_sch.spice my
 
 The arguments are the layout netlist and its cell, the schematic netlist and its cell, and the
 PDK's setup file. netgen writes its report to `comp.out` in that folder. Look for
-`Circuits match uniquely.`; anything else, read the report from the bottom up.
+`Circuits match uniquely.` with no `Property errors were found.` after it; anything else, read
+the report from the bottom up.
 
 ## make
 

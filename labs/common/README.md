@@ -122,9 +122,12 @@ for a lab: AD104-M Lab 03's check through `tcl/read_gds.tcl`, netgen against Lab
 | `wrong-cell` | `v_base.gds`, checked as `inv_other` | make stops: "gds/my_inv.gds has no cell named inv_other. Its top cells are: my_inv." |
 | `nothing-read` | a `my_inv` with nothing but `npc` | make stops: "Magic reads nothing in my_inv from gds/my_inv.gds" |
 | `no-plugin` | `v_base.gds`, with `KMP_PY` pointing nowhere | FAIL: the layers check needs the plugin |
+| `narrow-nfet` | `v_base.gds` with the nfet's diffusion 0.10 µm shorter, made by `test.sh` | FAIL: netgen's property error, `W = 0.55 um, and 0.65 um in the schematic (XM1)` |
+| `long-nfet` | `v_base.gds` with the nfet's gate 0.03 µm wider, made by `test.sh` | FAIL: netgen's property error, `L = 0.18 um, and 0.15 um in the schematic (XM1)` |
 
-It ends with `kcheck test: 7 of 7 passed`. `bash test/test.sh REF.gds NO_NSDM.gds`
-runs the cases on two other files, and each case's output is in
+It ends with `kcheck test: 9 of 9 passed`. `bash test/test.sh REF.gds NO_NSDM.gds`
+runs the cases on two other files (the two resized inverters are always made
+from `v_base.gds`), and each case's output is in
 `test/results/test-<case>.txt`.
 
 `v_base.gds` is the K reference inverter: the hand-drawn inverter with pin boxes
@@ -145,3 +148,8 @@ and its layers check gave one F2, the gate that Magic reads as
 `sky130_fd_pr__pfet_01v8` because no `nsdm` is over its diffusion, and two F3,
 the two contact cuts on that diffusion, which Magic drops because the diffusion
 has neither `nsdm` nor `psdm`. The seven cases took 4.9 s.
+
+Both resized inverters are DRC clean and wired as the schematic, so netgen
+ends its report with `Circuits match uniquely.` and then `Property errors were
+found.`. `check_inv.py` fails them on that second line; a checker that reads
+only the first passes both.

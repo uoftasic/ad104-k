@@ -1,6 +1,6 @@
 # AD104-K Lab 05 - what your drawing costs
 #
-#   make          extract both cells with parasitics and compare them  (~30 s)
+#   make          extract both cells with parasitics and compare them  (~40 s)
 #   make mine GDS=../lab-03-draw-an-inverter/gds/my_inv.gds
 #                 copy YOUR Lab 03 cell in and compare that instead
 #   make table    re-print the comparison from results already on disk
@@ -37,7 +37,12 @@ results/ring.log: results/geom.txt src/mkring.py src/ports.py
 	@$(PYTHON) src/mkring.py
 	@cd results && $(NGSPICE) -b ring.spice </dev/null > ring.log 2>&1 || true
 
-check: results/fo4.log results/ring.log
+results/cap.log: results/geom.txt src/mkcap.py src/ports.py
+	@echo "== ngspice: the capacitance on each cell's input and output"
+	@$(PYTHON) src/mkcap.py
+	@cd results && $(NGSPICE) -b cap.spice </dev/null > cap.log 2>&1 || true
+
+check: results/fo4.log results/ring.log results/cap.log
 	@$(PYTHON) src/check.py
 
 table:
