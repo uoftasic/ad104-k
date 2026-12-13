@@ -17,7 +17,7 @@ Package: [`labs/lab-05-what-it-costs/`](https://github.com/uoftasic/ad104-k/tree
 - Open a terminal in `labs/lab-05-what-it-costs`. You start KLayout from it, and run `make` and
   read files in it.
 
-**Time:** about 1.25 hours, an estimate, not counting the optional Parts 8 and 9. A full `make`
+**Time:** about 2 hours, an estimate, not counting the optional Parts 8 and 9. A full `make`
 took 36 s on a timed clean run. Nearly all of that time goes on the three ngspice runs: the
 fan-out deck, the two ring oscillators, and the deck that measures each cell's capacitance. Each
 run starts by reading the whole SKY130 model library.
